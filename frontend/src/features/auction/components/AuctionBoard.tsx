@@ -1,0 +1,228 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import {
+  useLotCountdown,
+  useAuctionRoom,
+} from "@/features/auction/hooks/useAuctionRoom";
+import { TeamRosters } from "@/features/auction/components/TeamRosters";
+import {
+  isRevealLot,
+  LotRevealOverlay,
+} from "@/features/auction/components/LotRevealOverlay";
+import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { formatRole, formatUnits, formatAuctionStatus, secondsLabel } from "@/shared/lib/format";
+import type { AuctionState } from "@/lib/api/types";
+
+export function AuctionBoard({
+  auctionId,
+  accentLabel,
+  footer,
+}: {
+  auctionId: number;
+  accentLabel: string;
+  footer?: (state: AuctionState) => ReactNode;
+}) {
+  const { state, connected, error } = useAuctionRoom(auctionId);
+  const remainingMs = useLotCountdown(
+    state?.current_lot?.ends_at,
+    state?.server_time,
+  );
+  const pauseRemainingMs = useLotCountdown(
+    state?.pause_ends_at,
+    state?.server_time,
+  );
+
+  if (error && !state) {
+    return <p className="text-[var(--danger)]">{error}</p>;
+  }
+  if (!state) {
+    return <p className="text-[var(--muted)]">Connecting to auction room…</p>;
+  }
+
+  const lot = state.current_lot;
+  const leading = lot?.leading_team_id
+    ? state.teams.find((t) => t.id === lot.leading_team_id)
+    : null;
+  const pausedBy = state.paused_by_team_id
+    ? state.teams.find((t) => t.id === state.paused_by_team_id)
+    : null;
+  const hostPaused =
+    state.status === "paused" &&
+    state.pause_ends_at == null &&
+    state.paused_by_team_id == null;
+  const revealing = isRevealLot(lot);
+  const timerUrgent =
+    state.status === "live" && remainingMs > 0 && remainingMs <= 5000;
+
+  return (
+    <div className="space-y-6">
+      {revealing && lot && <LotRevealOverlay state={state} lot={lot} />}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
+            {accentLabel}
+          </p>
+          <h1 className="mt-1 font-display text-4xl tracking-wide text-[var(--cream)] md:text-5xl">
+            {state.tournament_name}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {!connected && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)]/40 px-2.5 py-1 text-[var(--danger)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)]" />
+              Reconnecting
+            </span>
+          )}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
+              state.status === "live"
+                ? "border-[var(--success)]/40 text-[var(--success)]"
+                : state.status === "paused"
+                  ? "border-[var(--accent)]/40 text-[var(--accent)]"
+                  : "border-[var(--line)] text-[var(--muted)]"
+            }`}
+          >
+            {connected && state.status === "live" && (
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+            )}
+            {formatAuctionStatus(state.status)}
+          </span>
+          <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)]">
+            {state.sold_count} sold · {state.queued_remaining} left
+            {state.unsold_count ? ` · ${state.unsold_count} unsold` : ""}
+          </span>
+          <Link
+            href={`/auctions/${auctionId}/scoreboard`}
+            className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--cream)]"
+          >
+            Scoreboard
+          </Link>
+        </div>
+      </header>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.9fr)]">
+        <div className="space-y-4">
+          {lot ? (
+            <section
+              key={lot.id}
+              className="lot-stage overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)]"
+            >
+              <div className="border-b border-[var(--line)] bg-[var(--panel-deep)]/50 px-5 py-5 md:px-8 md:py-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
+                      On the block · #{lot.sequence}
+                    </p>
+                    <h2 className="mt-2 font-display text-5xl leading-none text-[var(--cream)] md:text-7xl">
+                      {lot.player.name}
+                    </h2>
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                      <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--cream)]">
+                        {formatRole(lot.player.role)}
+                      </span>
+                      {lot.player.squad_name && (
+                        <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)]">
+                          {lot.player.squad_name}
+                        </span>
+                      )}
+                      {lot.player.nationality && (
+                        <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)]">
+                          {lot.player.nationality}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div
+                    className={`min-w-32 rounded-xl border px-5 py-4 text-center ${
+                      state.status === "paused"
+                        ? "border-[var(--accent)]/40 bg-[var(--accent)]/10"
+                        : "border-[var(--line)] bg-black/20"
+                    }`}
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
+                      {hostPaused
+                        ? "Host pause"
+                        : state.status === "paused"
+                          ? "Resumes in"
+                          : "Timer"}
+                    </p>
+                    <p
+                      className={`mt-1 font-display text-5xl md:text-6xl ${
+                        timerUrgent ? "timer-urgent" : "text-[var(--accent)]"
+                      }`}
+                    >
+                      {hostPaused
+                        ? "—"
+                        : state.status === "paused"
+                          ? secondsLabel(pauseRemainingMs)
+                          : lot.ends_at
+                            ? secondsLabel(remainingMs)
+                            : "—"}
+                    </p>
+                    {state.status === "paused" && (
+                      <p className="mt-2 text-xs text-[var(--muted)]">
+                        {hostPaused
+                          ? "Waiting for host to resume"
+                          : pausedBy
+                            ? `By ${pausedBy.short_code}`
+                            : "Paused"}
+                        {state.lot_seconds_remaining != null
+                          ? ` · ${state.lot_seconds_remaining}s left on lot`
+                          : ""}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-6 px-5 py-5 md:grid-cols-[1.2fr_1fr] md:px-8 md:py-6">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+                    Current bid
+                  </p>
+                  <p className="font-display text-5xl text-[var(--accent)] md:text-6xl">
+                    {formatUnits(lot.current_price)}
+                  </p>
+                  <p className="mt-2 text-[var(--cream)]">
+                    {leading
+                      ? `Leading: ${leading.name}`
+                      : "Waiting for the first raise"}
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--muted)]">
+                    Base {formatUnits(lot.player.base_price)}
+                  </p>
+                </div>
+
+                  <RecentBidsList bids={lot.recent_bids} />
+              </div>
+            </section>
+          ) : (
+            <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-6 py-16 text-center">
+              <p className="font-display text-3xl text-[var(--cream)]">
+                {state.status === "completed"
+                  ? "Auction complete"
+                  : state.status === "pending"
+                    ? "Waiting to start"
+                    : "No open lot"}
+              </p>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                {state.status === "completed"
+                  ? "Final squads are in the panel on the right."
+                  : state.status === "pending"
+                    ? "The host will start the auction when teams are ready."
+                    : "The next player will appear here automatically."}
+              </p>
+            </section>
+          )}
+
+          {footer?.(state)}
+        </div>
+
+        <TeamRosters state={state} />
+      </div>
+    </div>
+  );
+}

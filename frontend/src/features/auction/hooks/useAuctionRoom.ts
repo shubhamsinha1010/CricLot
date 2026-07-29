@@ -1,0 +1,185 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { getAuctionState } from "@/features/tournament/api";
+import { getWsBaseUrl } from "@/lib/config";
+import type { AuctionState, WsMessage } from "@/lib/api/types";
+
+const RECONNECT_MS = 1500;
+
+/**
+ * Subscribes to auction WebSocket; falls back to REST snapshot on connect.
+ * Server is source of truth — local state is replaced on every event.
+ */
+export function useAuctionRoom(auctionId: number) {
+  const [state, setState] = useState<AuctionState | null>(null);
+  const [connected, setConnected] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const closedRef = useRef(false);
+
+  const applyState = useCallback((next: AuctionState) => {
+    setState(next);
+    setError(null);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      const snapshot = await getAuctionState(auctionId);
+      if (!closedRef.current) {
+        applyState(snapshot);
+      }
+      return snapshot;
+    } catch (err) {
+      if (!closedRef.current) {
+        setError(err instanceof Error ? err.message : "Failed to load auction");
+      }
+      return null;
+    }
+  }, [auctionId, applyState]);
+
+  useEffect(() => {
+    closedRef.current = false;
+    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function connect() {
+      const ws = new WebSocket(
+        `${getWsBaseUrl()}/api/v1/ws/auctions/${auctionId}`,
+      );
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        if (!closedRef.current) {
+          setConnected(true);
+        }
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data as string) as WsMessage;
+          applyState(message.state);
+        } catch {
+          setError("Malformed realtime message");
+        }
+      };
+
+      ws.onerror = () => {
+        setConnected(false);
+      };
+
+      ws.onclose = () => {
+        setConnected(false);
+        wsRef.current = null;
+        if (!closedRef.current) {
+          reconnectTimer = setTimeout(connect, RECONNECT_MS);
+        }
+      };
+    }
+
+    void refresh();
+    connect();
+
+    return () => {
+      closedRef.current = true;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+      }
+      wsRef.current?.close();
+    };
+  }, [auctionId, applyState, refresh]);
+
+  // When hold/pause/reveal timers hit zero, poll until server advances state.
+  useEffect(() => {
+    const watchAt =
+      state?.status === "paused"
+        ? state.pause_ends_at
+        : state?.reveal_ends_at
+          ? state.reveal_ends_at
+          : state?.current_lot?.status === "open"
+            ? state.current_lot.ends_at
+            : null;
+    if (!watchAt) {
+      return;
+    }
+
+    const endsMs = parseServerTime(watchAt);
+    const delay = Math.max(0, endsMs - Date.now()) + 250;
+    let cancelled = false;
+    let attempts = 0;
+
+    const timer = window.setTimeout(async () => {
+      while (!cancelled && attempts < 8) {
+        attempts += 1;
+        const next = await refresh();
+        const stillSame =
+          next?.status === state?.status &&
+          next?.pause_ends_at === state?.pause_ends_at &&
+          next?.reveal_ends_at === state?.reveal_ends_at &&
+          next?.current_lot?.ends_at === state?.current_lot?.ends_at &&
+          next?.current_lot?.id === state?.current_lot?.id &&
+          next?.current_lot?.status === state?.current_lot?.status;
+        if (!stillSame) {
+          break;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 500));
+      }
+    }, delay);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [
+    state?.status,
+    state?.pause_ends_at,
+    state?.reveal_ends_at,
+    state?.current_lot?.ends_at,
+    state?.current_lot?.id,
+    state?.current_lot?.status,
+    refresh,
+  ]);
+
+  return { state, connected, error, refresh, setState: applyState };
+}
+
+/** Parse server datetimes; treat missing timezone as UTC (SQLite-safe). */
+export function parseServerTime(value: string): number {
+  const hasZone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value);
+  return new Date(hasZone ? value : `${value}Z`).getTime();
+}
+
+/** Client-side countdown derived from server ends_at (re-synced on every state push). */
+export function useLotCountdown(
+  endsAt: string | null | undefined,
+  serverTime: string | undefined,
+) {
+  const [remainingMs, setRemainingMs] = useState(0);
+  const skewRef = useRef(0);
+
+  useEffect(() => {
+    if (!serverTime) {
+      return;
+    }
+    skewRef.current = Date.now() - parseServerTime(serverTime);
+  }, [serverTime]);
+
+  useEffect(() => {
+    if (!endsAt) {
+      setRemainingMs(0);
+      return;
+    }
+
+    const tick = () => {
+      const ends = parseServerTime(endsAt);
+      const now = Date.now() - skewRef.current;
+      setRemainingMs(Math.max(0, ends - now));
+    };
+
+    tick();
+    const id = window.setInterval(tick, 200);
+    return () => window.clearInterval(id);
+  }, [endsAt]);
+
+  return remainingMs;
+}

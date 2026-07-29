@@ -1,0 +1,141 @@
+export type PlayerRole = "bat" | "bowl" | "ar" | "wk";
+export type PlayerOrderMode = "random" | "by_role";
+export type AuctionStatus = "pending" | "live" | "paused" | "completed";
+export type LotStatus = "queued" | "open" | "sold" | "unsold";
+
+export interface Tournament {
+  id: number;
+  name: string;
+  host_key: string;
+  room_code?: string | null;
+  default_budget: number;
+  bid_increment: number;
+  default_base_price: number;
+  hold_seconds: number;
+  max_squad_size: number;
+  notes: string | null;
+  player_order_mode?: PlayerOrderMode;
+  role_order?: string;
+}
+
+export interface Team {
+  id: number;
+  tournament_id: number;
+  name: string;
+  short_code: string;
+  access_key: string;
+  budget_total: number;
+  budget_remaining: number;
+  squad_count: number;
+}
+
+export interface Player {
+  id: number;
+  tournament_id: number;
+  name: string;
+  role: string;
+  squad_name?: string | null;
+  nationality?: string | null;
+  base_price: number;
+  sort_order: number;
+  owned_by_team_id: number | null;
+  sold_price: number | null;
+}
+
+export interface TournamentDetail extends Tournament {
+  teams: Team[];
+  players: Player[];
+  auction_id: number | null;
+  auction_status: AuctionStatus | null;
+}
+
+export interface BidRead {
+  id: number;
+  lot_id: number;
+  team_id: number;
+  team_name: string | null;
+  amount: number;
+  created_at: string;
+}
+
+export interface LotRead {
+  id: number;
+  sequence: number;
+  status: LotStatus;
+  opening_price: number;
+  current_price: number;
+  leading_team_id: number | null;
+  sold_to_team_id: number | null;
+  sold_price: number | null;
+  ends_at: string | null;
+  player: {
+    id: number;
+    name: string;
+    role: string;
+    base_price: number;
+    squad_name?: string | null;
+    nationality?: string | null;
+  };
+  recent_bids: BidRead[];
+}
+
+export interface SquadPlayer {
+  id: number;
+  name: string;
+  role: string;
+  sold_price: number;
+  squad_name?: string | null;
+  nationality?: string | null;
+}
+
+export interface TeamPublic {
+  id: number;
+  name: string;
+  short_code: string;
+  budget_total: number;
+  budget_remaining: number;
+  squad_count: number;
+  slots_remaining: number;
+  can_bid: boolean;
+  pause_uses_remaining: number;
+  players: SquadPlayer[];
+}
+
+export interface AuctionState {
+  auction_id: number;
+  tournament_id: number;
+  tournament_name: string;
+  status: AuctionStatus;
+  hold_seconds: number;
+  bid_increment: number;
+  max_squad_size: number;
+  server_time: string;
+  current_lot: LotRead | null;
+  teams: TeamPublic[];
+  queued_remaining: number;
+  sold_count: number;
+  unsold_count: number;
+  paused_by_team_id: number | null;
+  pause_ends_at: string | null;
+  lot_seconds_remaining: number | null;
+  reveal_ends_at?: string | null;
+}
+
+export interface AuctionCreated {
+  id: number;
+  tournament_id: number;
+  status: AuctionStatus;
+  lot_count: number;
+}
+
+export interface AuctionSeat {
+  auction_id: number;
+  tournament_id: number;
+  is_host: boolean;
+  team: Team | null;
+}
+
+export interface WsMessage {
+  event: string;
+  state: AuctionState;
+}

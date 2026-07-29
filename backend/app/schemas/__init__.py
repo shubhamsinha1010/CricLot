@@ -1,0 +1,191 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.core.enums import AuctionStatus, LotStatus, PlayerRole, PlayerOrderMode
+
+
+class ORMModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+# --- Tournament setup ---
+
+
+class TournamentCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    default_budget: int | None = Field(default=None, gt=0)
+    bid_increment: int | None = Field(default=None, gt=0)
+    default_base_price: int | None = Field(default=None, gt=0)
+    hold_seconds: int | None = Field(default=None, ge=5, le=300)
+    max_squad_size: int | None = Field(default=None, ge=1, le=50)
+    notes: str | None = None
+
+
+class TournamentRead(ORMModel):
+    id: int
+    name: str
+    host_key: str
+    room_code: str | None = None
+    default_budget: int
+    bid_increment: int
+    default_base_price: int
+    hold_seconds: int
+    max_squad_size: int
+    notes: str | None
+    player_order_mode: PlayerOrderMode = PlayerOrderMode.RANDOM
+    role_order: str = "bat,ar,wk,bowl"
+
+
+class TeamCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    short_code: str = Field(min_length=1, max_length=8)
+    budget_total: int | None = Field(default=None, gt=0)
+
+    @field_validator("short_code")
+    @classmethod
+    def upper_code(cls, value: str) -> str:
+        return value.strip().upper()
+
+
+class TeamRead(ORMModel):
+    id: int
+    tournament_id: int
+    name: str
+    short_code: str
+    access_key: str
+    budget_total: int
+    budget_remaining: int
+    squad_count: int = 0
+
+
+class PlayerCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    role: PlayerRole = PlayerRole.BAT
+    base_price: int | None = Field(default=None, gt=0)
+    sort_order: int = Field(default=0, ge=0)
+
+
+class PlayerBulkCreate(BaseModel):
+    players: list[PlayerCreate] = Field(min_length=1)
+
+
+class PlayerRead(ORMModel):
+    id: int
+    tournament_id: int
+    name: str
+    role: str
+    squad_name: str | None = None
+    nationality: str | None = None
+    base_price: int
+    sort_order: int
+    owned_by_team_id: int | None
+    sold_price: int | None
+
+
+class TournamentDetail(TournamentRead):
+    teams: list[TeamRead]
+    players: list[PlayerRead]
+    auction_id: int | None = None
+    auction_status: AuctionStatus | None = None
+
+
+# --- Auction live state ---
+
+
+class BidCreate(BaseModel):
+    """Amount is optional: omit to bid current + increment (or base if first)."""
+
+    amount: int | None = Field(default=None, gt=0)
+
+
+class BidRead(ORMModel):
+    id: int
+    lot_id: int
+    team_id: int
+    team_name: str | None = None
+    amount: int
+    created_at: datetime
+
+
+class LotPlayerRead(ORMModel):
+    id: int
+    name: str
+    role: str
+    base_price: int
+    squad_name: str | None = None
+    nationality: str | None = None
+
+
+class LotRead(ORMModel):
+    id: int
+    sequence: int
+    status: LotStatus
+    opening_price: int
+    current_price: int
+    leading_team_id: int | None
+    sold_to_team_id: int | None
+    sold_price: int | None
+    ends_at: datetime | None
+    player: LotPlayerRead
+    recent_bids: list[BidRead] = Field(default_factory=list)
+
+
+class SquadPlayerRead(BaseModel):
+    id: int
+    name: str
+    role: str
+    sold_price: int
+    squad_name: str | None = None
+    nationality: str | None = None
+
+
+class TeamPublicRead(ORMModel):
+    id: int
+    name: str
+    short_code: str
+    budget_total: int
+    budget_remaining: int
+    squad_count: int
+    slots_remaining: int
+    can_bid: bool = True
+    pause_uses_remaining: int = 5
+    players: list[SquadPlayerRead] = Field(default_factory=list)
+
+
+class AuctionState(BaseModel):
+    """Canonical realtime snapshot — server is source of truth."""
+
+    auction_id: int
+    tournament_id: int
+    tournament_name: str
+    status: AuctionStatus
+    hold_seconds: int
+    bid_increment: int
+    max_squad_size: int
+    server_time: datetime
+    current_lot: LotRead | None
+    teams: list[TeamPublicRead]
+    queued_remaining: int
+    sold_count: int
+    unsold_count: int
+    paused_by_team_id: int | None = None
+    pause_ends_at: datetime | None = None
+    lot_seconds_remaining: int | None = None
+    reveal_ends_at: datetime | None = None
+
+
+class AuctionCreated(ORMModel):
+    id: int
+    tournament_id: int
+    status: AuctionStatus
+    lot_count: int
+
+
+class AuctionSeat(BaseModel):
+    """Logged-in user's seat for an auction (no secrets required in the URL)."""
+
+    auction_id: int
+    tournament_id: int
+    is_host: bool
+    team: TeamRead | None = None

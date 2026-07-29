@@ -1,0 +1,3492 @@
+{
+  "tournaments": [
+    {
+      "id": 2026003,
+      "title": "The Hundred Women 2026",
+      "abbreviation": "HUN-W",
+      "category": "domestic",
+      "status": "ready",
+      "season": "2026",
+      "date_start": "2026-07-21",
+      "date_end": "2026-08-16",
+      "game_format": "100",
+      "source": "The Cricketer — women's squads (updated July 2026)",
+      "players": [
+        {
+          "name": "Abi Norgrove",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Ailsa Lister",
+          "role": "wk",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Alana King",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Alexa Stonehouse",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Alice Capsey",
+          "role": "ar",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Alice Davidson-Richards",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Alice Monaghan",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Amu Surenkumar",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Amy Jones",
+          "role": "wk",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Annabel Sutherland",
+          "role": "ar",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Annerie Dercksen",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Ash Gardner",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Bess Heath",
+          "role": "wk",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Beth Langston",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Beth Mooney",
+          "role": "wk",
+          "team_name": "Trent Rockets",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Bryony Smith",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Cassidy McCarthy",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Charis Pavely",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Charley Phillips",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Charlie Dean",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Chinelle Henry",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "West Indies"
+        },
+        {
+          "name": "Claudie Cooper",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Cordelia Griffith",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Daisy Gibb",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Danielle Gibson",
+          "role": "ar",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Danni Wyatt-Hodge",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Darcey Carter",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Davina Perrin",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Deandra Dottin",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "West Indies"
+        },
+        {
+          "name": "Deepti Sharma",
+          "role": "ar",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "India"
+        },
+        {
+          "name": "Ella McCaughan",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Ellie Anderson",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Ellie Threlkeld",
+          "role": "wk",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Ellyse Perry",
+          "role": "ar",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Em Arlott",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Emma Jones",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Emma Lamb",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Esmae MacGregor",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Eva Gray",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Eve Jones",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Eve O'Neill",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Fatima Sana",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Fi Morris",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Florence Miller",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Francesca Sweet",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Freya Kemp",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Georgia Adams",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Georgia Davis",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Georgia Elwiss",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Georgia Voll",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Georgia Wareham",
+          "role": "bowl",
+          "team_name": "Welsh Fire",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Grace Ballinger",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Grace Harris",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Grace Potts",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Grace Scrivens",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Grace Thompson",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Hannah Baker",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Hayley Matthews",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "West Indies"
+        },
+        {
+          "name": "Heather Graham",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Hollie Armitage",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Issy Wong",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Jemima Spence",
+          "role": "wk",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Jemimah Rodrigues",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "India"
+        },
+        {
+          "name": "Jess Jonassen",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jo Gardner",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Jodi Grewcock",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Josephine Groves",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Kalea Moore",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Kate Coppack",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Kate Cross",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Katherine Fraser",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Kathryn Bryce",
+          "role": "ar",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Katie Levick",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Kim Garth",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "Ireland"
+        },
+        {
+          "name": "Kira Chathli",
+          "role": "wk",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Kirstie Gordon",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Laura Wolvaardt",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Lauren Bell",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Lauren Filer",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Lauren Winfield-Hill",
+          "role": "wk",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Linsey Smith",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Liv Barnes",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Lizelle Lee",
+          "role": "wk",
+          "team_name": "Southern Brave",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Lucy Higham",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Maddie Ward",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Mady Villiers",
+          "role": "ar",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Mahika Gaur",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Maia Bouchier",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Maitlan Brown",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Marie Kelly",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Marizanne Kapp",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Mary Taylor",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Meg Lanning",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Melie Kerr",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Mia Rogers",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Millicent Taylor",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Nadine de Klerk",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Naomi Dattani",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Nat Sciver-Brunt",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Natasha Wraith",
+          "role": "wk",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Niamh Holland",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Nic Carey",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Paige Scholfield",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Phoebe Brett",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Phoebe Franklin",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Phoebe Litchfield",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Phoebe Turner",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Rachel Slater",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Rebecca Odgers",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Rebecca Tyson",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Richa Ghosh",
+          "role": "wk",
+          "team_name": "Manchester Super Giants",
+          "nationality": "India"
+        },
+        {
+          "name": "Ryana MacDonald-Gay",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Samantha Bates",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Sarah Bryce",
+          "role": "wk",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Sarah Glenn",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Seren Smale",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Smriti Mandhana",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "India"
+        },
+        {
+          "name": "Sophia Dunkley",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Sophia Smale",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Sophia Turner",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Sophie Devine",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Sophie Ecclestone",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Sophie Molineux",
+          "role": "ar",
+          "team_name": "Southern Brave",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Sophie Munro",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Sterre Kalis",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Tammy Beaumont",
+          "role": "wk",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Tara Norris",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Tilly Corteen-Coleman",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Trudy Johnson",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        }
+      ]
+    },
+    {
+      "id": 2026002,
+      "title": "The Hundred Men 2026",
+      "abbreviation": "HUN-M",
+      "category": "domestic",
+      "status": "ready",
+      "season": "2026",
+      "date_start": "2026-07-21",
+      "date_end": "2026-08-16",
+      "game_format": "100",
+      "source": "The Cricketer — men's squads (updated June 2026)",
+      "players": [
+        {
+          "name": "Abrar Ahmed",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Adam Finch",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Adam Hose",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Adam Milne",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Adam Zampa",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Adil Rashid",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Aiden Markram",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Aneurin Donald",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Asa Tribe",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Ben Duckett",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Ben Kellaway",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Ben Mayes",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Ben McKinney",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Ben Raine",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Ben Sanderson",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Benny Howell",
+          "role": "ar",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Brad Currie",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Brydon Carse",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Caleb Falconer",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Callum Parkinson",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Charlie Allison",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Chris Jordan",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Chris Woakes",
+          "role": "bowl",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Chris Wood",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Craig Overton",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Dan Lawrence",
+          "role": "ar",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Dan Mousley",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Dan Worrall",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Danny Briggs",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "David Miller",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "David Payne",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "David Willey",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Dewald Brevis",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Dillon Pennington",
+          "role": "bowl",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Donovan Ferreira",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Ed Barnard",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Eddie Jack",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Ethan Brookes",
+          "role": "ar",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Finn Allen",
+          "role": "wk",
+          "team_name": "Trent Rockets",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "George Scrimshaw",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Gus Atkinson",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Harry Brook",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Heinrich Klaasen",
+          "role": "wk",
+          "team_name": "Manchester Super Giants",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Henry Crocombe",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Jacob Bethell",
+          "role": "ar",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Jafer Chohan",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "James Coles",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "James Rew",
+          "role": "wk",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "James Sales",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "James Vince",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Jamie Overton",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Jamie Smith",
+          "role": "wk",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Jason Roy",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Joe Clarke",
+          "role": "wk",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Joe Root",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Jofra Archer",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Jonny Bairstow",
+          "role": "wk",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Jordan Clark",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Jordan Cox",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Jordan Thompson",
+          "role": "ar",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Jos Buttler",
+          "role": "wk",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Josh Tongue",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Kiran Carlson",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Laurie Evans",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Leus du Plooy",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Lewis Gregory",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Lhuan-dre Pretorius",
+          "role": "bat",
+          "team_name": "London Spirit",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Liam Dawson",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Liam Livingstone",
+          "role": "ar",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Liam Patterson-White",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Lockie Ferguson",
+          "role": "bowl",
+          "team_name": "Welsh Fire",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Louis Kimber",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Luke Wood",
+          "role": "bowl",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Manny Lumsden",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Marco Jansen",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Marcus Stoinis",
+          "role": "ar",
+          "team_name": "Southern Brave",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mason Crane",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Matt Henry",
+          "role": "bowl",
+          "team_name": "Trent Rockets",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Matthew Fisher",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Matthew Potts",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Matthew Revis",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Matthew Short",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Max Holden",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Michael Pepper",
+          "role": "wk",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Mitch Santner",
+          "role": "ar",
+          "team_name": "Trent Rockets",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Mitchell Marsh",
+          "role": "ar",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitchell Owen",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mustafizur Rahman",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "Bangladesh"
+        },
+        {
+          "name": "Nathan Ellis",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nathan Sowter",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Nicholas Pooran",
+          "role": "wk",
+          "team_name": "MI London",
+          "nationality": "West Indies"
+        },
+        {
+          "name": "Nikhil Chaudhary",
+          "role": "ar",
+          "team_name": "Southern Brave",
+          "nationality": "India"
+        },
+        {
+          "name": "Noor Ahmad",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "Afghanistan"
+        },
+        {
+          "name": "Ollie Pope",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Ollie Sykes",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Olly Stone",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Paul Walter",
+          "role": "ar",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Phil Salt",
+          "role": "wk",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Rachin Ravindra",
+          "role": "ar",
+          "team_name": "Welsh Fire",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Rashid Khan",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "Afghanistan"
+        },
+        {
+          "name": "Reece Topley",
+          "role": "bowl",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Rehan Ahmed",
+          "role": "ar",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Richard Gleeson",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Ryan Rickelton",
+          "role": "wk",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Saif Zaib",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Sam Billings",
+          "role": "wk",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Sam Cook",
+          "role": "bowl",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Sam Curran",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Saqib Mahmood",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Scott Currie",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Sean Dickson",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Sebastian Morgan",
+          "role": "bat",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Sherfane Rutherford",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "West Indies"
+        },
+        {
+          "name": "Sonny Baker",
+          "role": "bowl",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Tawanda Muyeye",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Thomas Rew",
+          "role": "wk",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Tim David",
+          "role": "bat",
+          "team_name": "Trent Rockets",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tim Seifert",
+          "role": "wk",
+          "team_name": "Manchester Super Giants",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Tom Abell",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Alsop",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Aspinwall",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Banton",
+          "role": "wk",
+          "team_name": "Trent Rockets",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Curran",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Hartley",
+          "role": "bat",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Helm",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Kohler-Cadmore",
+          "role": "bat",
+          "team_name": "Welsh Fire",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Lawes",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Moores",
+          "role": "wk",
+          "team_name": "Manchester Super Giants",
+          "nationality": "England"
+        },
+        {
+          "name": "Trent Boult",
+          "role": "bowl",
+          "team_name": "MI London",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Tristan Stubbs",
+          "role": "bat",
+          "team_name": "Southern Brave",
+          "nationality": "South Africa"
+        },
+        {
+          "name": "Tymal Mills",
+          "role": "bowl",
+          "team_name": "London Spirit",
+          "nationality": "England"
+        },
+        {
+          "name": "Usman Tariq",
+          "role": "bowl",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Will Jacks",
+          "role": "ar",
+          "team_name": "MI London",
+          "nationality": "England"
+        },
+        {
+          "name": "Will Smeed",
+          "role": "bat",
+          "team_name": "Birmingham Phoenix",
+          "nationality": "England"
+        },
+        {
+          "name": "Zak Crawley",
+          "role": "bat",
+          "team_name": "Sunrisers Leeds",
+          "nationality": "England"
+        }
+      ]
+    },
+    {
+      "id": 2026001,
+      "title": "Indian Premier League 2026",
+      "abbreviation": "IPL",
+      "category": "domestic",
+      "status": "ready",
+      "season": "2026",
+      "date_start": "2026-03-01",
+      "date_end": "2026-05-31",
+      "game_format": "t20",
+      "source": "Sportstar / IPL squad lists after 2026 auction",
+      "players": [
+        {
+          "name": "Abdul Samad",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Abhinandan Singh",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Abhishek Sharma",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Abishek Porel",
+          "role": "wk",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Adam Milne",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Aiden Markram",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Ajay Mandal",
+          "role": "ar",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Ajinkya Rahane",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Akash Deep",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Akash Singh",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Akeal Hosein",
+          "role": "ar",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Akshat Raghuwanshi",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Allah Ghafanzar",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Aman Khan",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Aman Rao",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Amit Kumar",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Angkrish Raghuvanshi",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Aniket Verma",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Anrich Nortje",
+          "role": "bowl",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Anshul Kamboj",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Anuj Rawat",
+          "role": "wk",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Anukul Roy",
+          "role": "ar",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Arjun Tendulkar",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Arshad Khan",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Arshdeep Singh",
+          "role": "bowl",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Arshin Kulkarni",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Ashok Sharma",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Ashutosh Sharma",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Ashwani Kumar",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Atharva Ankolekar",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Auqib Nabi",
+          "role": "ar",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Avesh Khan",
+          "role": "bowl",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Axar Patel",
+          "role": "ar",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Ayush Badoni",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Ayush Mhatre",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Azmatullah Omarzai",
+          "role": "ar",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Ben Duckett",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Ben Dwarshuis",
+          "role": "ar",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Bhuvneshwar Kumar",
+          "role": "bowl",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Brijesh Sharma",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Brydon Carse",
+          "role": "ar",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Cameron Green",
+          "role": "ar",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Cooper Connolly",
+          "role": "ar",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Corbin Bosch",
+          "role": "ar",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Daksh Kamra",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Danish Malewar",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "David Miller",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Deepak Chahar",
+          "role": "bowl",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Devdutt Padikkal",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Dewald Brevis",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Dhruv Jurel",
+          "role": "wk",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Digvesh Rathi",
+          "role": "bowl",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Donovan Ferreira",
+          "role": "wk",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Dushmantha Chameera",
+          "role": "bowl",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Eshan Malinga",
+          "role": "bowl",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Finn Allen",
+          "role": "wk",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Glenn Phillips",
+          "role": "ar",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Gurjapneet Singh",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Gurnoor Singh Brar",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Hardik Pandya",
+          "role": "ar",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Harnoor Pannu",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Harpreet Brar",
+          "role": "ar",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Harsh Dubey",
+          "role": "ar",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Harshal Patel",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Harshit Rana",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Heinrich Klaasen",
+          "role": "wk",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Himmat Singh",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Ishan Kishan",
+          "role": "wk",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Ishant Sharma",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Jack Edwards",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Jacob Bethell",
+          "role": "ar",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Jacob Duffy",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Jamie Overton",
+          "role": "ar",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Jason Holder",
+          "role": "ar",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Jasprit Bumrah",
+          "role": "bowl",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Jayant Yadav",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Jaydev Unadkat",
+          "role": "bowl",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Jitesh Sharma",
+          "role": "wk",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Jofra Archer",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Jordan Cox",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Jos Buttler",
+          "role": "wk",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Josh Hazlewood",
+          "role": "bowl",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Josh Inglis",
+          "role": "wk",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Kagiso Rabada",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Kamindu Mendis",
+          "role": "ar",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Kanishk Chouhan",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Kartik Sharma",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Kartik Tyagi",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Karun Nair",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Khaleel Ahmed",
+          "role": "bowl",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "KL Rahul",
+          "role": "wk",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Krains Fuletra",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Krunal Pandya",
+          "role": "ar",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Kuldeep Sen",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Kuldeep Yadav",
+          "role": "bowl",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Kumar Kushagra",
+          "role": "wk",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Kwena Maphaka",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Kyle Jamieson",
+          "role": "bowl",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Lhuan-Dre Pretorius",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Liam Livingstone",
+          "role": "ar",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Lockie Ferguson",
+          "role": "bowl",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Luke Wood",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Lungi Ngidi",
+          "role": "bowl",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "M.S. Dhoni",
+          "role": "wk",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Madhav Tiwari",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Manav Suthar",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Mangesh Yadav",
+          "role": "ar",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Manimaran Siddharth",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Manish Pandey",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Marco Jansen",
+          "role": "ar",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Marcus Stoinis",
+          "role": "ar",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Matheesha Pathirana",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Matt Henry",
+          "role": "bowl",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Matthew Breetzke",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Matthew Short",
+          "role": "ar",
+          "team_name": "Chennai Super Kings",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mayank Markande",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Mayank Rawat",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Mayank Yadav",
+          "role": "bowl",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Mitchell Marsh",
+          "role": "ar",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Mitchell Owen",
+          "role": "bat",
+          "team_name": "Punjab Kings",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitchell Santner",
+          "role": "ar",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Mitchell Starc",
+          "role": "bowl",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Mohammad Izhar",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Mohammed Shami",
+          "role": "bowl",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Mohammed Siraj",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Mohsin Khan",
+          "role": "bowl",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Mukesh Choudhary",
+          "role": "bowl",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Mukul Choudhary",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Musheer Khan",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Mustafizur Rahman",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Naman Dhir",
+          "role": "ar",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Naman Tiwari",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Nandre Burger",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Nathan Ellis",
+          "role": "bowl",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Nehal Wadhera",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Nicholas Pooran",
+          "role": "wk",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Nishant Sindhu",
+          "role": "ar",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Nitish Kumar Reddy",
+          "role": "ar",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Nitish Rana",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Noor Ahmad",
+          "role": "bowl",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Nuwan Thushara",
+          "role": "bowl",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Onkar Tarmale",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Pat Cummins",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Pathum Nissanka",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Phil Salt",
+          "role": "wk",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Prabhsimran Singh",
+          "role": "wk",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Praful Hinge",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Prashant Solanki",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Prashant Veer",
+          "role": "ar",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Prasidh Krishna",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Pravin Dubey",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Prince Yadav",
+          "role": "bat",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Prithvi Raj Yarra",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Prithvi Shaw",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Priyansh Arya",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Pyala Avinash",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Quinton de Kock",
+          "role": "wk",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "R. Smaran",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Rachin Ravindra",
+          "role": "ar",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Raghu Sharma",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Rahul Chahar",
+          "role": "bowl",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Rahul Tewatia",
+          "role": "ar",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Rahul Tripathi",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Raj Bawa",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Rajat Patidar",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Ramakrishna Ghosh",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Ramandeep Singh",
+          "role": "ar",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Rashid Khan",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Rasikh Salam",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Ravi Bishnoi",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Ravi Singh",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Ravindra Jadeja",
+          "role": "ar",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Rinku Singh",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Rishabh Pant",
+          "role": "wk",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Riyan Parag",
+          "role": "ar",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Robin Minz",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Rohit Sharma",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Romario Shepherd",
+          "role": "ar",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Rovman Powell",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Ruturaj Gaikwad",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Ryan Rickleton",
+          "role": "wk",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Sahil Parakh",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Sai Kishore",
+          "role": "bowl",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Sai Sudharsan",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Sakib Hussain",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Salil Arora",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Sam Curran",
+          "role": "ar",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Sameer Rizvi",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Sandeep Sharma",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Sanju Samson",
+          "role": "wk",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Sarfaraz Khan",
+          "role": "wk",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Sarthak Ranjan",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Satvik Deswal",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Shahbaz Ahmed",
+          "role": "ar",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Shahrukh Khan",
+          "role": "ar",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Shardul Thakur",
+          "role": "bowl",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Shashank Singh",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Sherfane Rutherford",
+          "role": "ar",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Shimron Hetmyer",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Shivam Dube",
+          "role": "ar",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Shivam Mavi",
+          "role": "bowl",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Shivang Kumar",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Shreyas Gopal",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Shreyas Iyer",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Shubham Dubey",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Shubman Gill",
+          "role": "bat",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Sunil Narine",
+          "role": "ar",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Suryakumar Yadav",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Suryansh Shedge",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Sushant Mishra",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Suyash Sharma",
+          "role": "bowl",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Swapnil Singh",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "T Natarajan",
+          "role": "bowl",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Tejasvi Singh",
+          "role": "bat",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Tilak Varma",
+          "role": "bat",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Tim David",
+          "role": "ar",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Tim Seifert",
+          "role": "wk",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Tom Banton",
+          "role": "wk",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Travis Head",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        },
+        {
+          "name": "Trent Boult",
+          "role": "bowl",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Tripurana Vijay",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Tristan Stubbs",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Tushar Deshpande",
+          "role": "bowl",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Umran Malik",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Urvil Patel",
+          "role": "wk",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Vaibhav Arora",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Vaibhav Suryavanshi",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Varun Chakaravarthy",
+          "role": "bowl",
+          "team_name": "Kolkata Knight Riders"
+        },
+        {
+          "name": "Venkatesh Iyer",
+          "role": "ar",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Vicky Ostwal",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Vignesh Puthur",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Vihaan Malhotra",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Vipraj Nigam",
+          "role": "bat",
+          "team_name": "Delhi Capitals"
+        },
+        {
+          "name": "Virat Kohli",
+          "role": "bat",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Vishal Nishad",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Vishnu Vinod",
+          "role": "bat",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Vyshak Vijaykumar",
+          "role": "bowl",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Wanindu Hasaranga",
+          "role": "ar",
+          "team_name": "Lucknow Super Giants"
+        },
+        {
+          "name": "Washington Sundar",
+          "role": "ar",
+          "team_name": "Gujarat Titans"
+        },
+        {
+          "name": "Will Jacks",
+          "role": "ar",
+          "team_name": "Mumbai Indians"
+        },
+        {
+          "name": "Xavier Bartlett",
+          "role": "bowl",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Yash Dayal",
+          "role": "bowl",
+          "team_name": "Royal Challengers Bengaluru"
+        },
+        {
+          "name": "Yash Raj Punja",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Yash Thakur",
+          "role": "bowl",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Yashasvi Jaiswal",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Yudhvir Singh Charak",
+          "role": "bat",
+          "team_name": "Rajasthan Royals"
+        },
+        {
+          "name": "Yuzvendra Chahal",
+          "role": "bowl",
+          "team_name": "Punjab Kings"
+        },
+        {
+          "name": "Zak Foulkes",
+          "role": "bat",
+          "team_name": "Chennai Super Kings"
+        },
+        {
+          "name": "Zeeshan Ansari",
+          "role": "bat",
+          "team_name": "Sunrisers Hyderabad"
+        }
+      ]
+    },
+    {
+      "id": 2025001,
+      "title": "ICC Champions Trophy 2025",
+      "abbreviation": "CT",
+      "category": "international",
+      "status": "ready",
+      "season": "2025",
+      "date_start": "2025-02-19",
+      "date_end": "2025-03-09",
+      "game_format": "odi",
+      "source": "ICC official squads",
+      "players": [
+        {
+          "name": "Aaron Hardie",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Abrar Ahmed",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Adam Zampa",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Adil Rashid",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Aiden Markram",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Alex Carey",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Arshdeep Singh",
+          "role": "bowl",
+          "team_name": "India"
+        },
+        {
+          "name": "Axar Patel",
+          "role": "ar",
+          "team_name": "India"
+        },
+        {
+          "name": "Azmatullah Omarzai",
+          "role": "ar",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Babar Azam",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Ben Duckett",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Ben Dwarshuis",
+          "role": "ar",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Corbin Bosch",
+          "role": "ar",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Daryl Mitchell",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "David Miller",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Devon Conway",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Faheem Ashraf",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Farid Malik",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Fazalhaq Farooqi",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Glenn Maxwell",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Glenn Phillips",
+          "role": "ar",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Gulbadin Naib",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Gus Atkinson",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Hardik Pandya",
+          "role": "ar",
+          "team_name": "India"
+        },
+        {
+          "name": "Haris Rauf",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Harry Brook",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Harshit Rana",
+          "role": "bowl",
+          "team_name": "India"
+        },
+        {
+          "name": "Hashmatullah Shahidi",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Heinrich Klaasen",
+          "role": "wk",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Ibrahim Zadran",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Ikram Alikhil",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Imam-ul-Haq",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Jacob Duffy",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Jake Fraser-McGurk",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Jaker Ali Anik",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Jamie Overton",
+          "role": "ar",
+          "team_name": "England"
+        },
+        {
+          "name": "Jamie Smith",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Joe Root",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Jofra Archer",
+          "role": "bowl",
+          "team_name": "England"
+        },
+        {
+          "name": "Jos Buttler",
+          "role": "wk",
+          "team_name": "England"
+        },
+        {
+          "name": "Josh Inglis",
+          "role": "wk",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Kagiso Rabada",
+          "role": "bowl",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Kamran Ghulam",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Kane Williamson",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Keshav Maharaj",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Khushdil Shah",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "KL Rahul",
+          "role": "wk",
+          "team_name": "India"
+        },
+        {
+          "name": "Kuldeep Yadav",
+          "role": "bowl",
+          "team_name": "India"
+        },
+        {
+          "name": "Kyle Jamieson",
+          "role": "bowl",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Liam Livingstone",
+          "role": "ar",
+          "team_name": "England"
+        },
+        {
+          "name": "Lungi Ngidi",
+          "role": "bowl",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Mahmudullah",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Marco Jansen",
+          "role": "ar",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Mark Chapman",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Mark Wood",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Marnus Labuschagne",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Matt Henry",
+          "role": "bowl",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Matthew Short",
+          "role": "ar",
+          "team_name": "Australia",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mehidy Hasan Miraz",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Michael Bracewell",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Mitchell Santner",
+          "role": "ar",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Mohammad Hasnain",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Mohammad Nabi",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Mohammad Rizwan",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Mohammed Shami",
+          "role": "bowl",
+          "team_name": "India"
+        },
+        {
+          "name": "Mushfiqur Rahim",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Mustafizur Rahman",
+          "role": "bowl",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Nahid Rana",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Nangyal Kharoti",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Naseem Shah",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Nasum Ahmed",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Nathan Ellis",
+          "role": "bowl",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Nathan Smith",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Naveed Zadran",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Nazmul Hossain Shanto",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Noor Ahmad",
+          "role": "bowl",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Parvez Hossain Emon",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Phil Salt",
+          "role": "wk",
+          "team_name": "England"
+        },
+        {
+          "name": "Rachin Ravindra",
+          "role": "ar",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Rahmanullah Gurbaz",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Rahmat Shah",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Rashid Khan",
+          "role": "bowl",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Rassie van der Dussen",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Ravindra Jadeja",
+          "role": "ar",
+          "team_name": "India"
+        },
+        {
+          "name": "Rehan Ahmed",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Rishabh Pant",
+          "role": "wk",
+          "team_name": "India"
+        },
+        {
+          "name": "Rishad Hossain",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Rohit Sharma",
+          "role": "bat",
+          "team_name": "India"
+        },
+        {
+          "name": "Ryan Rickelton",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Salman Ali Agha",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Saqib Mahmood",
+          "role": "bat",
+          "team_name": "England"
+        },
+        {
+          "name": "Saud Shakeel",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Sean Abbott",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Sediqullah Atal",
+          "role": "bat",
+          "team_name": "Afghanistan"
+        },
+        {
+          "name": "Shaheen Shah Afridi",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Shreyas Iyer",
+          "role": "bat",
+          "team_name": "India"
+        },
+        {
+          "name": "Shubman Gill",
+          "role": "bat",
+          "team_name": "India"
+        },
+        {
+          "name": "Soumya Sarkar",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Spencer Johnson",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Steve Smith",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Tabraiz Shamsi",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Tanveer Sangha",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Tanzid Hasan",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Tanzim Hasan Sakib",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Taskin Ahmed",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Tawhid Hridoy",
+          "role": "bat",
+          "team_name": "Bangladesh"
+        },
+        {
+          "name": "Tayyab Tahir",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Temba Bavuma",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Tom Banton",
+          "role": "wk",
+          "team_name": "England"
+        },
+        {
+          "name": "Tom Latham",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Tony de Zorzi",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Travis Head",
+          "role": "bat",
+          "team_name": "Australia"
+        },
+        {
+          "name": "Tristan Stubbs",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Usman Khan",
+          "role": "bat",
+          "team_name": "Pakistan"
+        },
+        {
+          "name": "Varun Chakaravarthy",
+          "role": "bowl",
+          "team_name": "India"
+        },
+        {
+          "name": "Virat Kohli",
+          "role": "bat",
+          "team_name": "India"
+        },
+        {
+          "name": "Washington Sundar",
+          "role": "ar",
+          "team_name": "India"
+        },
+        {
+          "name": "Wiaan Mulder",
+          "role": "bat",
+          "team_name": "South Africa"
+        },
+        {
+          "name": "Will O'Rourke",
+          "role": "bat",
+          "team_name": "New Zealand"
+        },
+        {
+          "name": "Will Young",
+          "role": "bat",
+          "team_name": "New Zealand"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0b1f14;
+  --pitch: #123524;
+  --pitch-deep: #0a1a12;
+  --panel: rgba(18, 42, 30, 0.88);
+  --panel-deep: rgba(8, 20, 14, 0.92);
+  --cream: #f3efe4;
+  --muted: #9bb39f;
+  --accent: #f2c94c;
+  --line: rgba(243, 239, 228, 0.14);
+  --danger: #e4572e;
+  --success: #5dbe8a;
+  --background: var(--pitch-deep);
+  --foreground: var(--cream);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(242, 201, 76, 0.16), transparent 55%),
+    linear-gradient(165deg, #152e22 0%, var(--pitch-deep) 45%, #08140e 100%);
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), Impact, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+a {
+  color: inherit;
+}
+
+@keyframes lot-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes timer-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.lot-stage {
+  animation: lot-in 0.35s ease-out;
+}
+
+.timer-urgent {
+  color: var(--danger);
+  animation: timer-pulse 0.7s ease-in-out infinite;
+}
+
+@keyframes lot-reveal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lot-reveal {
+  animation: lot-reveal-in 0.35s ease-out;
+}
+
+@keyframes bid-flash-in {
+  from {
+    background-color: rgba(242, 201, 76, 0.18);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.bid-flash {
+  margin: 0 -0.35rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+  animation: bid-flash-in 0.9s ease-out;
+}
+
+.bid-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .bid-rail {
+    grid-template-columns: 1fr;
+  }
+}

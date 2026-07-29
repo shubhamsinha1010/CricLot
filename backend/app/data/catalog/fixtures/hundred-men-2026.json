@@ -1,0 +1,450 @@
+{
+  "competition_id": 2026002,
+  "title": "The Hundred Men 2026",
+  "source": "Wisden / public Hundred 2026 men's schedule",
+  "timezone_note": "starts_at is British Summer Time (UTC+1)",
+  "teams": [
+    {
+      "name": "MI London",
+      "abbr": "MIL"
+    },
+    {
+      "name": "Sunrisers Leeds",
+      "abbr": "SRL"
+    },
+    {
+      "name": "Southern Brave",
+      "abbr": "SOB"
+    },
+    {
+      "name": "Welsh Fire",
+      "abbr": "WEF"
+    },
+    {
+      "name": "London Spirit",
+      "abbr": "LNS"
+    },
+    {
+      "name": "Manchester Super Giants",
+      "abbr": "MSG"
+    },
+    {
+      "name": "Birmingham Phoenix",
+      "abbr": "BPH"
+    },
+    {
+      "name": "Trent Rockets",
+      "abbr": "TRR"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": 1,
+      "match_number": 1,
+      "stage": "league",
+      "starts_at": "2026-07-21T18:30:00+01:00",
+      "venue": "The Oval, London",
+      "home_team": "MI London",
+      "away_team": "Sunrisers Leeds",
+      "home_abbr": "MIL",
+      "away_abbr": "SRL",
+      "label": "MI London vs Sunrisers Leeds"
+    },
+    {
+      "id": 2,
+      "match_number": 2,
+      "stage": "league",
+      "starts_at": "2026-07-22T18:30:00+01:00",
+      "venue": "Utilita Bowl, Southampton",
+      "home_team": "Southern Brave",
+      "away_team": "Welsh Fire",
+      "home_abbr": "SOB",
+      "away_abbr": "WEF",
+      "label": "Southern Brave vs Welsh Fire"
+    },
+    {
+      "id": 3,
+      "match_number": 3,
+      "stage": "league",
+      "starts_at": "2026-07-23T18:30:00+01:00",
+      "venue": "Lord's, London",
+      "home_team": "London Spirit",
+      "away_team": "Manchester Super Giants",
+      "home_abbr": "LNS",
+      "away_abbr": "MSG",
+      "label": "London Spirit vs Manchester Super Giants"
+    },
+    {
+      "id": 4,
+      "match_number": 4,
+      "stage": "league",
+      "starts_at": "2026-07-24T18:30:00+01:00",
+      "venue": "Edgbaston, Birmingham",
+      "home_team": "Birmingham Phoenix",
+      "away_team": "Trent Rockets",
+      "home_abbr": "BPH",
+      "away_abbr": "TRR",
+      "label": "Birmingham Phoenix vs Trent Rockets"
+    },
+    {
+      "id": 5,
+      "match_number": 5,
+      "stage": "league",
+      "starts_at": "2026-07-25T14:30:00+01:00",
+      "venue": "Headingley, Leeds",
+      "home_team": "Sunrisers Leeds",
+      "away_team": "Southern Brave",
+      "home_abbr": "SRL",
+      "away_abbr": "SOB",
+      "label": "Sunrisers Leeds vs Southern Brave"
+    },
+    {
+      "id": 6,
+      "match_number": 6,
+      "stage": "league",
+      "starts_at": "2026-07-25T18:00:00+01:00",
+      "venue": "Sophia Gardens, Cardiff",
+      "home_team": "Welsh Fire",
+      "away_team": "MI London",
+      "home_abbr": "WEF",
+      "away_abbr": "MIL",
+      "label": "Welsh Fire vs MI London"
+    },
+    {
+      "id": 7,
+      "match_number": 7,
+      "stage": "league",
+      "starts_at": "2026-07-26T14:30:00+01:00",
+      "venue": "Old Trafford, Manchester",
+      "home_team": "Manchester Super Giants",
+      "away_team": "Birmingham Phoenix",
+      "home_abbr": "MSG",
+      "away_abbr": "BPH",
+      "label": "Manchester Super Giants vs Birmingham Phoenix"
+    },
+    {
+      "id": 8,
+      "match_number": 8,
+      "stage": "league",
+      "starts_at": "2026-07-26T18:00:00+01:00",
+      "venue": "Trent Bridge, Nottingham",
+      "home_team": "Trent Rockets",
+      "away_team": "London Spirit",
+      "home_abbr": "TRR",
+      "away_abbr": "LNS",
+      "label": "Trent Rockets vs London Spirit"
+    },
+    {
+      "id": 9,
+      "match_number": 9,
+      "stage": "league",
+      "starts_at": "2026-07-27T18:30:00+01:00",
+      "venue": "Utilita Bowl, Southampton",
+      "home_team": "Southern Brave",
+      "away_team": "MI London",
+      "home_abbr": "SOB",
+      "away_abbr": "MIL",
+      "label": "Southern Brave vs MI London"
+    },
+    {
+      "id": 10,
+      "match_number": 10,
+      "stage": "league",
+      "starts_at": "2026-07-28T18:30:00+01:00",
+      "venue": "Headingley, Leeds",
+      "home_team": "Sunrisers Leeds",
+      "away_team": "Manchester Super Giants",
+      "home_abbr": "SRL",
+      "away_abbr": "MSG",
+      "label": "Sunrisers Leeds vs Manchester Super Giants"
+    },
+    {
+      "id": 11,
+      "match_number": 11,
+      "stage": "league",
+      "starts_at": "2026-07-29T15:00:00+01:00",
+      "venue": "Sophia Gardens, Cardiff",
+      "home_team": "Welsh Fire",
+      "away_team": "Trent Rockets",
+      "home_abbr": "WEF",
+      "away_abbr": "TRR",
+      "label": "Welsh Fire vs Trent Rockets"
+    },
+    {
+      "id": 12,
+      "match_number": 12,
+      "stage": "league",
+      "starts_at": "2026-07-29T18:30:00+01:00",
+      "venue": "The Oval, London",
+      "home_team": "MI London",
+      "away_team": "London Spirit",
+      "home_abbr": "MIL",
+      "away_abbr": "LNS",
+      "label": "MI London vs London Spirit"
+    },
+    {
+      "id": 13,
+      "match_number": 13,
+      "stage": "league",
+      "starts_at": "2026-07-30T18:30:00+01:00",
+      "venue": "Utilita Bowl, Southampton",
+      "home_team": "Southern Brave",
+      "away_team": "Birmingham Phoenix",
+      "home_abbr": "SOB",
+      "away_abbr": "BPH",
+      "label": "Southern Brave vs Birmingham Phoenix"
+    },
+    {
+      "id": 14,
+      "match_number": 14,
+      "stage": "league",
+      "starts_at": "2026-07-31T18:30:00+01:00",
+      "venue": "Old Trafford, Manchester",
+      "home_team": "Manchester Super Giants",
+      "away_team": "Trent Rockets",
+      "home_abbr": "MSG",
+      "away_abbr": "TRR",
+      "label": "Manchester Super Giants vs Trent Rockets"
+    },
+    {
+      "id": 15,
+      "match_number": 15,
+      "stage": "league",
+      "starts_at": "2026-08-01T14:30:00+01:00",
+      "venue": "Edgbaston, Birmingham",
+      "home_team": "Birmingham Phoenix",
+      "away_team": "Welsh Fire",
+      "home_abbr": "BPH",
+      "away_abbr": "WEF",
+      "label": "Birmingham Phoenix vs Welsh Fire"
+    },
+    {
+      "id": 16,
+      "match_number": 16,
+      "stage": "league",
+      "starts_at": "2026-08-01T18:00:00+01:00",
+      "venue": "Lord's, London",
+      "home_team": "London Spirit",
+      "away_team": "Southern Brave",
+      "home_abbr": "LNS",
+      "away_abbr": "SOB",
+      "label": "London Spirit vs Southern Brave"
+    },
+    {
+      "id": 17,
+      "match_number": 17,
+      "stage": "league",
+      "starts_at": "2026-08-02T14:30:00+01:00",
+      "venue": "Trent Bridge, Nottingham",
+      "home_team": "Trent Rockets",
+      "away_team": "Sunrisers Leeds",
+      "home_abbr": "TRR",
+      "away_abbr": "SRL",
+      "label": "Trent Rockets vs Sunrisers Leeds"
+    },
+    {
+      "id": 18,
+      "match_number": 18,
+      "stage": "league",
+      "starts_at": "2026-08-02T18:00:00+01:00",
+      "venue": "The Oval, London",
+      "home_team": "MI London",
+      "away_team": "Manchester Super Giants",
+      "home_abbr": "MIL",
+      "away_abbr": "MSG",
+      "label": "MI London vs Manchester Super Giants"
+    },
+    {
+      "id": 19,
+      "match_number": 19,
+      "stage": "league",
+      "starts_at": "2026-08-03T18:30:00+01:00",
+      "venue": "Sophia Gardens, Cardiff",
+      "home_team": "Welsh Fire",
+      "away_team": "Southern Brave",
+      "home_abbr": "WEF",
+      "away_abbr": "SOB",
+      "label": "Welsh Fire vs Southern Brave"
+    },
+    {
+      "id": 20,
+      "match_number": 20,
+      "stage": "league",
+      "starts_at": "2026-08-04T18:30:00+01:00",
+      "venue": "Headingley, Leeds",
+      "home_team": "Sunrisers Leeds",
+      "away_team": "London Spirit",
+      "home_abbr": "SRL",
+      "away_abbr": "LNS",
+      "label": "Sunrisers Leeds vs London Spirit"
+    },
+    {
+      "id": 21,
+      "match_number": 21,
+      "stage": "league",
+      "starts_at": "2026-08-05T15:00:00+01:00",
+      "venue": "Old Trafford, Manchester",
+      "home_team": "Manchester Super Giants",
+      "away_team": "Welsh Fire",
+      "home_abbr": "MSG",
+      "away_abbr": "WEF",
+      "label": "Manchester Super Giants vs Welsh Fire"
+    },
+    {
+      "id": 22,
+      "match_number": 22,
+      "stage": "league",
+      "starts_at": "2026-08-05T18:30:00+01:00",
+      "venue": "Trent Bridge, Nottingham",
+      "home_team": "Trent Rockets",
+      "away_team": "Birmingham Phoenix",
+      "home_abbr": "TRR",
+      "away_abbr": "BPH",
+      "label": "Trent Rockets vs Birmingham Phoenix"
+    },
+    {
+      "id": 23,
+      "match_number": 23,
+      "stage": "league",
+      "starts_at": "2026-08-06T18:30:00+01:00",
+      "venue": "Lord's, London",
+      "home_team": "London Spirit",
+      "away_team": "MI London",
+      "home_abbr": "LNS",
+      "away_abbr": "MIL",
+      "label": "London Spirit vs MI London"
+    },
+    {
+      "id": 24,
+      "match_number": 24,
+      "stage": "league",
+      "starts_at": "2026-08-07T18:30:00+01:00",
+      "venue": "Edgbaston, Birmingham",
+      "home_team": "Birmingham Phoenix",
+      "away_team": "Sunrisers Leeds",
+      "home_abbr": "BPH",
+      "away_abbr": "SRL",
+      "label": "Birmingham Phoenix vs Sunrisers Leeds"
+    },
+    {
+      "id": 25,
+      "match_number": 25,
+      "stage": "league",
+      "starts_at": "2026-08-08T14:30:00+01:00",
+      "venue": "The Oval, London",
+      "home_team": "MI London",
+      "away_team": "Trent Rockets",
+      "home_abbr": "MIL",
+      "away_abbr": "TRR",
+      "label": "MI London vs Trent Rockets"
+    },
+    {
+      "id": 26,
+      "match_number": 26,
+      "stage": "league",
+      "starts_at": "2026-08-08T18:00:00+01:00",
+      "venue": "Utilita Bowl, Southampton",
+      "home_team": "Southern Brave",
+      "away_team": "Manchester Super Giants",
+      "home_abbr": "SOB",
+      "away_abbr": "MSG",
+      "label": "Southern Brave vs Manchester Super Giants"
+    },
+    {
+      "id": 27,
+      "match_number": 27,
+      "stage": "league",
+      "starts_at": "2026-08-09T14:30:00+01:00",
+      "venue": "Headingley, Leeds",
+      "home_team": "Sunrisers Leeds",
+      "away_team": "Welsh Fire",
+      "home_abbr": "SRL",
+      "away_abbr": "WEF",
+      "label": "Sunrisers Leeds vs Welsh Fire"
+    },
+    {
+      "id": 28,
+      "match_number": 28,
+      "stage": "league",
+      "starts_at": "2026-08-09T18:00:00+01:00",
+      "venue": "Lord's, London",
+      "home_team": "London Spirit",
+      "away_team": "Birmingham Phoenix",
+      "home_abbr": "LNS",
+      "away_abbr": "BPH",
+      "label": "London Spirit vs Birmingham Phoenix"
+    },
+    {
+      "id": 29,
+      "match_number": 29,
+      "stage": "league",
+      "starts_at": "2026-08-10T18:30:00+01:00",
+      "venue": "Trent Bridge, Nottingham",
+      "home_team": "Trent Rockets",
+      "away_team": "Southern Brave",
+      "home_abbr": "TRR",
+      "away_abbr": "SOB",
+      "label": "Trent Rockets vs Southern Brave"
+    },
+    {
+      "id": 30,
+      "match_number": 30,
+      "stage": "league",
+      "starts_at": "2026-08-11T18:30:00+01:00",
+      "venue": "Old Trafford, Manchester",
+      "home_team": "Manchester Super Giants",
+      "away_team": "Sunrisers Leeds",
+      "home_abbr": "MSG",
+      "away_abbr": "SRL",
+      "label": "Manchester Super Giants vs Sunrisers Leeds"
+    },
+    {
+      "id": 31,
+      "match_number": 31,
+      "stage": "league",
+      "starts_at": "2026-08-12T15:00:00+01:00",
+      "venue": "Sophia Gardens, Cardiff",
+      "home_team": "Welsh Fire",
+      "away_team": "London Spirit",
+      "home_abbr": "WEF",
+      "away_abbr": "LNS",
+      "label": "Welsh Fire vs London Spirit"
+    },
+    {
+      "id": 32,
+      "match_number": 32,
+      "stage": "league",
+      "starts_at": "2026-08-12T18:30:00+01:00",
+      "venue": "Edgbaston, Birmingham",
+      "home_team": "Birmingham Phoenix",
+      "away_team": "MI London",
+      "home_abbr": "BPH",
+      "away_abbr": "MIL",
+      "label": "Birmingham Phoenix vs MI London"
+    },
+    {
+      "id": 33,
+      "match_number": 33,
+      "stage": "eliminator",
+      "starts_at": "2026-08-14T18:30:00+01:00",
+      "venue": "The Oval, London",
+      "home_team": null,
+      "away_team": null,
+      "home_abbr": null,
+      "away_abbr": null,
+      "label": "Eliminator"
+    },
+    {
+      "id": 34,
+      "match_number": 34,
+      "stage": "final",
+      "starts_at": "2026-08-16T18:00:00+01:00",
+      "venue": "Lord's, London",
+      "home_team": null,
+      "away_team": null,
+      "home_abbr": null,
+      "away_abbr": null,
+      "label": "The Final"
+    }
+  ]
+}
