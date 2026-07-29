@@ -153,6 +153,23 @@ class TeamPublicRead(ORMModel):
     players: list[SquadPlayerRead] = Field(default_factory=list)
 
 
+class SoldLotResult(BaseModel):
+    lot_id: int
+    sequence: int
+    player: LotPlayerRead
+    team_id: int
+    team_name: str
+    team_short_code: str
+    sold_price: int
+
+
+class UnsoldLotResult(BaseModel):
+    lot_id: int
+    sequence: int
+    player: LotPlayerRead
+    opening_price: int
+
+
 class AuctionState(BaseModel):
     """Canonical realtime snapshot — server is source of truth."""
 
@@ -169,6 +186,9 @@ class AuctionState(BaseModel):
     queued_remaining: int
     sold_count: int
     unsold_count: int
+    sold_lots: list[SoldLotResult] = Field(default_factory=list)
+    unsold_lots: list[UnsoldLotResult] = Field(default_factory=list)
+    can_reauction_unsold: bool = False
     paused_by_team_id: int | None = None
     pause_ends_at: datetime | None = None
     lot_seconds_remaining: int | None = None

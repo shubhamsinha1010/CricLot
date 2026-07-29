@@ -149,6 +149,21 @@ async def settle_lot(
     return await engine.force_settle_current(auction_id)
 
 
+@router.post("/auctions/{auction_id}/reauction-unsold", response_model=AuctionState)
+async def reauction_unsold(
+    auction_id: int,
+    engine: AuctionEngineSvc,
+    service: TournamentSvc,
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> AuctionState:
+    state = await engine.get_state(auction_id)
+    await service.assert_host_access(
+        state.tournament_id, host_key=x_host_key, user=user
+    )
+    return await engine.reauction_unsold(auction_id)
+
+
 @router.post("/auctions/{auction_id}/bids", response_model=AuctionState)
 async def place_bid(
     auction_id: int,

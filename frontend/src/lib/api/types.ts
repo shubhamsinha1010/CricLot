@@ -115,10 +115,30 @@ export interface AuctionState {
   queued_remaining: number;
   sold_count: number;
   unsold_count: number;
+  sold_lots?: SoldLotResult[];
+  unsold_lots?: UnsoldLotResult[];
+  can_reauction_unsold?: boolean;
   paused_by_team_id: number | null;
   pause_ends_at: string | null;
   lot_seconds_remaining: number | null;
   reveal_ends_at?: string | null;
+}
+
+export interface SoldLotResult {
+  lot_id: number;
+  sequence: number;
+  player: LotRead["player"];
+  team_id: number;
+  team_name: string;
+  team_short_code: string;
+  sold_price: number;
+}
+
+export interface UnsoldLotResult {
+  lot_id: number;
+  sequence: number;
+  player: LotRead["player"];
+  opening_price: number;
 }
 
 export interface AuctionCreated {

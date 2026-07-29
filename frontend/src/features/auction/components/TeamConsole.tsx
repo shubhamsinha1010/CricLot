@@ -554,7 +554,9 @@ export function TeamConsole({
                 {state.status === "pending"
                   ? "Stay on this screen — bidding opens when the host starts."
                   : state.status === "completed"
-                    ? "All players have been through the auction. Open the scoreboard for final standings."
+                    ? state.can_reauction_unsold
+                      ? `${state.unsold_count} players went unsold. Host can start another round — or open the scoreboard for sold/unsold lists.`
+                      : "All players have been through the auction. Open the scoreboard for sold/unsold lists and final standings."
                     : "Stay on this screen — the next player will appear automatically."}
               </p>
               {state.status === "completed" && (

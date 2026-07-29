@@ -9,8 +9,10 @@ from app.schemas import (
     BidRead,
     LotPlayerRead,
     LotRead,
+    SoldLotResult,
     SquadPlayerRead,
     TeamPublicRead,
+    UnsoldLotResult,
 )
 
 
@@ -56,6 +58,17 @@ def to_bid_read(bid) -> BidRead:
     )
 
 
+def _lot_player(lot: AuctionLot) -> LotPlayerRead:
+    return LotPlayerRead(
+        id=lot.player.id,
+        name=lot.player.name,
+        role=lot.player.role,
+        base_price=lot.player.base_price,
+        squad_name=getattr(lot.player, "squad_name", None),
+        nationality=getattr(lot.player, "nationality", None),
+    )
+
+
 def to_lot_read(lot: AuctionLot, *, recent_limit: int = 8) -> LotRead:
     bids = sorted(lot.bids, key=lambda b: b.created_at, reverse=True)[:recent_limit]
     return LotRead(
@@ -68,14 +81,7 @@ def to_lot_read(lot: AuctionLot, *, recent_limit: int = 8) -> LotRead:
         sold_to_team_id=lot.sold_to_team_id,
         sold_price=lot.sold_price,
         ends_at=ensure_utc(lot.ends_at),
-        player=LotPlayerRead(
-            id=lot.player.id,
-            name=lot.player.name,
-            role=lot.player.role,
-            base_price=lot.player.base_price,
-            squad_name=getattr(lot.player, "squad_name", None),
-            nationality=getattr(lot.player, "nationality", None),
-        ),
+        player=_lot_player(lot),
         recent_bids=[to_bid_read(b) for b in bids],
     )
 
@@ -135,11 +141,39 @@ def build_auction_state(auction: Auction) -> AuctionState:
             )
         )
 
+    team_by_id = {team.id: team for team in tournament.teams}
+    sold_lots: list[SoldLotResult] = []
+    unsold_lots: list[UnsoldLotResult] = []
+    for lot in sorted(lots, key=lambda item: item.sequence):
+        if lot.status == LotStatus.SOLD and lot.sold_to_team_id is not None:
+            buyer = team_by_id.get(lot.sold_to_team_id)
+            sold_lots.append(
+                SoldLotResult(
+                    lot_id=lot.id,
+                    sequence=lot.sequence,
+                    player=_lot_player(lot),
+                    team_id=lot.sold_to_team_id,
+                    team_name=buyer.name if buyer else f"Team {lot.sold_to_team_id}",
+                    team_short_code=buyer.short_code if buyer else "—",
+                    sold_price=lot.sold_price or lot.current_price,
+                )
+            )
+        elif lot.status == LotStatus.UNSOLD:
+            unsold_lots.append(
+                UnsoldLotResult(
+                    lot_id=lot.id,
+                    sequence=lot.sequence,
+                    player=_lot_player(lot),
+                    opening_price=lot.opening_price,
+                )
+            )
+
+    status = AuctionStatus(auction.status)
     return AuctionState(
         auction_id=auction.id,
         tournament_id=tournament.id,
         tournament_name=tournament.name,
-        status=AuctionStatus(auction.status),
+        status=status,
         hold_seconds=tournament.hold_seconds,
         bid_increment=tournament.bid_increment,
         max_squad_size=tournament.max_squad_size,
@@ -149,6 +183,9 @@ def build_auction_state(auction: Auction) -> AuctionState:
         queued_remaining=queued,
         sold_count=sold,
         unsold_count=unsold,
+        sold_lots=sold_lots,
+        unsold_lots=unsold_lots,
+        can_reauction_unsold=status == AuctionStatus.COMPLETED and unsold > 0,
         paused_by_team_id=auction.paused_by_team_id,
         pause_ends_at=ensure_utc(auction.pause_ends_at),
         lot_seconds_remaining=auction.lot_seconds_remaining,

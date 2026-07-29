@@ -152,6 +152,64 @@ class AuctionEngine:
         await self._publish(auction_id, state, event="auction_started")
         return state
 
+    async def reauction_unsold(self, auction_id: int) -> AuctionState:
+        """Queue unsold lots for another round and open the first one (host only)."""
+        runtime = await runtime_registry.get(auction_id)
+        async with runtime.lock:
+            await self._cancel_timer(runtime)
+            await self._cancel_pause_timer(runtime)
+            await self._cancel_reveal_timer(runtime)
+            auction = await self._load(auction_id)
+            if auction.status != AuctionStatus.COMPLETED:
+                raise ConflictError("Unsold re-auction is only available after the auction finishes")
+
+            unsold = [lot for lot in auction.lots if lot.status == LotStatus.UNSOLD]
+            if not unsold:
+                raise ConflictError("There are no unsold players left to re-auction")
+
+            for lot in unsold:
+                lot.bids.clear()
+                lot.status = LotStatus.QUEUED
+                lot.leading_team_id = None
+                lot.sold_to_team_id = None
+                lot.sold_price = None
+                lot.opened_at = None
+                lot.ends_at = None
+                lot.closed_at = None
+                lot.current_price = lot.opening_price
+
+            # Resequence after sold lots without clashing unique (auction_id, sequence).
+            ceiling = max(lot.sequence for lot in auction.lots) + len(unsold) + 10
+            for index, lot in enumerate(unsold):
+                lot.sequence = ceiling + index
+            await self._session.flush()
+
+            random.shuffle(unsold)
+            sold_max = max(
+                (lot.sequence for lot in auction.lots if lot.status == LotStatus.SOLD),
+                default=0,
+            )
+            for index, lot in enumerate(unsold, start=1):
+                lot.sequence = sold_max + index
+
+            auction.status = AuctionStatus.LIVE
+            auction.completed_at = None
+            auction.current_lot_id = None
+            auction.paused_by_team_id = None
+            auction.pause_ends_at = None
+            auction.lot_seconds_remaining = None
+            auction.reveal_ends_at = None
+            if auction.started_at is None:
+                auction.started_at = utc_now()
+
+            await self._open_next_lot(auction)
+            await self._session.flush()
+            auction = await self._load(auction_id)
+            state = build_auction_state(auction)
+            await self._arm_timer_locked(auction_id, auction)
+        await self._publish(auction_id, state, event="unsold_round_started")
+        return state
+
     async def pause(self, auction_id: int) -> AuctionState:
         return await self._pause(auction_id, team_id=None)
 

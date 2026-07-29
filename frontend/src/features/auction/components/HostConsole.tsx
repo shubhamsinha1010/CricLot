@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import {
   pauseAuction,
+  reauctionUnsold,
   resumeAuction,
   settleLot,
   startAuction,
@@ -66,7 +68,9 @@ export function HostConsole({
                           ? hostPaused
                             ? "Paused by you — resume when ready."
                             : "Team pause — resume early or wait for auto-resume."
-                          : "Auction finished."}
+                          : state.can_reauction_unsold
+                            ? `${state.unsold_count} unsold — start another round or wrap up.`
+                            : "Auction finished."}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -82,6 +86,24 @@ export function HostConsole({
                   >
                     Start auction
                   </Button>
+                )}
+                {state.can_reauction_unsold && (
+                  <Button
+                    disabled={pending}
+                    onClick={() =>
+                      run(
+                        () => reauctionUnsold(auctionId, hostKey),
+                        "Unsold round started",
+                      )
+                    }
+                  >
+                    Re-auction unsold ({state.unsold_count})
+                  </Button>
+                )}
+                {(state.status === "completed" || state.can_reauction_unsold) && (
+                  <Link href={`/auctions/${auctionId}/scoreboard`}>
+                    <Button variant="secondary">Sold / unsold list</Button>
+                  </Link>
                 )}
                 {canControlLot && (
                   <>

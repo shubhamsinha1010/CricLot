@@ -136,9 +136,63 @@ async def test_full_bid_and_settle_flow(client: AsyncClient):
         await client.post(f"/api/v1/auctions/{auction_id}/settle", headers=headers)
     ).json()
     assert settled["sold_count"] == 1
-    second = settled["current_lot"]["player"]["name"]
-    assert second in {"Virat", "Bumrah"}
-    assert second != first_player
+    assert settled["sold_lots"]
+    assert settled["sold_lots"][0]["sold_price"] == 120
+    assert settled["sold_lots"][0]["team_id"] == seed["team_b"]["id"]
+    # Reveal beat keeps the settled lot on screen briefly.
+    assert settled["current_lot"]["player"]["name"] == first_player
+    assert settled["current_lot"]["status"] == "sold"
     blue = next(t for t in settled["teams"] if t["id"] == seed["team_b"]["id"])
     assert blue["budget_remaining"] == 1000 - 120
     assert blue["squad_count"] == 1
+
+
+@pytest.mark.asyncio
+async def test_unsold_results_and_reauction_round(client: AsyncClient, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "lot_reveal_seconds", 0)
+
+    seed = await _seed_ready_auction(client)
+    auction_id = seed["auction_id"]
+    headers = seed["headers"]
+
+    await client.post(f"/api/v1/auctions/{auction_id}/start", headers=headers)
+
+    # Let both players go unsold (no bids) and advance through zero-length reveals.
+    for _ in range(2):
+        settled = (
+            await client.post(f"/api/v1/auctions/{auction_id}/settle", headers=headers)
+        ).json()
+        # Catch up reveal → next lot / completed
+        state = (await client.get(f"/api/v1/auctions/{auction_id}")).json()
+        if state["status"] == "completed":
+            break
+        assert settled["unsold_count"] >= 1
+
+    done = (await client.get(f"/api/v1/auctions/{auction_id}")).json()
+    assert done["status"] == "completed"
+    assert done["unsold_count"] == 2
+    assert len(done["unsold_lots"]) == 2
+    assert done["sold_count"] == 0
+    assert done["can_reauction_unsold"] is True
+
+    restarted = (
+        await client.post(
+            f"/api/v1/auctions/{auction_id}/reauction-unsold",
+            headers=headers,
+        )
+    ).json()
+    assert restarted["status"] == "live"
+    assert restarted["queued_remaining"] == 1
+    assert restarted["unsold_count"] == 0
+    assert restarted["can_reauction_unsold"] is False
+    assert restarted["current_lot"]["status"] == "open"
+    assert restarted["current_lot"]["player"]["name"] in {"Virat", "Bumrah"}
+
+    # Guest cannot start unsold round
+    forbidden = await client.post(
+        f"/api/v1/auctions/{auction_id}/reauction-unsold",
+        headers={"X-Team-Key": seed["team_a"]["access_key"]},
+    )
+    assert forbidden.status_code == 403

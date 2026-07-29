@@ -87,6 +87,9 @@ CricLot keeps **one server as the source of truth** for the current player, time
 
 - Post- and mid-auction **standings** from squads bought
 - Ranked teams with spend, purse left, role mix, and full bought lists
+- **Sold list** — player, buyer team, price
+- **Unsold list** — players with no bids (base price shown)
+- Host can start an **unsold re-auction round** after the first pass completes (repeatable while unsolds remain)
 - Ready to extend later with **match fantasy points**
 
 ### The Hundred fixtures hub
@@ -130,7 +133,7 @@ These are intentional follow-ons, not missing MVP auction pieces:
 
 - **Fantasy / match points** using CricBattle-style scoring (manual scorecard import first, live feed later)
 - Richer spectator polish and public tournament pages
-- Unsold re-auction rounds, RTM, trades
+- RTM, trades
 - Excel / bulk imports, payments, multi-sport
 
 ---

@@ -129,6 +129,19 @@ export function settleLot(
   });
 }
 
+export function reauctionUnsold(
+  auctionId: number,
+  hostKey?: string,
+): Promise<AuctionState> {
+  return apiRequest<AuctionState>(
+    `/api/v1/auctions/${auctionId}/reauction-unsold`,
+    {
+      method: "POST",
+      hostKey,
+    },
+  );
+}
+
 export function placeBid(
   auctionId: number,
   amount?: number,

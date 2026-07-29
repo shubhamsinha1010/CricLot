@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
+import { AuctionResultsLists } from "@/features/auction/components/AuctionResultsLists";
 import type { AuctionState, TeamPublic } from "@/lib/api/types";
 import {
   formatAuctionStatus,
@@ -204,8 +205,10 @@ export function AuctionScoreboard({
             {state.tournament_name}
           </h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            Auction standings from squads bought so far. Match fantasy points
-            will land here once live scoring is wired up.
+            Team standings, full sold list (buyer + price), and unsold pool.
+            {state.can_reauction_unsold
+              ? " Host can start another round for unsold players from the host console."
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -248,6 +251,8 @@ export function AuctionScoreboard({
       ) : (
         <StandingsTable state={state} highlightTeamId={highlightTeamId} />
       )}
+
+      <AuctionResultsLists state={state} />
     </div>
   );
 }
