@@ -57,6 +57,7 @@ export async function apiRequest<T>(
   options: {
     method?: string;
     body?: unknown;
+    formData?: FormData;
     hostKey?: string;
     teamKey?: string;
     auth?: boolean;
@@ -65,7 +66,7 @@ export async function apiRequest<T>(
   const headers: HeadersInitLoose = {
     Accept: "application/json",
   };
-  if (options.body !== undefined) {
+  if (options.body !== undefined && !options.formData) {
     headers["Content-Type"] = "application/json";
   }
   if (options.hostKey) {
@@ -81,10 +82,20 @@ export async function apiRequest<T>(
     }
   }
 
+  const method =
+    options.method ??
+    (options.body !== undefined || options.formData !== undefined
+      ? "POST"
+      : "GET");
+
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
+    method,
     headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: options.formData
+      ? options.formData
+      : options.body !== undefined
+        ? JSON.stringify(options.body)
+        : undefined,
     cache: "no-store",
   });
 

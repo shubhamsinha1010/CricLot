@@ -43,12 +43,33 @@ export function addPlayers(
     role?: string;
     base_price?: number;
     sort_order?: number;
+    squad_name?: string;
+    nationality?: string;
   }>,
 ): Promise<Player[]> {
   return apiRequest<Player[]>(`/api/v1/tournaments/${tournamentId}/players`, {
     body: { players },
     hostKey,
   });
+}
+
+export interface PlayerImportResult {
+  imported: number;
+  players: Player[];
+  skipped: string[];
+}
+
+export function importPlayersFile(
+  tournamentId: number,
+  file: File,
+  hostKey?: string,
+): Promise<PlayerImportResult> {
+  const form = new FormData();
+  form.append("file", file);
+  return apiRequest<PlayerImportResult>(
+    `/api/v1/tournaments/${tournamentId}/players/import`,
+    { formData: form, hostKey },
+  );
 }
 
 export function createAuction(
@@ -137,6 +158,61 @@ export function reauctionUnsold(
     `/api/v1/auctions/${auctionId}/reauction-unsold`,
     {
       method: "POST",
+      hostKey,
+    },
+  );
+}
+
+export function nominateLot(
+  auctionId: number,
+  lotId: number,
+  hostKey?: string,
+): Promise<AuctionState> {
+  return apiRequest<AuctionState>(`/api/v1/auctions/${auctionId}/nominate`, {
+    method: "POST",
+    body: { lot_id: lotId },
+    hostKey,
+  });
+}
+
+export function skipQueuedLot(
+  auctionId: number,
+  lotId: number,
+  hostKey?: string,
+): Promise<AuctionState> {
+  return apiRequest<AuctionState>(
+    `/api/v1/auctions/${auctionId}/skip-queued`,
+    {
+      method: "POST",
+      body: { lot_id: lotId },
+      hostKey,
+    },
+  );
+}
+
+export function skipAllQueued(
+  auctionId: number,
+  hostKey?: string,
+): Promise<AuctionState> {
+  return apiRequest<AuctionState>(
+    `/api/v1/auctions/${auctionId}/skip-all-queued`,
+    {
+      method: "POST",
+      hostKey,
+    },
+  );
+}
+
+export function reorderQueue(
+  auctionId: number,
+  lotIds: number[],
+  hostKey?: string,
+): Promise<AuctionState> {
+  return apiRequest<AuctionState>(
+    `/api/v1/auctions/${auctionId}/reorder-queue`,
+    {
+      method: "POST",
+      body: { lot_ids: lotIds },
       hostKey,
     },
   );

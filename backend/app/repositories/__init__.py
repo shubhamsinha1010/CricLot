@@ -25,6 +25,11 @@ class UserRepository:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_by_reset_token_hash(self, token_hash: str) -> User | None:
+        stmt = select(User).where(User.password_reset_token_hash == token_hash)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
 
 class TournamentRepository:
     def __init__(self, session: AsyncSession) -> None:

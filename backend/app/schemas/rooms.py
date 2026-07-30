@@ -6,7 +6,7 @@ from app.core.enums import (
     PlayerOrderMode,
     PlayerRole,
 )
-from app.schemas import PlayerRead, TeamRead, TournamentRead
+from app.schemas import PlayerCreate, PlayerRead, TeamRead, TournamentRead
 
 
 class CreateRoomRequest(BaseModel):
@@ -17,6 +17,34 @@ class CreateRoomRequest(BaseModel):
 
     @model_validator(mode="after")
     def normalize_role_order(self) -> "CreateRoomRequest":
+        if self.player_order_mode == PlayerOrderMode.RANDOM:
+            self.role_order = list(DEFAULT_ROLE_ORDER)
+            return self
+        chosen = list(self.role_order or DEFAULT_ROLE_ORDER)
+        seen: set[PlayerRole] = set()
+        ordered: list[PlayerRole] = []
+        for role in chosen:
+            if role not in seen:
+                ordered.append(role)
+                seen.add(role)
+        for role in DEFAULT_ROLE_ORDER:
+            if role not in seen:
+                ordered.append(role)
+                seen.add(role)
+        self.role_order = ordered
+        return self
+
+
+class CreateCustomRoomRequest(BaseModel):
+    """Create a room from a custom player list (not a catalog league)."""
+
+    name: str = Field(min_length=2, max_length=120)
+    players: list[PlayerCreate] = Field(min_length=1)
+    player_order_mode: PlayerOrderMode = PlayerOrderMode.RANDOM
+    role_order: list[PlayerRole] | None = None
+
+    @model_validator(mode="after")
+    def normalize_role_order(self) -> "CreateCustomRoomRequest":
         if self.player_order_mode == PlayerOrderMode.RANDOM:
             self.role_order = list(DEFAULT_ROLE_ORDER)
             return self

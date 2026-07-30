@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -12,6 +14,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 72
+PASSWORD_RESET_EXPIRE_MINUTES = 30
 
 
 def hash_password(password: str) -> str:
@@ -38,3 +41,13 @@ def decode_access_token(token: str) -> dict:
         return jwt.decode(token, settings.jwt_secret, algorithms=[ALGORITHM])
     except jwt.PyJWTError as exc:
         raise ForbiddenError("Invalid or expired token") from exc
+
+
+def generate_password_reset_token() -> str:
+    return secrets.token_urlsafe(24)
+
+
+def hash_password_reset_token(token: str) -> str:
+    settings = get_settings()
+    material = f"{settings.jwt_secret}:reset:{token}".encode()
+    return hashlib.sha256(material).hexdigest()

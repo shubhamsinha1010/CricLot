@@ -101,6 +101,9 @@ export function AuctionBoard({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          {showReactionBar && (
+            <ReactionBar connected={connected} onReact={sendReaction} />
+          )}
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
               state.status === "live"
@@ -132,10 +135,6 @@ export function AuctionBoard({
           </Link>
         </div>
       </header>
-
-      {showReactionBar && (
-        <ReactionBar connected={connected} onReact={sendReaction} />
-      )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.9fr)]">
         <div className="space-y-4">

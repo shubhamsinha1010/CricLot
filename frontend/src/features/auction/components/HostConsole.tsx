@@ -11,6 +11,7 @@ import {
   startAuction,
 } from "@/features/tournament/api";
 import { AuctionBoard } from "@/features/auction/components/AuctionBoard";
+import { HostQueuePanel } from "@/features/auction/components/HostQueuePanel";
 import { ApiError } from "@/lib/api/client";
 import { Button } from "@/shared/ui/Button";
 
@@ -59,18 +60,20 @@ export function HostConsole({
                 </p>
                 <p className="mt-1 text-sm text-[var(--cream)]">
                   {state.status === "pending"
-                    ? "Start when teams are ready."
+                    ? "Start when teams are ready — or tweak the upcoming queue below."
                     : revealing
                       ? "Sold/unsold reveal — next player in a moment."
                       : state.status === "live"
-                        ? "Pause freezes the clock until you resume."
+                        ? "Pause freezes the clock. Manage who comes next in the queue."
                         : state.status === "paused"
                           ? hostPaused
                             ? "Paused by you — resume when ready."
                             : "Team pause — resume early or wait for auto-resume."
                           : state.can_reauction_unsold
                             ? `${state.unsold_count} unsold — start another round or wrap up.`
-                            : "Auction finished."}
+                            : state.unsold_count > 0
+                              ? "Auction finished — all squads are full."
+                              : "Auction finished."}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +105,7 @@ export function HostConsole({
                 )}
                 {(state.status === "completed" || state.can_reauction_unsold) && (
                   <Link href={`/auctions/${auctionId}/scoreboard`}>
-                    <Button variant="secondary">Sold / unsold list</Button>
+                    <Button variant="secondary">Results & export</Button>
                   </Link>
                 )}
                 {canControlLot && (
@@ -167,6 +170,13 @@ export function HostConsole({
                 )}
               </div>
             </div>
+            <HostQueuePanel
+              auctionId={auctionId}
+              hostKey={hostKey}
+              state={state}
+              pending={pending}
+              onAction={run}
+            />
             {message && (
               <p className="mt-3 text-sm text-[var(--muted)]">{message}</p>
             )}

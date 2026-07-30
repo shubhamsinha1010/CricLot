@@ -12,7 +12,16 @@ from app.api.deps import (
 )
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.repositories import TournamentRepository
-from app.schemas import AuctionCreated, AuctionSeat, AuctionState, BidCreate, TeamRead
+from app.schemas import (
+    AuctionCreated,
+    AuctionSeat,
+    AuctionState,
+    BidCreate,
+    NominateLotRequest,
+    ReorderQueueRequest,
+    SkipQueuedLotRequest,
+    TeamRead,
+)
 from app.services.state_builder import squad_count
 
 router = APIRouter(tags=["auctions"])
@@ -162,6 +171,69 @@ async def reauction_unsold(
         state.tournament_id, host_key=x_host_key, user=user
     )
     return await engine.reauction_unsold(auction_id)
+
+
+@router.post("/auctions/{auction_id}/nominate", response_model=AuctionState)
+async def nominate_lot(
+    auction_id: int,
+    payload: NominateLotRequest,
+    engine: AuctionEngineSvc,
+    service: TournamentSvc,
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> AuctionState:
+    state = await engine.get_state(auction_id)
+    await service.assert_host_access(
+        state.tournament_id, host_key=x_host_key, user=user
+    )
+    return await engine.nominate_lot(auction_id, payload.lot_id)
+
+
+@router.post("/auctions/{auction_id}/skip-queued", response_model=AuctionState)
+async def skip_queued_lot(
+    auction_id: int,
+    payload: SkipQueuedLotRequest,
+    engine: AuctionEngineSvc,
+    service: TournamentSvc,
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> AuctionState:
+    state = await engine.get_state(auction_id)
+    await service.assert_host_access(
+        state.tournament_id, host_key=x_host_key, user=user
+    )
+    return await engine.skip_queued_lot(auction_id, payload.lot_id)
+
+
+@router.post("/auctions/{auction_id}/skip-all-queued", response_model=AuctionState)
+async def skip_all_queued(
+    auction_id: int,
+    engine: AuctionEngineSvc,
+    service: TournamentSvc,
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> AuctionState:
+    state = await engine.get_state(auction_id)
+    await service.assert_host_access(
+        state.tournament_id, host_key=x_host_key, user=user
+    )
+    return await engine.skip_all_queued(auction_id)
+
+
+@router.post("/auctions/{auction_id}/reorder-queue", response_model=AuctionState)
+async def reorder_queue(
+    auction_id: int,
+    payload: ReorderQueueRequest,
+    engine: AuctionEngineSvc,
+    service: TournamentSvc,
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> AuctionState:
+    state = await engine.get_state(auction_id)
+    await service.assert_host_access(
+        state.tournament_id, host_key=x_host_key, user=user
+    )
+    return await engine.reorder_queue(auction_id, payload.lot_ids)
 
 
 @router.post("/auctions/{auction_id}/bids", response_model=AuctionState)

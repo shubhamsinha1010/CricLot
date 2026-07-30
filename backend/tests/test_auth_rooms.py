@@ -116,3 +116,61 @@ async def test_signup_login_and_room_flow(client: AsyncClient):
         headers={"Authorization": f"Bearer {guest_token}"},
     )
     assert forbidden.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_password_reset_flow(client: AsyncClient):
+    signup = await client.post(
+        "/api/v1/auth/signup",
+        json={"username": "returnhost", "password": "oldpass1"},
+    )
+    assert signup.status_code == 201, signup.text
+
+    missing = await client.post(
+        "/api/v1/auth/forgot-password",
+        json={"username": "nobody_here"},
+    )
+    assert missing.status_code == 200
+    assert missing.json()["reset_token"] is None
+
+    forgot = await client.post(
+        "/api/v1/auth/forgot-password",
+        json={"username": "ReturnHost"},
+    )
+    assert forgot.status_code == 200, forgot.text
+    token = forgot.json()["reset_token"]
+    assert token
+    assert forgot.json()["expires_in_minutes"] == 30
+
+    bad = await client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": "not-a-real-token-xx", "new_password": "newpass1"},
+    )
+    assert bad.status_code == 422
+
+    reset = await client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": token, "new_password": "newpass1"},
+    )
+    assert reset.status_code == 200, reset.text
+    assert reset.json()["user"]["username"] == "returnhost"
+    assert reset.json()["access_token"]
+
+    # Old password fails; new works; token is one-time
+    old_login = await client.post(
+        "/api/v1/auth/login",
+        json={"username": "returnhost", "password": "oldpass1"},
+    )
+    assert old_login.status_code == 403
+
+    new_login = await client.post(
+        "/api/v1/auth/login",
+        json={"username": "returnhost", "password": "newpass1"},
+    )
+    assert new_login.status_code == 200
+
+    reuse = await client.post(
+        "/api/v1/auth/reset-password",
+        json={"token": token, "new_password": "another1"},
+    )
+    assert reuse.status_code == 422

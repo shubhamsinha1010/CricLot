@@ -12,9 +12,18 @@ from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, Va
 from app.models import Team, Tournament, User
 from app.models.tournament import generate_room_code
 from app.repositories import TeamRepository, TournamentRepository
-from app.schemas import PlayerRead, TeamRead, TournamentRead
+from app.schemas import PlayerBulkCreate, PlayerRead, TeamRead, TournamentRead
 from app.schemas.catalog import ImportCompetitionRequest
-from app.schemas.rooms import CreateRoomRequest, JoinRoomRequest, RoomRead, RoomSummary, RoomTeamRead
+from app.services.player_import import parse_player_upload
+from app.services.tournament_service import TournamentService
+from app.schemas.rooms import (
+    CreateCustomRoomRequest,
+    CreateRoomRequest,
+    JoinRoomRequest,
+    RoomRead,
+    RoomSummary,
+    RoomTeamRead,
+)
 from app.services.auction_engine import AuctionEngine
 from app.services.catalog_service import CatalogService
 from app.services.state_builder import squad_count
@@ -79,6 +88,68 @@ class RoomService:
         await self._auctions.create_for_tournament(tournament.id)
         self._session.expire_all()
         return await self.get_room(room_code, user)
+
+    async def create_custom_room(
+        self, user: User, payload: CreateCustomRoomRequest
+    ) -> RoomRead:
+        settings = self._settings
+        tournament = Tournament(
+            name=payload.name.strip(),
+            owner_user_id=user.id,
+            room_code=await self._unique_room_code(),
+            default_budget=settings.default_team_budget,
+            bid_increment=settings.default_bid_increment,
+            default_base_price=settings.default_base_price,
+            hold_seconds=settings.default_hold_seconds,
+            max_squad_size=settings.default_max_squad_size,
+            notes="Custom player list import",
+            player_order_mode=payload.player_order_mode.value,
+            role_order=",".join(role.value for role in (payload.role_order or [])),
+        )
+        tournament = await self._tournaments.create(tournament)
+        tournament_id = tournament.id
+        room_code = tournament.room_code
+        assert room_code is not None
+
+        await TournamentService(self._session, settings=settings).add_players(
+            tournament_id, PlayerBulkCreate(players=payload.players)
+        )
+        self._session.expire_all()
+        await self._auctions.create_for_tournament(tournament_id)
+        self._session.expire_all()
+        return await self.get_room(room_code, user)
+
+    async def create_custom_room_from_file(
+        self,
+        user: User,
+        *,
+        name: str,
+        filename: str,
+        data: bytes,
+        player_order_mode: str = "random",
+        role_order: list[str] | None = None,
+    ) -> RoomRead:
+        from app.core.enums import PlayerOrderMode, PlayerRole
+
+        players, skipped = parse_player_upload(filename=filename, data=data)
+        if not players:
+            raise ValidationAppError(
+                "No valid players found in the file"
+                + (f" ({'; '.join(skipped[:3])})" if skipped else "")
+            )
+        mode = PlayerOrderMode(player_order_mode)
+        roles: list[PlayerRole] | None = None
+        if role_order:
+            roles = [PlayerRole(role) for role in role_order]
+        return await self.create_custom_room(
+            user,
+            CreateCustomRoomRequest(
+                name=name,
+                players=players,
+                player_order_mode=mode,
+                role_order=roles,
+            ),
+        )
 
     async def join_room(self, user: User, payload: JoinRoomRequest) -> RoomRead:
         tournament = await self._tournaments.get_by_room_code(payload.room_code)

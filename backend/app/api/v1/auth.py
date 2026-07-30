@@ -1,7 +1,15 @@
 from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.schemas.auth import AuthResponse, LoginRequest, SignupRequest, UserRead
+from app.schemas.auth import (
+    AuthResponse,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    LoginRequest,
+    ResetPasswordRequest,
+    SignupRequest,
+    UserRead,
+)
 from app.services.auth_service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -15,6 +23,20 @@ async def signup(payload: SignupRequest, db: DbSession) -> AuthResponse:
 @router.post("/login", response_model=AuthResponse)
 async def login(payload: LoginRequest, db: DbSession) -> AuthResponse:
     return await AuthService(db).login(payload)
+
+
+@router.post("/forgot-password", response_model=ForgotPasswordResponse)
+async def forgot_password(
+    payload: ForgotPasswordRequest, db: DbSession
+) -> ForgotPasswordResponse:
+    return await AuthService(db).forgot_password(payload)
+
+
+@router.post("/reset-password", response_model=AuthResponse)
+async def reset_password(
+    payload: ResetPasswordRequest, db: DbSession
+) -> AuthResponse:
+    return await AuthService(db).reset_password(payload)
 
 
 @router.get("/me", response_model=UserRead)

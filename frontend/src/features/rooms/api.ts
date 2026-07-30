@@ -65,6 +65,28 @@ export function createRoom(
   });
 }
 
+export function createCustomRoomFromFile(
+  file: File,
+  options: {
+    name: string;
+    player_order_mode?: PlayerOrderMode;
+    role_order?: PlayerRole[];
+  },
+) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("name", options.name);
+  if (options.player_order_mode) {
+    form.append("player_order_mode", options.player_order_mode);
+  }
+  if (options.role_order) {
+    form.append("role_order", JSON.stringify(options.role_order));
+  }
+  return apiRequest<Room>("/api/v1/rooms/custom/import", {
+    formData: form,
+  });
+}
+
 export function joinRoom(roomCode: string, teamName: string) {
   return apiRequest<Room>("/api/v1/rooms/join", {
     body: { room_code: roomCode, team_name: teamName },

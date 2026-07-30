@@ -7,6 +7,7 @@ import {
   addTeam,
   createAuction,
   getTournament,
+  importPlayersFile,
 } from "@/features/tournament/api";
 import {
   persistHostKey,
@@ -33,6 +34,7 @@ export function TournamentSetup({ tournamentId }: { tournamentId: number }) {
   const [shortCode, setShortCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [importFile, setImportFile] = useState<File | null>(null);
 
   const refresh = useCallback(async () => {
     const data = await getTournament(tournamentId);
@@ -118,7 +120,11 @@ export function TournamentSetup({ tournamentId }: { tournamentId: number }) {
           <Link href="/catalog" className="text-[var(--accent)] underline">
             Create room from a league
           </Link>{" "}
-          so the full player pool loads automatically.
+          — or{" "}
+          <Link href="/create/custom" className="text-[var(--accent)] underline">
+            import a CSV / Excel list
+          </Link>{" "}
+          into a new room. You can also upload into this blank tournament below.
         </div>
       )}
 
@@ -158,9 +164,44 @@ export function TournamentSetup({ tournamentId }: { tournamentId: number }) {
           <h2 className="font-display text-2xl text-[var(--cream)]">Player pool</h2>
           <p className="text-sm text-[var(--muted)]">
             {detail.players.length > 0
-              ? `${detail.players.length} players loaded from the league catalog. They are called in random order once the auction starts — no manual entry needed.`
-              : "No players yet. Create a room from the catalog to load a full squad list."}
+              ? `${detail.players.length} players ready for auction.`
+              : "No players yet — import a CSV/Excel list or create a room from the catalog."}
           </p>
+          {!fromCatalog && (
+            <div className="space-y-2 border-t border-[var(--line)] pt-3">
+              <Field label="Import players (.csv / .xlsx)">
+                <Input
+                  type="file"
+                  accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
+                />
+              </Field>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={pending || !importFile}
+                onClick={() =>
+                  withHost(async (key) => {
+                    if (!importFile) return;
+                    const result = await importPlayersFile(
+                      tournamentId,
+                      importFile,
+                      key,
+                    );
+                    setImportFile(null);
+                    setMessage(
+                      `Imported ${result.imported} players` +
+                        (result.skipped.length
+                          ? ` (${result.skipped.length} rows skipped)`
+                          : ""),
+                    );
+                  }, "Players imported")
+                }
+              >
+                Upload list
+              </Button>
+            </div>
+          )}
           {detail.players.length > 0 && (
             <p className="text-xs text-[var(--muted)]">
               Showing first {Math.min(8, detail.players.length)} of{" "}

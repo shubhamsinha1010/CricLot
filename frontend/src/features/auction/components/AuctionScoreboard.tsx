@@ -4,6 +4,8 @@ import Link from "next/link";
 
 import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 import { AuctionResultsLists } from "@/features/auction/components/AuctionResultsLists";
+import { ConnectionBanner } from "@/features/auction/components/ConnectionBanner";
+import { ExportResultsButtons } from "@/features/auction/components/ExportResultsButtons";
 import type { AuctionState, TeamPublic } from "@/lib/api/types";
 import {
   formatAuctionStatus,
@@ -185,7 +187,8 @@ export function AuctionScoreboard({
   highlightTeamId?: number;
   roomCode?: string;
 }) {
-  const { state, connected, error } = useAuctionRoom(auctionId);
+  const { state, connected, connection, reconnectedAt, error, reconnectNow } =
+    useAuctionRoom(auctionId);
 
   if (error && !state) {
     return <p className="text-[var(--danger)]">{error}</p>;
@@ -196,6 +199,11 @@ export function AuctionScoreboard({
 
   return (
     <div className="space-y-6">
+      <ConnectionBanner
+        connection={connection}
+        reconnectedAt={reconnectedAt}
+        onRetry={reconnectNow}
+      />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
@@ -206,26 +214,30 @@ export function AuctionScoreboard({
           </h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Team standings, full sold list (buyer + price), and unsold pool.
+            Export CSV or PDF anytime.
             {state.can_reauction_unsold
               ? " Host can start another round for unsold players from the host console."
               : ""}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span
-            className={`rounded-full border px-2.5 py-1 ${
-              state.status === "completed"
-                ? "border-[var(--line)] text-[var(--muted)]"
-                : "border-[var(--success)]/40 text-[var(--success)]"
-            }`}
-          >
-            {formatAuctionStatus(state.status)}
-            {connected && state.status !== "completed" ? " · live" : ""}
-          </span>
-          <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)]">
-            {state.sold_count} sold · {state.queued_remaining} left
-            {state.unsold_count ? ` · ${state.unsold_count} unsold` : ""}
-          </span>
+        <div className="flex flex-col items-stretch gap-3 sm:items-end">
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:justify-end">
+            <span
+              className={`rounded-full border px-2.5 py-1 ${
+                state.status === "completed"
+                  ? "border-[var(--line)] text-[var(--muted)]"
+                  : "border-[var(--success)]/40 text-[var(--success)]"
+              }`}
+            >
+              {formatAuctionStatus(state.status)}
+              {connected && state.status !== "completed" ? " · live" : ""}
+            </span>
+            <span className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)]">
+              {state.sold_count} sold · {state.queued_remaining} left
+              {state.unsold_count ? ` · ${state.unsold_count} unsold` : ""}
+            </span>
+          </div>
+          <ExportResultsButtons state={state} />
         </div>
       </header>
 

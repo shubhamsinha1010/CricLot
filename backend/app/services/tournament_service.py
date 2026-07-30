@@ -4,12 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.enums import AuctionStatus
-from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, ValidationAppError
 from app.models import Player, Team, Tournament, User
 from app.repositories import PlayerRepository, TeamRepository, TournamentRepository
 from app.schemas import (
     PlayerBulkCreate,
     PlayerCreate,
+    PlayerImportResult,
     PlayerRead,
     TeamCreate,
     TeamRead,
@@ -17,6 +18,8 @@ from app.schemas import (
     TournamentDetail,
     TournamentRead,
 )
+from app.services.auction_engine import AuctionEngine
+from app.services.player_import import parse_player_upload
 from app.services.state_builder import squad_count
 
 
@@ -27,6 +30,7 @@ class TournamentService:
         self._tournaments = TournamentRepository(session)
         self._teams = TeamRepository(session)
         self._players = PlayerRepository(session)
+        self._auctions = AuctionEngine(session)
 
     async def create_tournament(self, payload: TournamentCreate) -> TournamentRead:
         settings = self._settings
@@ -107,6 +111,43 @@ class TournamentService:
     ) -> list[PlayerRead]:
         tournament = await self._require_mutable_tournament(tournament_id)
         items = payload.players if isinstance(payload, PlayerBulkCreate) else [payload]
+        created = await self._persist_players(tournament, items)
+        await self._session.flush()
+        self._session.expire_all()
+        tournament = await self._require_mutable_tournament(tournament_id)
+        if tournament.auction is not None:
+            await self._auctions.rebuild_pending_lots(tournament.id)
+        return created
+
+    async def import_players_file(
+        self,
+        tournament_id: int,
+        *,
+        filename: str,
+        data: bytes,
+    ) -> PlayerImportResult:
+        tournament = await self._require_mutable_tournament(tournament_id)
+        items, skipped = parse_player_upload(filename=filename, data=data)
+        if not items:
+            raise ValidationAppError(
+                "No valid players found in the file"
+                + (f" ({'; '.join(skipped[:3])})" if skipped else "")
+            )
+        created = await self._persist_players(tournament, items)
+        await self._session.flush()
+        self._session.expire_all()
+        tournament = await self._require_mutable_tournament(tournament_id)
+        if tournament.auction is not None:
+            await self._auctions.rebuild_pending_lots(tournament.id)
+        return PlayerImportResult(
+            imported=len(created),
+            players=created,
+            skipped=skipped,
+        )
+
+    async def _persist_players(
+        self, tournament: Tournament, items: list[PlayerCreate]
+    ) -> list[PlayerRead]:
         players = [
             Player(
                 tournament_id=tournament.id,
@@ -114,6 +155,8 @@ class TournamentService:
                 role=item.role.value,
                 base_price=item.base_price or tournament.default_base_price,
                 sort_order=item.sort_order,
+                squad_name=(item.squad_name.strip() if item.squad_name else None),
+                nationality=(item.nationality.strip() if item.nationality else None),
             )
             for item in items
         ]

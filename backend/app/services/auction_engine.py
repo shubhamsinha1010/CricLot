@@ -40,7 +40,9 @@ from app.schemas import AuctionCreated, AuctionState, BidCreate
 from app.services.state_builder import (
     build_auction_state,
     ensure_utc,
+    max_affordable_bid,
     same_instant,
+    slots_after_purchase,
     squad_count,
     utc_now,
 )
@@ -127,6 +129,56 @@ class AuctionEngine:
             lot_count=len(lots),
         )
 
+    async def rebuild_pending_lots(self, tournament_id: int) -> AuctionCreated:
+        """Replace queued lots after the player pool changes (pending auctions only)."""
+        from sqlalchemy import delete
+
+        from app.repositories import TournamentRepository
+
+        tournament = await TournamentRepository(self._session).get_with_relations(
+            tournament_id
+        )
+        if tournament is None:
+            raise NotFoundError("Tournament not found")
+        if not tournament.players:
+            raise ValidationAppError("Need at least 1 registered player")
+        auction = tournament.auction
+        if auction is None:
+            return await self.create_for_tournament(tournament_id)
+        if auction.status != AuctionStatus.PENDING:
+            raise ConflictError("Cannot rebuild lots after the auction has started")
+
+        auction.current_lot_id = None
+        await self._session.flush()
+        await self._session.execute(
+            delete(AuctionLot).where(AuctionLot.auction_id == auction.id)
+        )
+        await self._session.flush()
+
+        ordered = order_players_for_auction(
+            list(tournament.players),
+            mode=tournament.player_order_mode,
+            role_order=tournament.role_order,
+        )
+        lots = [
+            AuctionLot(
+                auction_id=auction.id,
+                player_id=player.id,
+                sequence=index,
+                status=LotStatus.QUEUED,
+                opening_price=player.base_price,
+                current_price=player.base_price,
+            )
+            for index, player in enumerate(ordered, start=1)
+        ]
+        await self._auctions.add_lots(lots)
+        return AuctionCreated(
+            id=auction.id,
+            tournament_id=auction.tournament_id,
+            status=AuctionStatus.PENDING,
+            lot_count=len(lots),
+        )
+
     # ----- control -----
 
     async def start(self, auction_id: int) -> AuctionState:
@@ -166,6 +218,8 @@ class AuctionEngine:
             unsold = [lot for lot in auction.lots if lot.status == LotStatus.UNSOLD]
             if not unsold:
                 raise ConflictError("There are no unsold players left to re-auction")
+            if self._all_squads_full(auction):
+                raise ConflictError("All squads are full — no room for another unsold round")
 
             for lot in unsold:
                 lot.bids.clear()
@@ -356,6 +410,87 @@ class AuctionEngine:
         await self._publish(auction_id, state, event="lot_settled")
         return state
 
+    async def nominate_lot(self, auction_id: int, lot_id: int) -> AuctionState:
+        """Move a queued lot to the front so it opens next."""
+        runtime = await runtime_registry.get(auction_id)
+        async with runtime.lock:
+            auction = await self._load(auction_id)
+            self._require_queue_editable(auction)
+            lot = self._queued_lot_or_raise(auction, lot_id)
+            queued = [item for item in auction.lots if item.status == LotStatus.QUEUED]
+            ordered = [lot] + [item for item in queued if item.id != lot.id]
+            await self._resequence_queued(auction, ordered)
+            await self._session.flush()
+            auction = await self._load(auction_id)
+            state = build_auction_state(auction)
+        await self._publish(auction_id, state, event="queue_updated")
+        return state
+
+    async def skip_queued_lot(self, auction_id: int, lot_id: int) -> AuctionState:
+        """Mark a queued player unsold without putting them on the block."""
+        runtime = await runtime_registry.get(auction_id)
+        async with runtime.lock:
+            auction = await self._load(auction_id)
+            self._require_queue_editable(auction)
+            lot = self._queued_lot_or_raise(auction, lot_id)
+            now = utc_now()
+            lot.status = LotStatus.UNSOLD
+            lot.closed_at = now
+            lot.ends_at = None
+            lot.leading_team_id = None
+            await self._session.flush()
+            self._maybe_finish_after_queue_change(auction)
+            await self._session.flush()
+            auction = await self._load(auction_id)
+            state = build_auction_state(auction)
+        await self._publish(auction_id, state, event="queue_updated")
+        return state
+
+    async def skip_all_queued(self, auction_id: int) -> AuctionState:
+        """Mark every queued player unsold (does not touch the open lot)."""
+        runtime = await runtime_registry.get(auction_id)
+        async with runtime.lock:
+            auction = await self._load(auction_id)
+            self._require_queue_editable(auction)
+            queued = [item for item in auction.lots if item.status == LotStatus.QUEUED]
+            if not queued:
+                raise AuctionRuleError("No queued players to skip")
+            now = utc_now()
+            for lot in queued:
+                lot.status = LotStatus.UNSOLD
+                lot.closed_at = now
+                lot.ends_at = None
+                lot.leading_team_id = None
+            await self._session.flush()
+            self._maybe_finish_after_queue_change(auction)
+            await self._session.flush()
+            auction = await self._load(auction_id)
+            state = build_auction_state(auction)
+        await self._publish(auction_id, state, event="queue_updated")
+        return state
+
+    async def reorder_queue(self, auction_id: int, lot_ids: list[int]) -> AuctionState:
+        """Set the full upcoming queue order (permutation of queued lot ids)."""
+        runtime = await runtime_registry.get(auction_id)
+        async with runtime.lock:
+            auction = await self._load(auction_id)
+            self._require_queue_editable(auction)
+            queued = [item for item in auction.lots if item.status == LotStatus.QUEUED]
+            queued_by_id = {item.id: item for item in queued}
+            if len(lot_ids) != len(queued) or set(lot_ids) != set(queued_by_id):
+                raise ValidationAppError(
+                    "lot_ids must list every queued lot exactly once"
+                )
+            if len(lot_ids) != len(set(lot_ids)):
+                raise ValidationAppError("lot_ids must not contain duplicates")
+            ordered = [queued_by_id[item_id] for item_id in lot_ids]
+            await self._resequence_queued(auction, ordered)
+            await self._session.flush()
+            auction = await self._load(auction_id)
+            state = build_auction_state(auction)
+        await self._publish(auction_id, state, event="queue_updated")
+        return state
+
     async def get_state(self, auction_id: int) -> AuctionState:
         runtime = await runtime_registry.get(auction_id)
         async with runtime.lock:
@@ -425,17 +560,123 @@ class AuctionEngine:
         resolved = amount if amount is not None else min_amount
         if resolved < min_amount:
             raise AuctionRuleError(f"Minimum bid is {min_amount}")
-        if resolved > team.budget_remaining:
-            raise AuctionRuleError("Insufficient budget")
         if squad_count(team) >= auction.tournament.max_squad_size:
             raise AuctionRuleError("Squad is full")
 
+        reserve = auction.tournament.default_base_price
+        max_allowed = max_affordable_bid(
+            team,
+            max_squad_size=auction.tournament.max_squad_size,
+            reserve_per_slot=reserve,
+        )
+        if resolved > max_allowed:
+            keep = slots_after_purchase(
+                team, max_squad_size=auction.tournament.max_squad_size
+            )
+            if keep <= 0:
+                raise AuctionRuleError("Insufficient budget")
+            raise AuctionRuleError(
+                f"Must keep {keep * reserve}L for {keep} remaining squad "
+                f"slot{'s' if keep != 1 else ''} at base ({reserve}L each); "
+                f"max bid is {max_allowed}L"
+            )
+
+    @staticmethod
+    def _all_squads_full(auction: Auction) -> bool:
+        teams = auction.tournament.teams
+        if not teams:
+            return False
+        max_size = auction.tournament.max_squad_size
+        return all(squad_count(team) >= max_size for team in teams)
+
+    @staticmethod
+    def _require_queue_editable(auction: Auction) -> None:
+        if auction.status == AuctionStatus.COMPLETED:
+            raise ConflictError("Cannot change the queue after the auction finishes")
+        if auction.status not in {
+            AuctionStatus.PENDING,
+            AuctionStatus.LIVE,
+            AuctionStatus.PAUSED,
+        }:
+            raise ConflictError("Auction queue cannot be edited in this state")
+
+    def _maybe_finish_after_queue_change(self, auction: Auction) -> None:
+        """Complete the auction when queue edits leave nothing left to sell."""
+        has_queued = any(item.status == LotStatus.QUEUED for item in auction.lots)
+        current = auction.current_lot
+        revealing = auction.reveal_ends_at is not None
+        open_or_reveal = revealing or (
+            current is not None and current.status == LotStatus.OPEN
+        )
+        if (
+            auction.status in {AuctionStatus.LIVE, AuctionStatus.PAUSED}
+            and not has_queued
+            and not open_or_reveal
+        ):
+            self._complete_auction(auction, mark_remaining_unsold=False)
+        elif (
+            auction.status in {AuctionStatus.LIVE, AuctionStatus.PAUSED}
+            and self._all_squads_full(auction)
+            and not open_or_reveal
+        ):
+            self._complete_auction(auction, mark_remaining_unsold=True)
+
+    @staticmethod
+    def _queued_lot_or_raise(auction: Auction, lot_id: int) -> AuctionLot:
+        lot = next((item for item in auction.lots if item.id == lot_id), None)
+        if lot is None:
+            raise NotFoundError("Lot not found")
+        if lot.status != LotStatus.QUEUED:
+            raise AuctionRuleError("Only queued players can be nominated or skipped")
+        return lot
+
+    async def _resequence_queued(
+        self, auction: Auction, ordered_queued: list[AuctionLot]
+    ) -> None:
+        """Rewrite sequences for queued lots without clashing the unique constraint."""
+        if not ordered_queued:
+            return
+        ceiling = max(lot.sequence for lot in auction.lots) + len(ordered_queued) + 10
+        for index, lot in enumerate(ordered_queued):
+            lot.sequence = ceiling + index
+        await self._session.flush()
+        anchor = max(
+            (
+                lot.sequence
+                for lot in auction.lots
+                if lot.status != LotStatus.QUEUED
+            ),
+            default=0,
+        )
+        for index, lot in enumerate(ordered_queued, start=1):
+            lot.sequence = anchor + index
+
+    def _complete_auction(self, auction: Auction, *, mark_remaining_unsold: bool) -> None:
+        """Finish the auction; optionally treat leftover queued lots as unsold."""
+        now = utc_now()
+        if mark_remaining_unsold:
+            for lot in auction.lots:
+                if lot.status == LotStatus.QUEUED:
+                    lot.status = LotStatus.UNSOLD
+                    lot.closed_at = now
+                    lot.ends_at = None
+                    lot.leading_team_id = None
+        auction.status = AuctionStatus.COMPLETED
+        auction.completed_at = now
+        auction.current_lot_id = None
+        auction.reveal_ends_at = None
+        auction.pause_ends_at = None
+        auction.paused_by_team_id = None
+        auction.lot_seconds_remaining = None
+
     async def _open_next_lot(self, auction: Auction) -> AuctionLot | None:
+        if self._all_squads_full(auction):
+            self._complete_auction(auction, mark_remaining_unsold=True)
+            return None
+
         next_lot = next((lot for lot in auction.lots if lot.status == LotStatus.QUEUED), None)
         if next_lot is None:
-            auction.status = AuctionStatus.COMPLETED
-            auction.completed_at = utc_now()
-            auction.current_lot_id = None
+            self._complete_auction(auction, mark_remaining_unsold=False)
             return None
 
         next_lot.status = LotStatus.OPEN

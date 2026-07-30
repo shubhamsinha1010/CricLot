@@ -27,6 +27,12 @@ export default function HomePage() {
           Create room from a league
         </Link>
         <Link
+          href="/create/custom"
+          className="inline-flex rounded-md border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--cream)] transition hover:border-[var(--accent)]"
+        >
+          Import CSV / Excel
+        </Link>
+        <Link
           href="/join"
           className="inline-flex rounded-md border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--cream)] transition hover:border-[var(--accent)]"
         >

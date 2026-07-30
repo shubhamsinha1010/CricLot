@@ -160,6 +160,16 @@ export function TeamConsole({
   const lot = state?.current_lot ?? null;
 
   useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  useEffect(() => {
+    setToast(null);
+  }, [lot?.id]);
+
+  useEffect(() => {
     if (!state || !lot || lot.status !== "open") {
       prevLeadRef.current = lot?.leading_team_id;
       prevLotIdRef.current = lot?.id ?? null;
@@ -319,6 +329,7 @@ export function TeamConsole({
             )}
           </div>
           <div className="flex items-center gap-2 text-xs">
+            <ReactionBar connected={connected} onReact={sendReaction} />
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
                 state.status === "live"
@@ -349,7 +360,6 @@ export function TeamConsole({
         </div>
       </div>
 
-      <ReactionBar connected={connected} onReact={sendReaction} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.9fr)]">
         <div className="space-y-4">
           {lot ? (

@@ -100,6 +100,8 @@ def _sqlite_add_missing_columns(sync_conn) -> None:
         ("players", "nationality", "nationality VARCHAR(80)"),
         ("tournaments", "player_order_mode", "player_order_mode VARCHAR(16) NOT NULL DEFAULT 'random'"),
         ("tournaments", "role_order", "role_order VARCHAR(64) NOT NULL DEFAULT 'bat,ar,wk,bowl'"),
+        ("users", "password_reset_token_hash", "password_reset_token_hash VARCHAR(64)"),
+        ("users", "password_reset_expires_at", "password_reset_expires_at DATETIME"),
     ]
     for table, column, ddl in alters:
         existing = columns(table)

@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, status
+from fastapi import APIRouter, Depends, File, Form, Header, UploadFile, status
 
-from app.api.deps import TournamentSvc
+from app.api.deps import CurrentUser, DbSession, OptionalUser, TournamentSvc
 from app.schemas import (
     PlayerBulkCreate,
     PlayerCreate,
+    PlayerImportResult,
     PlayerRead,
     TeamCreate,
     TeamRead,
@@ -54,7 +55,33 @@ async def add_players(
     tournament_id: int,
     payload: PlayerBulkCreate | PlayerCreate,
     service: TournamentSvc,
-    x_host_key: Annotated[str, Header(alias="X-Host-Key")],
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> list[PlayerRead]:
-    await service.assert_host(tournament_id, x_host_key)
+    await service.assert_host_access(
+        tournament_id, host_key=x_host_key, user=user
+    )
     return await service.add_players(tournament_id, payload)
+
+
+@router.post(
+    "/{tournament_id}/players/import",
+    response_model=PlayerImportResult,
+    status_code=status.HTTP_201_CREATED,
+)
+async def import_players(
+    tournament_id: int,
+    service: TournamentSvc,
+    user: OptionalUser,
+    file: UploadFile = File(...),
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> PlayerImportResult:
+    await service.assert_host_access(
+        tournament_id, host_key=x_host_key, user=user
+    )
+    data = await file.read()
+    return await service.import_players_file(
+        tournament_id,
+        filename=file.filename or "players.csv",
+        data=data,
+    )

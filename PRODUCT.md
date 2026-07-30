@@ -72,7 +72,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 - Start auction when ≥2 teams have joined
 - **Host pause** — freezes the lot clock until the host resumes (no auto-resume)
 - Force sell / unsold when a lot is stuck
-- **Nominate / skip / reorder** — pick who comes next, skip a queued player as unsold, or reshuffle the upcoming queue (before start and mid-auction)
+- **Nominate / skip / reorder** — pick who comes next, skip one queued player (or **Skip all**) as unsold, or reshuffle the upcoming queue (before start and mid-auction)
 - Live overview of current player, price, timer, recent bids, and squads
 
 ### Team console

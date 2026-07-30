@@ -95,23 +95,34 @@ export function AuthPanel({ mode }: { mode: "login" | "signup" }) {
         {pending ? "Please wait…" : mode === "signup" ? "Create account" : "Log in"}
       </Button>
       {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-      <p className="text-sm text-[var(--muted)]">
+      <div className="text-sm text-[var(--muted)]">
         {mode === "signup" ? (
-          <>
+          <p>
             Already have an account?{" "}
             <Link href={otherHref} className="text-[var(--accent)] underline">
               Log in
             </Link>
-          </>
+          </p>
         ) : (
           <>
-            New here?{" "}
-            <Link href={otherHref} className="text-[var(--accent)] underline">
-              Sign up
-            </Link>
+            <p>
+              New here?{" "}
+              <Link href={otherHref} className="text-[var(--accent)] underline">
+                Sign up
+              </Link>
+            </p>
+            <p className="mt-2">
+              Forgot password?{" "}
+              <Link
+                href="/forgot-password"
+                className="text-[var(--accent)] underline"
+              >
+                Recover account
+              </Link>
+            </p>
           </>
         )}
-      </p>
+      </div>
     </form>
   );
 }

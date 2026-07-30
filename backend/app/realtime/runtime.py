@@ -45,5 +45,11 @@ class RuntimeRegistry:
         if runtime and runtime.reveal_task and not runtime.reveal_task.done():
             runtime.reveal_task.cancel()
 
+    async def clear(self) -> None:
+        async with self._guard:
+            ids = list(self._runtimes.keys())
+        for auction_id in ids:
+            await self.drop(auction_id)
+
 
 runtime_registry = RuntimeRegistry()
