@@ -4,7 +4,6 @@
 
 Built as a playable product (not a demo CRUD app): multi-role consoles, a server-authoritative auction engine, and WebSocket fan-out so every client stays in sync.
 
-Inspired by IPL-style / [CricBattle Auction House](https://m.cricbattle.com/AuctionHouse) flows.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](./backend)
