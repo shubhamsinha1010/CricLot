@@ -9,10 +9,20 @@ import {
 } from "@/features/auction/hooks/useAuctionRoom";
 import { TeamRosters } from "@/features/auction/components/TeamRosters";
 import {
+  AuctionSoundToggle,
+  useUnlockAuctionAudio,
+} from "@/features/auction/components/AuctionSoundToggle";
+import { ConnectionBanner } from "@/features/auction/components/ConnectionBanner";
+import {
+  LiveReactionsLayer,
+  ReactionBar,
+} from "@/features/auction/components/LiveReactions";
+import {
   isRevealLot,
   LotRevealOverlay,
 } from "@/features/auction/components/LotRevealOverlay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
 import { formatRole, formatUnits, formatAuctionStatus, secondsLabel } from "@/shared/lib/format";
 import type { AuctionState } from "@/lib/api/types";
 
@@ -20,12 +30,27 @@ export function AuctionBoard({
   auctionId,
   accentLabel,
   footer,
+  showReactionBar = true,
 }: {
   auctionId: number;
   accentLabel: string;
   footer?: (state: AuctionState) => ReactNode;
+  /** Spectators / display can send; set false for quieter operator layouts if needed */
+  showReactionBar?: boolean;
 }) {
-  const { state, connected, error } = useAuctionRoom(auctionId);
+  const {
+    state,
+    connected,
+    connection,
+    reconnectedAt,
+    reactions,
+    sendReaction,
+    sendVoice,
+    attachVoiceHandler,
+    error,
+    reconnectNow,
+  } = useAuctionRoom(auctionId);
+  useUnlockAuctionAudio();
   const remainingMs = useLotCountdown(
     state?.current_lot?.ends_at,
     state?.server_time,
@@ -59,7 +84,13 @@ export function AuctionBoard({
 
   return (
     <div className="space-y-6">
+      <LiveReactionsLayer reactions={reactions} />
       {revealing && lot && <LotRevealOverlay state={state} lot={lot} />}
+      <ConnectionBanner
+        connection={connection}
+        reconnectedAt={reconnectedAt}
+        onRetry={reconnectNow}
+      />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
@@ -70,12 +101,6 @@ export function AuctionBoard({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          {!connected && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)]/40 px-2.5 py-1 text-[var(--danger)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)]" />
-              Reconnecting
-            </span>
-          )}
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
               state.status === "live"
@@ -94,6 +119,11 @@ export function AuctionBoard({
             {state.sold_count} sold · {state.queued_remaining} left
             {state.unsold_count ? ` · ${state.unsold_count} unsold` : ""}
           </span>
+          <AuctionSoundToggle />
+          <VoiceChatDock
+            sendVoice={sendVoice}
+            attachVoiceHandler={attachVoiceHandler}
+          />
           <Link
             href={`/auctions/${auctionId}/scoreboard`}
             className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--cream)]"
@@ -102,6 +132,10 @@ export function AuctionBoard({
           </Link>
         </div>
       </header>
+
+      {showReactionBar && (
+        <ReactionBar connected={connected} onReact={sendReaction} />
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.9fr)]">
         <div className="space-y-4">

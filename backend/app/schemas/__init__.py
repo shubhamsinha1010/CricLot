@@ -64,6 +64,8 @@ class PlayerCreate(BaseModel):
     role: PlayerRole = PlayerRole.BAT
     base_price: int | None = Field(default=None, gt=0)
     sort_order: int = Field(default=0, ge=0)
+    squad_name: str | None = Field(default=None, max_length=80)
+    nationality: str | None = Field(default=None, max_length=80)
 
 
 class PlayerBulkCreate(BaseModel):
@@ -81,6 +83,12 @@ class PlayerRead(ORMModel):
     sort_order: int
     owned_by_team_id: int | None
     sold_price: int | None
+
+
+class PlayerImportResult(BaseModel):
+    imported: int
+    players: list[PlayerRead]
+    skipped: list[str] = Field(default_factory=list)
 
 
 class TournamentDetail(TournamentRead):
@@ -148,6 +156,7 @@ class TeamPublicRead(ORMModel):
     budget_remaining: int
     squad_count: int
     slots_remaining: int
+    max_bid: int | None = None
     can_bid: bool = True
     pause_uses_remaining: int = 5
     players: list[SquadPlayerRead] = Field(default_factory=list)
@@ -170,16 +179,37 @@ class UnsoldLotResult(BaseModel):
     opening_price: int
 
 
+class QueuedLotRead(BaseModel):
+    lot_id: int
+    sequence: int
+    player: LotPlayerRead
+    opening_price: int
+
+
+class NominateLotRequest(BaseModel):
+    lot_id: int
+
+
+class SkipQueuedLotRequest(BaseModel):
+    lot_id: int
+
+
+class ReorderQueueRequest(BaseModel):
+    lot_ids: list[int] = Field(min_length=1)
+
+
 class AuctionState(BaseModel):
     """Canonical realtime snapshot — server is source of truth."""
 
     auction_id: int
     tournament_id: int
     tournament_name: str
+    room_code: str | None = None
     status: AuctionStatus
     hold_seconds: int
     bid_increment: int
     max_squad_size: int
+    reserve_per_slot: int = 1
     server_time: datetime
     current_lot: LotRead | None
     teams: list[TeamPublicRead]
@@ -188,6 +218,7 @@ class AuctionState(BaseModel):
     unsold_count: int
     sold_lots: list[SoldLotResult] = Field(default_factory=list)
     unsold_lots: list[UnsoldLotResult] = Field(default_factory=list)
+    queued_lots: list[QueuedLotRead] = Field(default_factory=list)
     can_reauction_unsold: bool = False
     paused_by_team_id: int | None = None
     pause_ends_at: datetime | None = None

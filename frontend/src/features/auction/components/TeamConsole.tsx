@@ -14,10 +14,20 @@ import {
 } from "@/features/auction/hooks/useAuctionRoom";
 import { TeamRosters } from "@/features/auction/components/TeamRosters";
 import {
+  AuctionSoundToggle,
+  useUnlockAuctionAudio,
+} from "@/features/auction/components/AuctionSoundToggle";
+import { ConnectionBanner } from "@/features/auction/components/ConnectionBanner";
+import {
+  LiveReactionsLayer,
+  ReactionBar,
+} from "@/features/auction/components/LiveReactions";
+import {
   isRevealLot,
   LotRevealOverlay,
 } from "@/features/auction/components/LotRevealOverlay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
 import { ApiError } from "@/lib/api/client";
 import type { AuctionState } from "@/lib/api/types";
 import {
@@ -38,22 +48,32 @@ function minimumBid(state: AuctionState): number {
 
 const BID_RAISES = [1, 5, 10] as const;
 
-function bidAmounts(state: AuctionState): number[] {
+function bidAmounts(state: AuctionState, maxBid?: number | null): number[] {
   const lot = state.current_lot;
   if (!lot) return [];
+  let amounts: number[];
   if (lot.leading_team_id == null) {
     const opening = lot.opening_price;
-    const amounts = BID_RAISES.map((raise) => Math.max(opening, raise));
-    return [...new Set(amounts)].sort((a, b) => a - b);
+    amounts = BID_RAISES.map((raise) => Math.max(opening, raise));
+    amounts = [...new Set(amounts)].sort((a, b) => a - b);
+  } else {
+    amounts = BID_RAISES.map((raise) => lot.current_price + raise);
   }
-  return BID_RAISES.map((raise) => lot.current_price + raise);
+  if (maxBid != null) {
+    amounts = amounts.filter((amount) => amount <= maxBid);
+  }
+  return amounts;
 }
 
 function bidDisabledReason(
   state: AuctionState,
   teamId: number,
   me: AuctionState["teams"][number] | undefined,
+  connected: boolean,
 ): string | null {
+  if (!connected) {
+    return "You’re disconnected — wait until the live feed reconnects before bidding.";
+  }
   if (state.status === "pending") {
     return "Waiting for the host to start the auction.";
   }
@@ -68,7 +88,9 @@ function bidDisabledReason(
     return "Lot just settled — next player coming up.";
   }
   if (state.status === "completed") {
-    return "Auction finished.";
+    return state.unsold_count > 0 && !state.can_reauction_unsold
+      ? "Auction finished — all squads are full."
+      : "Auction finished.";
   }
   if (!state.current_lot || state.current_lot.status !== "open") {
     return "No player on the block right now.";
@@ -76,14 +98,20 @@ function bidDisabledReason(
   if (!me) {
     return "Team not found in this auction.";
   }
-  if (!me.can_bid) {
-    if (me.squad_count >= state.max_squad_size) {
-      return "Your squad is full.";
-    }
-    return "Not enough budget for the minimum bid.";
+  if (me.squad_count >= state.max_squad_size) {
+    return "Your squad is full.";
   }
   if (state.current_lot.leading_team_id === teamId) {
     return "You are already the highest bidder.";
+  }
+  const min = minimumBid(state);
+  if (!me.can_bid || (me.max_bid != null && min > me.max_bid)) {
+    const reserve = state.reserve_per_slot ?? 1;
+    const keepSlots = Math.max(0, me.slots_remaining - 1);
+    if (keepSlots > 0) {
+      return `Must keep ${keepSlots * reserve}L for ${keepSlots} more squad slot${keepSlots === 1 ? "" : "s"} (base ${reserve}L each). Max bid ${me.max_bid ?? 0}L.`;
+    }
+    return "Not enough budget for the minimum bid.";
   }
   return null;
 }
@@ -97,7 +125,19 @@ export function TeamConsole({
   teamId: number;
   teamKey?: string;
 }) {
-  const { state, connected, error } = useAuctionRoom(auctionId);
+  const {
+    state,
+    connected,
+    connection,
+    reconnectedAt,
+    reactions,
+    sendReaction,
+    sendVoice,
+    attachVoiceHandler,
+    error,
+    reconnectNow,
+  } = useAuctionRoom(auctionId);
+  useUnlockAuctionAudio();
   const remainingMs = useLotCountdown(
     state?.current_lot?.ends_at,
     state?.server_time,
@@ -149,9 +189,13 @@ export function TeamConsole({
     () => (state ? minimumBid(state) : 0),
     [state],
   );
+  const myMaxBid = state?.teams.find((t) => t.id === teamId)?.max_bid;
   const raises = useMemo(
-    () => (state ? bidAmounts(state).filter((amount) => amount >= minBid) : []),
-    [state, minBid],
+    () =>
+      state
+        ? bidAmounts(state, myMaxBid).filter((amount) => amount >= minBid)
+        : [],
+    [state, minBid, myMaxBid],
   );
 
   if (error && !state) {
@@ -168,7 +212,7 @@ export function TeamConsole({
   const pausedBy = state.paused_by_team_id
     ? state.teams.find((t) => t.id === state.paused_by_team_id)
     : null;
-  const disabledReason = bidDisabledReason(state, teamId, me);
+  const disabledReason = bidDisabledReason(state, teamId, me, connected);
   const canBid = disabledReason === null;
   const iAmLeading = lot?.leading_team_id === teamId;
 
@@ -219,7 +263,13 @@ export function TeamConsole({
 
   return (
     <div className="space-y-5">
+      <LiveReactionsLayer reactions={reactions} />
       {revealing && lot && <LotRevealOverlay state={state} lot={lot} />}
+      <ConnectionBanner
+        connection={connection}
+        reconnectedAt={reconnectedAt}
+        onRetry={reconnectNow}
+      />
       <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--line)] bg-[var(--pitch-deep)]/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -248,6 +298,20 @@ export function TeamConsole({
                     · need {me.slots_remaining}
                   </span>
                 </span>
+                {me.max_bid != null && lot?.status === "open" && (
+                  <span>
+                    <span className="text-[var(--muted)]">Max bid </span>
+                    <span className="text-[var(--cream)]">
+                      {formatUnits(me.max_bid)}
+                    </span>
+                    <span className="text-[var(--muted)]">
+                      {" "}
+                      · reserve {(state.reserve_per_slot ?? 1) *
+                        Math.max(0, me.slots_remaining - 1)}
+                      L
+                    </span>
+                  </span>
+                )}
                 <span className="text-[var(--muted)]">
                   Pauses {me.pause_uses_remaining}
                 </span>
@@ -255,12 +319,6 @@ export function TeamConsole({
             )}
           </div>
           <div className="flex items-center gap-2 text-xs">
-            {!connected && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)]/40 px-2.5 py-1 text-[var(--danger)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)]" />
-                Reconnecting
-              </span>
-            )}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
                 state.status === "live"
@@ -275,6 +333,12 @@ export function TeamConsole({
               )}
               {formatAuctionStatus(state.status)}
             </span>
+            <AuctionSoundToggle />
+            <VoiceChatDock
+              sendVoice={sendVoice}
+              attachVoiceHandler={attachVoiceHandler}
+              displayName={me?.name}
+            />
             <Link
               href={`/auctions/${auctionId}/scoreboard?teamId=${teamId}`}
               className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--cream)]"
@@ -285,6 +349,7 @@ export function TeamConsole({
         </div>
       </div>
 
+      <ReactionBar connected={connected} onReact={sendReaction} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.9fr)]">
         <div className="space-y-4">
           {lot ? (
@@ -509,10 +574,15 @@ export function TeamConsole({
                     <Input
                       type="number"
                       min={minBid}
+                      max={me?.max_bid ?? undefined}
                       step={1}
                       value={customBid}
                       onChange={(e) => setCustomBid(e.target.value)}
-                      placeholder={`Min ${minBid}`}
+                      placeholder={
+                        me?.max_bid != null
+                          ? `Min ${minBid} · max ${me.max_bid}`
+                          : `Min ${minBid}`
+                      }
                       aria-label="Custom bid in lakhs"
                     />
                     <Button

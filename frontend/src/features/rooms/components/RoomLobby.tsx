@@ -145,7 +145,11 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
   return (
     <div className="space-y-8">
       {room.auction_status === "pending" && (
-        <LobbyLiveSync auctionId={room.auction_id} onChange={softRefresh} />
+        <LobbyLiveSync
+          auctionId={room.auction_id}
+          onChange={softRefresh}
+          displayName={team?.name ?? user.username}
+        />
       )}
 
       <header className="space-y-4">
@@ -238,7 +242,7 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
             <span className="text-[var(--accent)]">({team.short_code})</span>
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href={`/auctions/${room.auction_id}/team`}>
+            <Link href={`/auctions/${room.auction_id}/team?room=${room.room_code}`}>
               <Button>
                 {room.auction_status === "pending"
                   ? "Open team console"
@@ -246,7 +250,7 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
               </Button>
             </Link>
             {room.is_host && (
-              <Link href={`/auctions/${room.auction_id}/host`}>
+              <Link href={`/auctions/${room.auction_id}/host?room=${room.room_code}`}>
                 <Button variant="secondary">Host controls</Button>
               </Link>
             )}

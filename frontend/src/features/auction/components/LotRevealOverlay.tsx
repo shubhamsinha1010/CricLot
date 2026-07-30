@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import type { AuctionState, LotRead } from "@/lib/api/types";
 import { formatRole, formatUnits } from "@/shared/lib/format";
 import { useLotCountdown } from "@/features/auction/hooks/useAuctionRoom";
+import { playRevealCue } from "@/features/auction/lib/auctionSfx";
 
 export function isRevealLot(lot: LotRead | null | undefined): boolean {
   return lot?.status === "sold" || lot?.status === "unsold";
@@ -23,13 +26,30 @@ export function LotRevealOverlay({
   const buyer = sold
     ? state.teams.find((t) => t.id === lot.sold_to_team_id)
     : null;
+  const playedKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    const key = `${lot.id}:${lot.status}`;
+    if (playedKey.current === key) return;
+    playedKey.current = key;
+    playRevealCue(sold ? "sold" : "unsold", key);
+  }, [lot.id, lot.status, sold]);
 
   return (
-    <div className="lot-reveal fixed inset-0 z-50 flex items-center justify-center bg-[var(--pitch-deep)]/92 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl text-center">
+    <div
+      className={`lot-reveal fixed inset-0 z-50 flex items-center justify-center px-4 backdrop-blur-sm ${
+        sold ? "lot-reveal--sold" : "lot-reveal--unsold"
+      }`}
+      role="status"
+      aria-live="assertive"
+    >
+      <div className="lot-reveal-flash" aria-hidden />
+      <div className="relative w-full max-w-2xl text-center">
         <p
-          className={`font-display text-5xl tracking-[0.12em] md:text-7xl ${
-            sold ? "text-[var(--accent)]" : "text-[var(--muted)]"
+          className={`lot-reveal-stamp font-display tracking-[0.12em] ${
+            sold
+              ? "text-6xl text-[var(--accent)] md:text-8xl"
+              : "text-5xl text-[var(--muted)] md:text-7xl"
           }`}
         >
           {sold ? "SOLD" : "UNSOLD"}
@@ -43,11 +63,11 @@ export function LotRevealOverlay({
         </p>
 
         {sold ? (
-          <div className="mt-8 space-y-2">
-            <p className="font-display text-5xl text-[var(--accent)] md:text-6xl">
+          <div className="lot-reveal-price mt-8 space-y-2">
+            <p className="font-display text-5xl text-[var(--accent)] md:text-7xl">
               {formatUnits(lot.sold_price ?? lot.current_price)}
             </p>
-            <p className="text-lg text-[var(--cream)]">
+            <p className="text-lg text-[var(--cream)] md:text-xl">
               to{" "}
               <span className="font-semibold text-[var(--accent)]">
                 {buyer?.short_code ?? "Team"}

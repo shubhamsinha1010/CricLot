@@ -41,7 +41,9 @@ CricLot keeps **one server as the source of truth** for the current player, time
 ### Accounts & rooms
 
 - User signup / login (JWT session)
+- **Password recovery** — one-time recovery code (shown once, 30 min expiry; no email in MVP) → set new password and sign in
 - **Create room** from a curated competition catalog
+- **Import CSV / Excel** custom player lists into a new room (`/create/custom`)
 - **Join with room code** + team name
 - **My rooms** — return to lobbies you host or joined
 - Shareable lobby with copyable room code
@@ -52,6 +54,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 - Includes competitions such as **The Hundred Men/Women 2026**, plus other seeded leagues
 - Import a full player pool into a new auction room in one step
 - Player metadata: role, franchise/squad name, nationality, base price
+- Custom lists: CSV/XLSX columns `name, role, base_price, squad_name, nationality, sort_order` (name required)
 
 ### Live auction engine
 
@@ -69,6 +72,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 - Start auction when ≥2 teams have joined
 - **Host pause** — freezes the lot clock until the host resumes (no auto-resume)
 - Force sell / unsold when a lot is stuck
+- **Nominate / skip / reorder** — pick who comes next, skip a queued player as unsold, or reshuffle the upcoming queue (before start and mid-auction)
 - Live overview of current player, price, timer, recent bids, and squads
 
 ### Team console
@@ -82,6 +86,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 ### Display board
 
 - Read-only live view for a shared screen: current lot, timer, bids, squads
+- **Live reactions** — spectators (and teams) tap emoji; they float across every connected board (ephemeral, no history)
 
 ### Auction scoreboard
 
@@ -89,6 +94,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 - Ranked teams with spend, purse left, role mix, and full bought lists
 - **Sold list** — player, buyer team, price
 - **Unsold list** — players with no bids (base price shown)
+- **Export** — download **CSV** (sold + squads + unsolds) or **PDF** (print / Save as PDF)
 - Host can start an **unsold re-auction round** after the first pass completes (repeatable while unsolds remain)
 - Ready to extend later with **match fantasy points**
 
@@ -106,7 +112,11 @@ CricLot keeps **one server as the source of truth** for the current player, time
 - Brand: **CricLot** (pitch-green visual language)
 - Site-wide navbar: Fixtures, Leagues, Join, My rooms, auth
 - Live connection / auction status chips without duplicate “Live” labels
+- **Disconnect banner** — clear “You’re disconnected” alert with retry (not just a chip); brief “Back online” when restored; bidding blocked while offline
+- **Live reactions** on display / team / host boards during the auction
 - Clear empty states (e.g. auction complete vs waiting for next lot)
+- **Sold cue** — strong fullscreen SOLD stamp + optional sound (mute toggle on host/display/team); softer cue for unsold
+- **Voice chat** — header **Mic / Mic off / Mic on** on lobby + auction boards. Peer-to-peer WebRTC (signaling over the auction WebSocket, free Google STUN). No paid SFU. Starts muted; Leave hangs up. Strict NATs may fail for some friends (try phone hotspot).
 
 ---
 
@@ -118,7 +128,9 @@ CricLot keeps **one server as the source of truth** for the current player, time
 | Base price | 1L |
 | Bid raises | +1L / +5L / +10L |
 | Hold / bid timer | 30 seconds (resets on bid) |
+| Purse reserve | Keep `default_base_price` × remaining empty slots after this buy |
 | Max squad size | 13 |
+| Auction end | Pool exhausted **or** every team has a full squad (leftover queued → unsold) |
 | Team pauses | 5 per team (timed auto-resume) |
 | Host pause | Indefinite until host resumes |
 | Player order | Random **or** by role preference |
@@ -132,9 +144,9 @@ Money is stored and shown as **integer Lakhs** (never floats).
 These are intentional follow-ons, not missing MVP auction pieces:
 
 - **Fantasy / match points** using CricBattle-style scoring (manual scorecard import first, live feed later)
-- Richer spectator polish and public tournament pages
+- Richer public tournament pages
 - RTM, trades
-- Excel / bulk imports, payments, multi-sport
+- Payments, multi-sport, email delivery for password reset
 
 ---
 
@@ -175,6 +187,7 @@ Auction lifecycle is a small **state machine**; bids are concurrency-safe on the
 | Styling | **Tailwind CSS** |
 | Structure | `app/` routes + `features/` (auction, rooms, catalog, fixtures, auth) |
 | Live UI | WebSocket subscription to auction state; server remains source of truth |
+| Voice | WebRTC mesh; auction WS for signaling only (media peer-to-peer) |
 
 ### Repo layout
 

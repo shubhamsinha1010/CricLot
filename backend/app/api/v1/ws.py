@@ -4,6 +4,12 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.db.session import SessionLocal
 from app.realtime.hub import auction_hub
+from app.realtime.reactions import (
+    build_reaction_event,
+    parse_reaction_message,
+    reaction_rate_limiter,
+)
+from app.realtime.voice import parse_voice_message
 from app.services.auction_engine import AuctionEngine
 
 logger = logging.getLogger(__name__)
@@ -14,6 +20,8 @@ router = APIRouter(tags=["realtime"])
 @router.websocket("/ws/auctions/{auction_id}")
 async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
     await auction_hub.connect(auction_id, websocket)
+    connection_id = id(websocket)
+    voice_peer_id: str | None = None
     try:
         async with SessionLocal() as session:
             engine = AuctionEngine(session)
@@ -23,11 +31,38 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
             )
 
         while True:
-            # Keep-alive / ignore client messages for MVP (bids go over HTTP)
-            await websocket.receive_text()
+            raw = await websocket.receive_text()
+            emoji = parse_reaction_message(raw)
+            if emoji is not None:
+                if not reaction_rate_limiter.allow(connection_id):
+                    continue
+                await auction_hub.broadcast(auction_id, build_reaction_event(emoji))
+                continue
+
+            voice = parse_voice_message(raw)
+            if voice is None:
+                continue
+            if voice["type"] == "join":
+                voice_peer_id = voice["peer_id"]
+            elif voice["type"] == "leave" and voice["peer_id"] == voice_peer_id:
+                voice_peer_id = None
+            await auction_hub.broadcast(auction_id, voice)
     except WebSocketDisconnect:
         pass
     except Exception:
         logger.exception("WebSocket error for auction %s", auction_id)
     finally:
+        if voice_peer_id is not None:
+            try:
+                await auction_hub.broadcast(
+                    auction_id,
+                    {
+                        "event": "voice",
+                        "type": "leave",
+                        "peer_id": voice_peer_id,
+                    },
+                )
+            except Exception:
+                logger.debug("voice leave broadcast failed", exc_info=True)
+        reaction_rate_limiter.forget(connection_id)
         await auction_hub.disconnect(auction_id, websocket)

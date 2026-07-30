@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
 import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 
 /**
@@ -11,11 +12,13 @@ import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 export function LobbyLiveSync({
   auctionId,
   onChange,
+  displayName,
 }: {
   auctionId: number;
   onChange: () => void;
+  displayName?: string;
 }) {
-  const { state } = useAuctionRoom(auctionId);
+  const { state, sendVoice, attachVoiceHandler } = useAuctionRoom(auctionId);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -27,5 +30,11 @@ export function LobbyLiveSync({
     onChangeRef.current();
   }, [teamSig, status]);
 
-  return null;
+  return (
+    <VoiceChatDock
+      sendVoice={sendVoice}
+      attachVoiceHandler={attachVoiceHandler}
+      displayName={displayName}
+    />
+  );
 }

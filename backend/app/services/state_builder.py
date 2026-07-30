@@ -9,6 +9,7 @@ from app.schemas import (
     BidRead,
     LotPlayerRead,
     LotRead,
+    QueuedLotRead,
     SoldLotResult,
     SquadPlayerRead,
     TeamPublicRead,
@@ -41,10 +42,42 @@ def squad_count(team: Team) -> int:
     return len(team.players)
 
 
-def team_can_bid(team: Team, *, max_squad_size: int, min_price: int) -> bool:
+def slots_after_purchase(team: Team, *, max_squad_size: int) -> int:
+    """Empty slots that must still be fillable after buying the current player."""
+    return max(0, max_squad_size - squad_count(team) - 1)
+
+
+def max_affordable_bid(
+    team: Team,
+    *,
+    max_squad_size: int,
+    reserve_per_slot: int,
+) -> int:
+    """Highest legal bid: purse minus base-price reserve for remaining slots."""
+    if squad_count(team) >= max_squad_size:
+        return 0
+    reserved = slots_after_purchase(team, max_squad_size=max_squad_size) * max(
+        0, reserve_per_slot
+    )
+    return team.budget_remaining - reserved
+
+
+def team_can_bid(
+    team: Team,
+    *,
+    max_squad_size: int,
+    min_price: int,
+    reserve_per_slot: int,
+) -> bool:
     if squad_count(team) >= max_squad_size:
         return False
-    return team.budget_remaining >= min_price
+    if min_price <= 0:
+        return False
+    return min_price <= max_affordable_bid(
+        team,
+        max_squad_size=max_squad_size,
+        reserve_per_slot=reserve_per_slot,
+    )
 
 
 def to_bid_read(bid) -> BidRead:
@@ -106,8 +139,15 @@ def build_auction_state(auction: Auction) -> AuctionState:
     )
 
     teams: list[TeamPublicRead] = []
+    reserve = tournament.default_base_price
+    lot_open = bool(current and current.status == LotStatus.OPEN)
     for team in sorted(tournament.teams, key=lambda t: t.id):
         count = squad_count(team)
+        max_bid = max_affordable_bid(
+            team,
+            max_squad_size=tournament.max_squad_size,
+            reserve_per_slot=reserve,
+        )
         teams.append(
             TeamPublicRead(
                 id=team.id,
@@ -117,10 +157,12 @@ def build_auction_state(auction: Auction) -> AuctionState:
                 budget_remaining=team.budget_remaining,
                 squad_count=count,
                 slots_remaining=max(tournament.max_squad_size - count, 0),
+                max_bid=max_bid if lot_open else None,
                 can_bid=team_can_bid(
                     team,
                     max_squad_size=tournament.max_squad_size,
-                    min_price=min_for_open if current and current.status == LotStatus.OPEN else 0,
+                    min_price=min_for_open if lot_open else 0,
+                    reserve_per_slot=reserve,
                 ),
                 pause_uses_remaining=getattr(team, "pause_uses_remaining", None) or 5,
                 players=[
@@ -144,6 +186,7 @@ def build_auction_state(auction: Auction) -> AuctionState:
     team_by_id = {team.id: team for team in tournament.teams}
     sold_lots: list[SoldLotResult] = []
     unsold_lots: list[UnsoldLotResult] = []
+    queued_lots: list[QueuedLotRead] = []
     for lot in sorted(lots, key=lambda item: item.sequence):
         if lot.status == LotStatus.SOLD and lot.sold_to_team_id is not None:
             buyer = team_by_id.get(lot.sold_to_team_id)
@@ -167,16 +210,28 @@ def build_auction_state(auction: Auction) -> AuctionState:
                     opening_price=lot.opening_price,
                 )
             )
+        elif lot.status == LotStatus.QUEUED:
+            queued_lots.append(
+                QueuedLotRead(
+                    lot_id=lot.id,
+                    sequence=lot.sequence,
+                    player=_lot_player(lot),
+                    opening_price=lot.opening_price,
+                )
+            )
 
     status = AuctionStatus(auction.status)
+    any_slot_open = any(team.slots_remaining > 0 for team in teams)
     return AuctionState(
         auction_id=auction.id,
         tournament_id=tournament.id,
         tournament_name=tournament.name,
+        room_code=tournament.room_code,
         status=status,
         hold_seconds=tournament.hold_seconds,
         bid_increment=tournament.bid_increment,
         max_squad_size=tournament.max_squad_size,
+        reserve_per_slot=tournament.default_base_price,
         server_time=utc_now(),
         current_lot=to_lot_read(current) if current else None,
         teams=teams,
@@ -185,7 +240,10 @@ def build_auction_state(auction: Auction) -> AuctionState:
         unsold_count=unsold,
         sold_lots=sold_lots,
         unsold_lots=unsold_lots,
-        can_reauction_unsold=status == AuctionStatus.COMPLETED and unsold > 0,
+        queued_lots=queued_lots,
+        can_reauction_unsold=(
+            status == AuctionStatus.COMPLETED and unsold > 0 and any_slot_open
+        ),
         paused_by_team_id=auction.paused_by_team_id,
         pause_ends_at=ensure_utc(auction.pause_ends_at),
         lot_seconds_remaining=auction.lot_seconds_remaining,

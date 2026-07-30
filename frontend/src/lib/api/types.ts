@@ -96,6 +96,7 @@ export interface TeamPublic {
   budget_remaining: number;
   squad_count: number;
   slots_remaining: number;
+  max_bid?: number | null;
   can_bid: boolean;
   pause_uses_remaining: number;
   players: SquadPlayer[];
@@ -105,10 +106,12 @@ export interface AuctionState {
   auction_id: number;
   tournament_id: number;
   tournament_name: string;
+  room_code?: string | null;
   status: AuctionStatus;
   hold_seconds: number;
   bid_increment: number;
   max_squad_size: number;
+  reserve_per_slot?: number;
   server_time: string;
   current_lot: LotRead | null;
   teams: TeamPublic[];
@@ -117,6 +120,7 @@ export interface AuctionState {
   unsold_count: number;
   sold_lots?: SoldLotResult[];
   unsold_lots?: UnsoldLotResult[];
+  queued_lots?: QueuedLotRead[];
   can_reauction_unsold?: boolean;
   paused_by_team_id: number | null;
   pause_ends_at: string | null;
@@ -141,6 +145,13 @@ export interface UnsoldLotResult {
   opening_price: number;
 }
 
+export interface QueuedLotRead {
+  lot_id: number;
+  sequence: number;
+  player: LotRead["player"];
+  opening_price: number;
+}
+
 export interface AuctionCreated {
   id: number;
   tournament_id: number;
@@ -155,7 +166,59 @@ export interface AuctionSeat {
   team: Team | null;
 }
 
-export interface WsMessage {
-  event: string;
-  state: AuctionState;
+export const AUCTION_REACTION_EMOJIS = [
+  "🔥",
+  "👏",
+  "😱",
+  "😂",
+  "🏏",
+  "⚡",
+  "❤️",
+  "🎉",
+] as const;
+
+export type AuctionReactionEmoji = (typeof AUCTION_REACTION_EMOJIS)[number];
+
+export interface AuctionReaction {
+  id: string;
+  emoji: string;
+  at: number;
 }
+
+export type VoiceWsMessage =
+  | {
+      event: "voice";
+      type: "join";
+      peer_id: string;
+      name?: string | null;
+    }
+  | {
+      event: "voice";
+      type: "leave";
+      peer_id: string;
+    }
+  | {
+      event: "voice";
+      type: "signal";
+      peer_id: string;
+      to: string;
+      data: {
+        sdp?: RTCSessionDescriptionInit;
+        candidate?: RTCIceCandidateInit | null;
+      };
+    };
+
+export type WsMessage =
+  | {
+      event: "reaction";
+      emoji: string;
+      id: string;
+      at?: number;
+      state?: never;
+    }
+  | VoiceWsMessage
+  | {
+      event: string;
+      state: AuctionState;
+    };
+

@@ -4,5 +4,6 @@ export { HostConsole } from "./components/HostConsole";
 export { HostConsoleGate } from "./components/HostConsoleGate";
 export { TeamConsole } from "./components/TeamConsole";
 export { TeamConsoleGate } from "./components/TeamConsoleGate";
+export { VoiceChatDock } from "./components/VoiceChatDock";
 export { useAuctionRoom, useLotCountdown } from "./hooks/useAuctionRoom";
 

@@ -4,9 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getAuctionState } from "@/features/tournament/api";
 import { getWsBaseUrl } from "@/lib/config";
-import type { AuctionState, WsMessage } from "@/lib/api/types";
+import type {
+  AuctionReaction,
+  AuctionReactionEmoji,
+  AuctionState,
+  VoiceWsMessage,
+  WsMessage,
+} from "@/lib/api/types";
+import { AUCTION_REACTION_EMOJIS } from "@/lib/api/types";
+import type { VoiceWireMessage } from "@/features/auction/hooks/useVoiceMesh";
 
 const RECONNECT_MS = 1500;
+const MAX_VISIBLE_REACTIONS = 28;
+const REACTION_TTL_MS = 2800;
+
+export type AuctionConnection = "connecting" | "connected" | "reconnecting";
+
+type FloatingReaction = AuctionReaction & { lane: number };
 
 /**
  * Subscribes to auction WebSocket; falls back to REST snapshot on connect.
@@ -14,15 +28,60 @@ const RECONNECT_MS = 1500;
  */
 export function useAuctionRoom(auctionId: number) {
   const [state, setState] = useState<AuctionState | null>(null);
-  const [connected, setConnected] = useState(false);
+  const [connection, setConnection] =
+    useState<AuctionConnection>("connecting");
   const [error, setError] = useState<string | null>(null);
+  const [reconnectedAt, setReconnectedAt] = useState<number | null>(null);
+  const [reactions, setReactions] = useState<FloatingReaction[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
   const closedRef = useRef(false);
+  const everConnectedRef = useRef(false);
+  const skipAutoReconnectRef = useRef(false);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const connectRef = useRef<() => void>(() => undefined);
+  const voiceHandlerRef = useRef<((msg: VoiceWireMessage) => void) | null>(
+    null,
+  );
 
   const applyState = useCallback((next: AuctionState) => {
     setState(next);
     setError(null);
   }, []);
+
+  const pushReaction = useCallback((reaction: AuctionReaction) => {
+    const lane = Math.random();
+    setReactions((current) => {
+      const next = [...current, { ...reaction, lane }];
+      return next.slice(-MAX_VISIBLE_REACTIONS);
+    });
+    window.setTimeout(() => {
+      setReactions((current) =>
+        current.filter((item) => item.id !== reaction.id),
+      );
+    }, REACTION_TTL_MS);
+  }, []);
+
+  const sendReaction = useCallback((emoji: AuctionReactionEmoji) => {
+    if (!AUCTION_REACTION_EMOJIS.includes(emoji)) return;
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({ event: "reaction", emoji }));
+  }, []);
+
+  const sendVoice = useCallback((message: Record<string, unknown>) => {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({ event: "voice", ...message }));
+  }, []);
+
+  const attachVoiceHandler = useCallback(
+    (handler: ((msg: VoiceWireMessage) => void) | null) => {
+      voiceHandlerRef.current = handler;
+    },
+    [],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -39,55 +98,119 @@ export function useAuctionRoom(auctionId: number) {
     }
   }, [auctionId, applyState]);
 
+  const reconnectNow = useCallback(() => {
+    if (closedRef.current) return;
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = undefined;
+    }
+    setConnection(everConnectedRef.current ? "reconnecting" : "connecting");
+    const hadSocket = wsRef.current != null;
+    skipAutoReconnectRef.current = hadSocket;
+    try {
+      wsRef.current?.close();
+    } catch {
+      /* ignore */
+    }
+    wsRef.current = null;
+    if (!hadSocket) {
+      skipAutoReconnectRef.current = false;
+    }
+    void refresh();
+    connectRef.current();
+  }, [refresh]);
+
   useEffect(() => {
     closedRef.current = false;
-    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    everConnectedRef.current = false;
+    setConnection("connecting");
 
     function connect() {
+      if (closedRef.current) return;
+      if (
+        wsRef.current &&
+        (wsRef.current.readyState === WebSocket.OPEN ||
+          wsRef.current.readyState === WebSocket.CONNECTING)
+      ) {
+        return;
+      }
+
       const ws = new WebSocket(
         `${getWsBaseUrl()}/api/v1/ws/auctions/${auctionId}`,
       );
       wsRef.current = ws;
 
       ws.onopen = () => {
-        if (!closedRef.current) {
-          setConnected(true);
+        if (closedRef.current) return;
+        const wasReconnect = everConnectedRef.current;
+        everConnectedRef.current = true;
+        setConnection("connected");
+        if (wasReconnect) {
+          setReconnectedAt(Date.now());
+          void refresh();
         }
       };
 
       ws.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data as string) as WsMessage;
-          applyState(message.state);
+          if (message.event === "reaction" && "emoji" in message) {
+            pushReaction({
+              id: message.id,
+              emoji: message.emoji,
+              at: message.at ?? Date.now() / 1000,
+            });
+            return;
+          }
+          if (message.event === "voice") {
+            voiceHandlerRef.current?.(message as VoiceWsMessage);
+            return;
+          }
+          if ("state" in message && message.state) {
+            applyState(message.state);
+          }
         } catch {
           setError("Malformed realtime message");
         }
       };
 
       ws.onerror = () => {
-        setConnected(false);
+        if (!closedRef.current) {
+          setConnection(
+            everConnectedRef.current ? "reconnecting" : "connecting",
+          );
+        }
       };
 
       ws.onclose = () => {
-        setConnected(false);
-        wsRef.current = null;
-        if (!closedRef.current) {
-          reconnectTimer = setTimeout(connect, RECONNECT_MS);
+        if (wsRef.current === ws) {
+          wsRef.current = null;
         }
+        if (closedRef.current) return;
+        if (skipAutoReconnectRef.current) {
+          skipAutoReconnectRef.current = false;
+          return;
+        }
+        setConnection(
+          everConnectedRef.current ? "reconnecting" : "connecting",
+        );
+        reconnectTimerRef.current = setTimeout(connect, RECONNECT_MS);
       };
     }
 
+    connectRef.current = connect;
     void refresh();
     connect();
 
     return () => {
       closedRef.current = true;
-      if (reconnectTimer) {
-        clearTimeout(reconnectTimer);
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
       }
       wsRef.current?.close();
+      wsRef.current = null;
     };
-  }, [auctionId, applyState, refresh]);
+  }, [auctionId, applyState, pushReaction, refresh]);
 
   // When hold/pause/reveal timers hit zero, poll until server advances state.
   useEffect(() => {
@@ -140,7 +263,22 @@ export function useAuctionRoom(auctionId: number) {
     refresh,
   ]);
 
-  return { state, connected, error, refresh, setState: applyState };
+  const connected = connection === "connected";
+
+  return {
+    state,
+    connected,
+    connection,
+    reconnectedAt,
+    reactions,
+    sendReaction,
+    sendVoice,
+    attachVoiceHandler,
+    error,
+    refresh,
+    reconnectNow,
+    setState: applyState,
+  };
 }
 
 /** Parse server datetimes; treat missing timezone as UTC (SQLite-safe). */
