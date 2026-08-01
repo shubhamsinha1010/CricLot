@@ -3,6 +3,12 @@ import logging
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.db.session import SessionLocal
+from app.realtime.chat import (
+    accept_chat,
+    build_chat_history_event,
+    chat_rate_limiter,
+    parse_chat_message,
+)
 from app.realtime.hub import auction_hub
 from app.realtime.reactions import (
     build_reaction_event,
@@ -29,6 +35,7 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
             await websocket.send_json(
                 {"event": "snapshot", "state": state.model_dump(mode="json")}
             )
+        await websocket.send_json(build_chat_history_event(auction_id))
 
         while True:
             raw = await websocket.receive_text()
@@ -37,6 +44,16 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
                 if not reaction_rate_limiter.allow(connection_id):
                     continue
                 await auction_hub.broadcast(auction_id, build_reaction_event(emoji))
+                continue
+
+            chat = parse_chat_message(raw)
+            if chat is not None:
+                if not chat_rate_limiter.allow(connection_id):
+                    continue
+                event = accept_chat(
+                    auction_id, text=chat["text"], name=chat["name"]
+                )
+                await auction_hub.broadcast(auction_id, event)
                 continue
 
             voice = parse_voice_message(raw)
@@ -65,4 +82,5 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
             except Exception:
                 logger.debug("voice leave broadcast failed", exc_info=True)
         reaction_rate_limiter.forget(connection_id)
+        chat_rate_limiter.forget(connection_id)
         await auction_hub.disconnect(auction_id, websocket)

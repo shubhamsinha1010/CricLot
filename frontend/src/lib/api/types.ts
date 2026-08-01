@@ -185,6 +185,13 @@ export interface AuctionReaction {
   at: number;
 }
 
+export interface ChatMessage {
+  id: string;
+  text: string;
+  name: string;
+  at: number;
+}
+
 export type VoiceWsMessage =
   | {
       event: "voice";
@@ -214,6 +221,19 @@ export type WsMessage =
       emoji: string;
       id: string;
       at?: number;
+      state?: never;
+    }
+  | {
+      event: "chat";
+      id: string;
+      text: string;
+      name: string;
+      at: number;
+      state?: never;
+    }
+  | {
+      event: "chat_history";
+      messages: ChatMessage[];
       state?: never;
     }
   | VoiceWsMessage

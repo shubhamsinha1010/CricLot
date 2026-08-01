@@ -40,6 +40,7 @@ export function HostConsole({
     <AuctionBoard
       auctionId={auctionId}
       accentLabel="Host console"
+      chatSenderName="Host"
       footer={(state) => {
         const hostPaused =
           state.status === "paused" &&

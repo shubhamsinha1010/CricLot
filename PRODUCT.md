@@ -110,6 +110,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 ### UX / product polish
 
 - Brand: **CricLot** (pitch-green visual language)
+- Public SEO: metadata, Open Graph image, sitemap/robots, Organization schema, and a how-to/FAQ guide for live cricket auction searches
 - Site-wide navbar: Fixtures, Leagues, Join, My rooms, auth
 - Live connection / auction status chips without duplicate “Live” labels
 - **Disconnect banner** — clear “You’re disconnected” alert with retry (not just a chip); brief “Back online” when restored; bidding blocked while offline
@@ -117,6 +118,7 @@ CricLot keeps **one server as the source of truth** for the current player, time
 - Clear empty states (e.g. auction complete vs waiting for next lot)
 - **Sold cue** — strong fullscreen SOLD stamp + optional sound (mute toggle on host/display/team); softer cue for unsold
 - **Voice chat** — header **Mic / Mic off / Mic on** on lobby + auction boards. Peer-to-peer WebRTC (signaling over the auction WebSocket, free Google STUN). No paid SFU. Starts muted; Leave hangs up. Strict NATs may fail for some friends (try phone hotspot).
+- **Room chat** — group text chat on host / team / display boards over the auction WebSocket (ephemeral recent history; emoji insert in the composer)
 
 ---
 

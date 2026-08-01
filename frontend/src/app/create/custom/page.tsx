@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
+
 import { CustomPlayerImportForm } from "@/features/rooms/components/CustomPlayerImportForm";
+
+export const metadata: Metadata = {
+  title: "Custom Player Auction Room",
+  description:
+    "Upload your own player list and host a live cricket auction online — CSV or Excel import, then share a room code on CricLot.",
+  alternates: { canonical: "/create/custom" },
+};
 
 export default function CreateCustomRoomPage() {
   return (

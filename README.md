@@ -220,6 +220,8 @@ npm run dev
 
 Open **http://localhost:3000**
 
+For a public deploy, set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` in the frontend env so sitemap, canonical URLs, and Open Graph tags use the real origin.
+
 Friend-group / tunnel hosting: **[DEPLOY.md](./DEPLOY.md)**  
 One-command local share night: `./deploy/game-night.sh` then optional `cloudflared tunnel --url http://localhost:8080`
 

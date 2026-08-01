@@ -28,6 +28,7 @@ import {
 } from "@/features/auction/components/LotRevealOverlay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
 import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
+import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
 import { ApiError } from "@/lib/api/client";
 import type { AuctionState } from "@/lib/api/types";
 import {
@@ -131,7 +132,9 @@ export function TeamConsole({
     connection,
     reconnectedAt,
     reactions,
+    messages,
     sendReaction,
+    sendChat,
     sendVoice,
     attachVoiceHandler,
     error,
@@ -359,6 +362,13 @@ export function TeamConsole({
           </div>
         </div>
       </div>
+
+      <AuctionChatPanel
+        connected={connected}
+        messages={messages}
+        senderName={me?.name ?? "Team"}
+        onSend={sendChat}
+      />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.9fr)]">
         <div className="space-y-4">

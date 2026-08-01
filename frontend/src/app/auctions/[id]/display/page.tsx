@@ -12,7 +12,11 @@ export default async function DisplayPage({
         Open this on a TV for everyone. Friends can react with emoji from the
         same link on their phones.
       </p>
-      <AuctionBoard auctionId={Number(id)} accentLabel="Live display" />
+      <AuctionBoard
+        auctionId={Number(id)}
+        accentLabel="Live display"
+        chatSenderName="Spectator"
+      />
     </main>
   );
 }

@@ -8,6 +8,7 @@ import type {
   AuctionReaction,
   AuctionReactionEmoji,
   AuctionState,
+  ChatMessage,
   VoiceWsMessage,
   WsMessage,
 } from "@/lib/api/types";
@@ -17,6 +18,7 @@ import type { VoiceWireMessage } from "@/features/auction/hooks/useVoiceMesh";
 const RECONNECT_MS = 1500;
 const MAX_VISIBLE_REACTIONS = 28;
 const REACTION_TTL_MS = 2800;
+const MAX_CHAT_MESSAGES = 80;
 
 export type AuctionConnection = "connecting" | "connected" | "reconnecting";
 
@@ -33,6 +35,7 @@ export function useAuctionRoom(auctionId: number) {
   const [error, setError] = useState<string | null>(null);
   const [reconnectedAt, setReconnectedAt] = useState<number | null>(null);
   const [reactions, setReactions] = useState<FloatingReaction[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
   const closedRef = useRef(false);
   const everConnectedRef = useRef(false);
@@ -68,6 +71,20 @@ export function useAuctionRoom(auctionId: number) {
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
     ws.send(JSON.stringify({ event: "reaction", emoji }));
+  }, []);
+
+  const sendChat = useCallback((text: string, name?: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(
+      JSON.stringify({
+        event: "chat",
+        text: trimmed.slice(0, 280),
+        name: name?.trim().slice(0, 40) || undefined,
+      }),
+    );
   }, []);
 
   const sendVoice = useCallback((message: Record<string, unknown>) => {
@@ -124,6 +141,7 @@ export function useAuctionRoom(auctionId: number) {
     closedRef.current = false;
     everConnectedRef.current = false;
     setConnection("connecting");
+    setMessages([]);
 
     function connect() {
       if (closedRef.current) return;
@@ -162,6 +180,24 @@ export function useAuctionRoom(auctionId: number) {
             });
             return;
           }
+          if (message.event === "chat_history" && "messages" in message) {
+            setMessages(message.messages.slice(-MAX_CHAT_MESSAGES));
+            return;
+          }
+          if (message.event === "chat" && "text" in message) {
+            setMessages((current) =>
+              [
+                ...current,
+                {
+                  id: message.id,
+                  text: message.text,
+                  name: message.name,
+                  at: message.at ?? Date.now() / 1000,
+                },
+              ].slice(-MAX_CHAT_MESSAGES),
+            );
+            return;
+          }
           if (message.event === "voice") {
             voiceHandlerRef.current?.(message as VoiceWsMessage);
             return;
@@ -170,7 +206,7 @@ export function useAuctionRoom(auctionId: number) {
             applyState(message.state);
           }
         } catch {
-          setError("Malformed realtime message");
+          setError("Live update failed — try Retry");
         }
       };
 
@@ -271,7 +307,9 @@ export function useAuctionRoom(auctionId: number) {
     connection,
     reconnectedAt,
     reactions,
+    messages,
     sendReaction,
+    sendChat,
     sendVoice,
     attachVoiceHandler,
     error,

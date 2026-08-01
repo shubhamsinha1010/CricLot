@@ -2,4 +2,7 @@
 export const BRAND_NAME = "CricLot";
 
 export const BRAND_TAGLINE =
-  "Create a room from a league, share the code, and bid live with friends.";
+  "Live cricket auction website — create a room, share the code, and bid with friends.";
+
+/** Full lockup in `frontend/public/brand/`. */
+export const BRAND_LOGO_PATH = "/brand/criclot-logo.jpg";

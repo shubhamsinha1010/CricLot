@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
+
 import { JoinRoomForm } from "@/features/rooms/components/JoinRoomForm";
+
+export const metadata: Metadata = {
+  title: "Join a Live Cricket Auction",
+  description:
+    "Enter a room code to join a live cricket auction website room — claim your team and bid in real time on CricLot.",
+  alternates: { canonical: "/join" },
+};
 
 export default function JoinPage() {
   return (

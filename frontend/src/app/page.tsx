@@ -1,17 +1,26 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 
-import { useAuthUser } from "@/features/auth/components/AuthPanel";
-import { CreateTournamentForm } from "@/features/tournament";
-import { JoinRoomForm } from "@/features/rooms/components/JoinRoomForm";
+import { HomeInteractive } from "@/features/home";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/shared/lib/brand";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+} from "@/shared/lib/seo";
+import { buildSiteJsonLd } from "@/shared/lib/site-json-ld";
+import { JsonLd } from "@/shared/ui/JsonLd";
+
+export const metadata: Metadata = {
+  title: { absolute: DEFAULT_TITLE },
+  description: DEFAULT_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
-  const { user } = useAuthUser();
-
   return (
     <main>
+      <JsonLd data={buildSiteJsonLd()} />
+
       <h1 className="font-display text-6xl leading-none tracking-wide text-[var(--cream)] md:text-8xl">
         {BRAND_NAME}
       </h1>
@@ -19,55 +28,48 @@ export default function HomePage() {
         {BRAND_TAGLINE}
       </p>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link
-          href="/catalog"
-          className="inline-flex rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition hover:brightness-110"
-        >
-          Create room from a league
-        </Link>
-        <Link
-          href="/create/custom"
-          className="inline-flex rounded-md border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--cream)] transition hover:border-[var(--accent)]"
-        >
-          Import CSV / Excel
-        </Link>
-        <Link
-          href="/join"
-          className="inline-flex rounded-md border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--cream)] transition hover:border-[var(--accent)]"
-        >
-          Join with a code
-        </Link>
-        {user && (
-          <Link
-            href="/rooms"
-            className="inline-flex rounded-md border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--cream)] transition hover:border-[var(--accent)]"
-          >
-            My rooms
-          </Link>
-        )}
-      </div>
+      <HomeInteractive />
 
-      <div className="mt-14 grid gap-8 border-t border-[var(--line)] pt-10 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6">
-          <h2 className="font-display text-2xl text-[var(--cream)]">
-            Join with a code
-          </h2>
-          <p className="mt-2 mb-5 text-sm text-[var(--muted)]">
-            Fastest path if someone already shared a room code.
-          </p>
-          <JoinRoomForm />
-        </div>
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6">
-          <h2 className="font-display text-2xl text-[var(--cream)]">
-            Or start blank
-          </h2>
-          <p className="mt-2 mb-5 text-sm text-[var(--muted)]">
-            Empty tournament — add your own teams and rules later.
-          </p>
-          <CreateTournamentForm />
-        </div>
-      </div>
+      <section className="mt-16 max-w-2xl border-t border-[var(--line)] pt-10">
+        <h2 className="font-display text-3xl tracking-wide text-[var(--cream)] md:text-4xl">
+          Online auction website for cricket nights
+        </h2>
+        <p className="mt-4 text-[var(--muted)]">
+          Host a live player auction online in minutes. Import a league pool or
+          your own list, invite teams with a room code, and run IPL-style
+          bidding with a shared timer, purses, and squads — built for friends,
+          corporates, and local tournaments.
+        </p>
+        <ul className="mt-5 space-y-2 text-sm text-[var(--muted)]">
+          <li>Real-time bidding across host, team, and display screens</li>
+          <li>Server-kept timer and budgets so every client stays in sync</li>
+          <li>Scoreboard with sold and unsold lists when the auction ends</li>
+        </ul>
+        <p className="mt-6 text-sm text-[var(--muted)]">
+          New to hosting?{" "}
+          <Link
+            href="/how-to"
+            className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+          >
+            How to host a cricket auction online
+          </Link>
+          . Or{" "}
+          <Link
+            href="/catalog"
+            className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+          >
+            pick a league
+          </Link>{" "}
+          /{" "}
+          <Link
+            href="/join"
+            className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+          >
+            join with a code
+          </Link>
+          .
+        </p>
+      </section>
     </main>
   );
 }

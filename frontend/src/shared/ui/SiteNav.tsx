@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { useAuthUser } from "@/features/auth/components/AuthPanel";
-import { BRAND_NAME } from "@/shared/lib/brand";
+import { BrandLogo } from "@/shared/ui/BrandLogo";
 
 const LINKS = [
   { href: "/fixtures", label: "Fixtures" },
   { href: "/catalog", label: "Leagues" },
+  { href: "/how-to", label: "How to" },
   { href: "/join", label: "Join" },
   { href: "/rooms", label: "My rooms", auth: true },
 ] as const;
@@ -30,17 +31,8 @@ export function SiteNav() {
         className="flex flex-wrap items-center justify-between gap-3"
         aria-label="Main"
       >
-        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-          <Link
-            href="/"
-            className={`rounded-md px-2 py-1.5 font-display text-xl tracking-wide transition ${
-              pathname === "/"
-                ? "text-[var(--accent)]"
-                : "text-[var(--cream)] hover:text-[var(--accent)]"
-            }`}
-          >
-            {BRAND_NAME}
-          </Link>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <BrandLogo size="nav" priority={pathname === "/"} />
           {LINKS.map((link) => {
             if ("auth" in link && link.auth && !user) return null;
             const active = linkActive(pathname, link.href);

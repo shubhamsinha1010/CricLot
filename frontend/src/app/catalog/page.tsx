@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
+
 import { CompetitionBrowser } from "@/features/catalog";
+
+export const metadata: Metadata = {
+  title: "Start an Auction from a League",
+  description:
+    "Browse curated cricket leagues and start a live auction website room — import the player pool, add teams, and go live on CricLot.",
+  alternates: { canonical: "/catalog" },
+};
 
 export default function CatalogPage() {
   return (

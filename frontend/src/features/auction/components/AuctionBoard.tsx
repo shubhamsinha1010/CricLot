@@ -23,6 +23,7 @@ import {
 } from "@/features/auction/components/LotRevealOverlay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
 import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
+import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
 import { formatRole, formatUnits, formatAuctionStatus, secondsLabel } from "@/shared/lib/format";
 import type { AuctionState } from "@/lib/api/types";
 
@@ -31,12 +32,15 @@ export function AuctionBoard({
   accentLabel,
   footer,
   showReactionBar = true,
+  chatSenderName,
 }: {
   auctionId: number;
   accentLabel: string;
   footer?: (state: AuctionState) => ReactNode;
   /** Spectators / display can send; set false for quieter operator layouts if needed */
   showReactionBar?: boolean;
+  /** Name shown on chat messages from this screen */
+  chatSenderName?: string;
 }) {
   const {
     state,
@@ -44,7 +48,9 @@ export function AuctionBoard({
     connection,
     reconnectedAt,
     reactions,
+    messages,
     sendReaction,
+    sendChat,
     sendVoice,
     attachVoiceHandler,
     error,
@@ -256,6 +262,13 @@ export function AuctionBoard({
 
         <TeamRosters state={state} />
       </div>
+
+      <AuctionChatPanel
+        connected={connected}
+        messages={messages}
+        senderName={chatSenderName ?? "Spectator"}
+        onSend={sendChat}
+      />
     </div>
   );
 }
