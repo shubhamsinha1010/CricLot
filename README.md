@@ -243,6 +243,7 @@ One-command local share night: `./deploy/game-night.sh` then optional `cloudflar
 |---|---|
 | [PRODUCT.md](./PRODUCT.md) | Problem, features, default rules, roadmap |
 | [DEPLOY.md](./DEPLOY.md) | LAN + Cloudflare Tunnel game-night hosting |
+| [docs/media/github-social-preview.png](./docs/media/github-social-preview.png) | GitHub Social Preview (1280×640) — upload under **Settings → Social preview** |
 | [DeepWiki](https://deepwiki.com/shubhamsinha1010/CricLot) | Auto-generated architecture wiki (refresh after big pushes) |
 
 ---
