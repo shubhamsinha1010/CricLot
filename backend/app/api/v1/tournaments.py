@@ -1,8 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Header, UploadFile, status
+from fastapi import APIRouter, File, Header, UploadFile, status
 
-from app.api.deps import CurrentUser, DbSession, OptionalUser, TournamentSvc
+from app.api.deps import OptionalUser, TournamentSvc
+from app.core.rate_limit import LimitCreate, LimitGlobalApi, LimitUpload
+from app.core.uploads import read_upload_capped
 from app.schemas import (
     PlayerBulkCreate,
     PlayerCreate,
@@ -22,13 +24,23 @@ router = APIRouter(prefix="/tournaments", tags=["tournaments"])
 async def create_tournament(
     payload: TournamentCreate,
     service: TournamentSvc,
+    _: LimitCreate,
+    __: LimitGlobalApi,
 ) -> TournamentRead:
     return await service.create_tournament(payload)
 
 
 @router.get("/{tournament_id}", response_model=TournamentDetail)
-async def get_tournament(tournament_id: int, service: TournamentSvc) -> TournamentDetail:
-    return await service.get_detail(tournament_id)
+async def get_tournament(
+    tournament_id: int,
+    service: TournamentSvc,
+    user: OptionalUser,
+    _: LimitGlobalApi,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+) -> TournamentDetail:
+    return await service.get_detail(
+        tournament_id, host_key=x_host_key, user=user
+    )
 
 
 @router.post(
@@ -40,6 +52,8 @@ async def add_team(
     tournament_id: int,
     payload: TeamCreate,
     service: TournamentSvc,
+    _: LimitCreate,
+    __: LimitGlobalApi,
     x_host_key: Annotated[str, Header(alias="X-Host-Key")],
 ) -> TeamRead:
     await service.assert_host(tournament_id, x_host_key)
@@ -56,6 +70,8 @@ async def add_players(
     payload: PlayerBulkCreate | PlayerCreate,
     service: TournamentSvc,
     user: OptionalUser,
+    _: LimitCreate,
+    __: LimitGlobalApi,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> list[PlayerRead]:
     await service.assert_host_access(
@@ -73,13 +89,15 @@ async def import_players(
     tournament_id: int,
     service: TournamentSvc,
     user: OptionalUser,
+    _: LimitUpload,
+    __: LimitGlobalApi,
     file: UploadFile = File(...),
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> PlayerImportResult:
     await service.assert_host_access(
         tournament_id, host_key=x_host_key, user=user
     )
-    data = await file.read()
+    data = await read_upload_capped(file)
     return await service.import_players_file(
         tournament_id,
         filename=file.filename or "players.csv",

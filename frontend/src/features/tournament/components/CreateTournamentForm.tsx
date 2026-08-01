@@ -46,7 +46,9 @@ export function CreateTournamentForm() {
           default_base_price: 1,
           max_squad_size: 13,
         });
-        persistHostKey(tournament.id, tournament.host_key);
+        if (tournament.host_key) {
+          persistHostKey(tournament.id, tournament.host_key);
+        }
         router.push(`/tournaments/${tournament.id}`);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Could not create");

@@ -11,6 +11,7 @@ from app.api.deps import (
     resolve_team_for_tournament,
 )
 from app.core.exceptions import NotFoundError
+from app.core.rate_limit import LimitBids, LimitGlobalApi
 from app.repositories import AuctionRepository, TournamentRepository
 from app.schemas import (
     AuctionCreated,
@@ -257,6 +258,8 @@ async def place_bid(
     engine: AuctionEngineSvc,
     db: DbSession,
     user: OptionalUser,
+    _: LimitBids,
+    __: LimitGlobalApi,
     x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
 ) -> AuctionState:
     tournament_id = await _tournament_id_for_auction(db, auction_id)

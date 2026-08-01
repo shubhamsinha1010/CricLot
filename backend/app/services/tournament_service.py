@@ -46,10 +46,22 @@ class TournamentService:
         created = await self._tournaments.create(tournament)
         return TournamentRead.model_validate(created)
 
-    async def get_detail(self, tournament_id: int) -> TournamentDetail:
+    async def get_detail(
+        self,
+        tournament_id: int,
+        *,
+        host_key: str | None = None,
+        user: User | None = None,
+    ) -> TournamentDetail:
         tournament = await self._tournaments.get_with_relations(tournament_id)
         if tournament is None:
             raise NotFoundError("Tournament not found")
+
+        is_host = False
+        if host_key and tournament.host_key == host_key:
+            is_host = True
+        elif user is not None and tournament.owner_user_id == user.id:
+            is_host = True
 
         teams = [
             TeamRead(
@@ -57,7 +69,7 @@ class TournamentService:
                 tournament_id=team.tournament_id,
                 name=team.name,
                 short_code=team.short_code,
-                access_key=team.access_key,
+                access_key=team.access_key if is_host else None,
                 budget_total=team.budget_total,
                 budget_remaining=team.budget_remaining,
                 squad_count=squad_count(team),
@@ -69,7 +81,7 @@ class TournamentService:
         return TournamentDetail(
             id=tournament.id,
             name=tournament.name,
-            host_key=tournament.host_key,
+            host_key=tournament.host_key if is_host else None,
             room_code=tournament.room_code,
             default_budget=tournament.default_budget,
             bid_increment=tournament.bid_increment,

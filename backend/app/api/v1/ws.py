@@ -2,6 +2,9 @@ import logging
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from app.core.config import get_settings
+from app.core.exceptions import RateLimitError
+from app.core.rate_limit import check_ws_connect, check_ws_message
 from app.db.session import SessionLocal
 from app.realtime.chat import (
     accept_chat,
@@ -25,6 +28,12 @@ router = APIRouter(tags=["realtime"])
 
 @router.websocket("/ws/auctions/{auction_id}")
 async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
+    try:
+        check_ws_connect(websocket, get_settings())
+    except RateLimitError as exc:
+        await websocket.close(code=1008, reason=str(exc.message)[:100])
+        return
+
     await auction_hub.connect(auction_id, websocket)
     connection_id = id(websocket)
     voice_peer_id: str | None = None
@@ -39,6 +48,9 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
 
         while True:
             raw = await websocket.receive_text()
+            if not check_ws_message(connection_id):
+                continue
+
             emoji = parse_reaction_message(raw)
             if emoji is not None:
                 if not reaction_rate_limiter.allow(connection_id):

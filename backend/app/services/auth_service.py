@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings, get_settings
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, ValidationAppError
 from app.core.security import (
     PASSWORD_RESET_EXPIRE_MINUTES,
@@ -30,8 +31,9 @@ logger = logging.getLogger(__name__)
 
 
 class AuthService:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, settings: Settings | None = None) -> None:
         self._session = session
+        self._settings = settings or get_settings()
         self._users = UserRepository(session)
 
     async def signup(self, payload: SignupRequest) -> AuthResponse:
@@ -54,7 +56,7 @@ class AuthService:
     async def forgot_password(
         self, payload: ForgotPasswordRequest
     ) -> ForgotPasswordResponse:
-        """Issue a one-time recovery code (no email in MVP — returned once like host keys)."""
+        """Issue a one-time recovery code. Token returned in API only when configured."""
         generic = (
             "If that username exists, a one-time recovery code was issued. "
             "It expires in 30 minutes."
@@ -70,10 +72,14 @@ class AuthService:
         )
         await self._session_flush()
         logger.info(
-            "Password reset issued for user_id=%s username=%s (token returned in API response)",
+            "Password reset issued for user_id=%s username=%s",
             user.id,
             user.username,
         )
+        if not self._settings.expose_password_reset_token:
+            # Public deploy: do not return the token (wire email / admin channel later)
+            return ForgotPasswordResponse(message=generic)
+
         return ForgotPasswordResponse(
             message=(
                 "Copy this one-time recovery code now — it won’t be shown again. "

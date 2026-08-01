@@ -41,10 +41,16 @@ class Settings(BaseSettings):
     entitysport_timeout_seconds: float = 30.0
 
     jwt_secret: str = "dev-change-me-cric-auction-secret"
+    # MVP: return one-time reset codes in the API (no email). Set False for public deploy.
+    expose_password_reset_token: bool = True
     max_teams_per_room: int = 10
     max_pauses_per_team: int = 5
     pause_duration_seconds: int = 30
     lot_reveal_seconds: int = 3
+
+    @property
+    def is_default_jwt_secret(self) -> bool:
+        return self.jwt_secret == "dev-change-me-cric-auction-secret"
 
 
 @lru_cache

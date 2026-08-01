@@ -20,8 +20,13 @@ export function createTournament(body: {
   return apiRequest<Tournament>("/api/v1/tournaments", { body });
 }
 
-export function getTournament(id: number): Promise<TournamentDetail> {
-  return apiRequest<TournamentDetail>(`/api/v1/tournaments/${id}`);
+export function getTournament(
+  id: number,
+  hostKey?: string | null,
+): Promise<TournamentDetail> {
+  return apiRequest<TournamentDetail>(`/api/v1/tournaments/${id}`, {
+    hostKey: hostKey ?? undefined,
+  });
 }
 
 export function addTeam(

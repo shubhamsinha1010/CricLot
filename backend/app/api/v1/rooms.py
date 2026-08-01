@@ -5,6 +5,8 @@ from fastapi import APIRouter, File, Form, UploadFile, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.enums import PlayerOrderMode
+from app.core.rate_limit import LimitCreate, LimitGlobalApi, LimitJoin, LimitUpload
+from app.core.uploads import read_upload_capped
 from app.schemas.rooms import (
     CreateCustomRoomRequest,
     CreateRoomRequest,
@@ -18,7 +20,9 @@ router = APIRouter(prefix="/rooms", tags=["rooms"])
 
 
 @router.get("", response_model=list[RoomSummary])
-async def list_my_rooms(user: CurrentUser, db: DbSession) -> list[RoomSummary]:
+async def list_my_rooms(
+    user: CurrentUser, db: DbSession, _: LimitGlobalApi
+) -> list[RoomSummary]:
     return await RoomService(db).list_my_rooms(user)
 
 
@@ -27,6 +31,8 @@ async def create_room(
     payload: CreateRoomRequest,
     user: CurrentUser,
     db: DbSession,
+    _: LimitCreate,
+    __: LimitGlobalApi,
 ) -> RoomRead:
     return await RoomService(db).create_room(user, payload)
 
@@ -36,6 +42,8 @@ async def create_custom_room(
     payload: CreateCustomRoomRequest,
     user: CurrentUser,
     db: DbSession,
+    _: LimitCreate,
+    __: LimitGlobalApi,
 ) -> RoomRead:
     return await RoomService(db).create_custom_room(user, payload)
 
@@ -48,6 +56,8 @@ async def create_custom_room(
 async def create_custom_room_from_file(
     user: CurrentUser,
     db: DbSession,
+    _: LimitUpload,
+    __: LimitGlobalApi,
     file: UploadFile = File(...),
     name: Annotated[str, Form()] = "Custom auction",
     player_order_mode: Annotated[str, Form()] = PlayerOrderMode.RANDOM.value,
@@ -61,7 +71,7 @@ async def create_custom_room_from_file(
                 roles = [str(item) for item in parsed]
         except json.JSONDecodeError:
             roles = [part.strip() for part in role_order.split(",") if part.strip()]
-    data = await file.read()
+    data = await read_upload_capped(file)
     return await RoomService(db).create_custom_room_from_file(
         user,
         name=name.strip() or "Custom auction",
@@ -77,6 +87,8 @@ async def join_room(
     payload: JoinRoomRequest,
     user: CurrentUser,
     db: DbSession,
+    _: LimitJoin,
+    __: LimitGlobalApi,
 ) -> RoomRead:
     return await RoomService(db).join_room(user, payload)
 
@@ -86,6 +98,7 @@ async def get_room(
     room_code: str,
     user: CurrentUser,
     db: DbSession,
+    _: LimitGlobalApi,
 ) -> RoomRead:
     return await RoomService(db).get_room(room_code, user)
 
@@ -96,5 +109,6 @@ async def remove_team(
     team_id: int,
     user: CurrentUser,
     db: DbSession,
+    _: LimitGlobalApi,
 ) -> RoomRead:
     return await RoomService(db).remove_team(room_code, team_id, user)

@@ -183,10 +183,20 @@ You still pay $0 if you stay in Always Free limits. Set a strong `JWT_SECRET` in
 
 ## Security (good enough for friends)
 
-- This is a private friend auction, not a public SaaS.  
-- Change `JWT_SECRET` in `backend/.env` if the URL is shared beyond your group.  
-- Don’t commit `.env` or `cric_auction.db`.  
+- This is a private friend auction, not a public SaaS.
+- Change `JWT_SECRET` in `backend/.env` if the URL is shared beyond your group.
+- Don’t commit `.env` or `cric_auction.db`.
 - Stop the tunnel when the night is over.
+- App rate limits + secret stripping are on by default; see [SECURITY.md](./SECURITY.md).
+
+### If you put a real domain online (always-on)
+
+1. Put **Cloudflare** (free) in front with proxied DNS (orange cloud) — unmetered DDoS mitigation.
+2. `DEBUG=false`, strong `JWT_SECRET`, `EXPOSE_PASSWORD_RESET_TOKEN=false`.
+3. Set `CORS_ORIGINS` to your exact frontend URL(s); clear `CORS_ORIGIN_REGEX` unless you still need tunnels.
+4. Prefer Postgres; keep the origin IP private (only Cloudflare → app).
+
+Volumetric DDoS is an **edge** problem. In-app rate limits stop credential stuffing and bid spam; they do not replace Cloudflare.
 
 ---
 

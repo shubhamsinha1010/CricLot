@@ -6,7 +6,7 @@ export type LotStatus = "queued" | "open" | "sold" | "unsold";
 export interface Tournament {
   id: number;
   name: string;
-  host_key: string;
+  host_key?: string | null;
   room_code?: string | null;
   default_budget: number;
   bid_increment: number;
@@ -23,7 +23,7 @@ export interface Team {
   tournament_id: number;
   name: string;
   short_code: string;
-  access_key: string;
+  access_key?: string | null;
   budget_total: number;
   budget_remaining: number;
   squad_count: number;

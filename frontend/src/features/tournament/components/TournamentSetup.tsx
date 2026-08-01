@@ -37,17 +37,21 @@ export function TournamentSetup({ tournamentId }: { tournamentId: number }) {
   const [importFile, setImportFile] = useState<File | null>(null);
 
   const refresh = useCallback(async () => {
-    const data = await getTournament(tournamentId);
+    const key = hostKey.trim() || readHostKey(tournamentId);
+    const data = await getTournament(tournamentId, key);
     setDetail(data);
-  }, [tournamentId]);
+  }, [tournamentId, hostKey]);
 
   useEffect(() => {
     const stored = readHostKey(tournamentId);
     if (stored) setHostKey(stored);
+  }, [tournamentId]);
+
+  useEffect(() => {
     void refresh().catch((err) =>
       setMessage(err instanceof Error ? err.message : "Load failed"),
     );
-  }, [tournamentId, refresh]);
+  }, [refresh]);
 
   function withHost(action: (key: string) => Promise<void>, ok: string) {
     startTransition(async () => {
@@ -233,7 +237,7 @@ export function TournamentSetup({ tournamentId }: { tournamentId: number }) {
                 <p className="text-[var(--muted)]">
                   Budget {formatUnits(team.budget_remaining)}
                 </p>
-                {detail.auction_id && (
+                {detail.auction_id && team.access_key && (
                   <Link
                     className="mt-1 inline-block text-[var(--accent)] underline"
                     href={`/auctions/${detail.auction_id}/team?teamId=${team.id}&teamKey=${encodeURIComponent(team.access_key)}`}

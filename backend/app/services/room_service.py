@@ -242,9 +242,13 @@ class RoomService:
                     squad_count=squad_count(owned),
                 )
 
+        tournament_read = TournamentRead.model_validate(tournament)
+        if not is_host:
+            tournament_read = tournament_read.model_copy(update={"host_key": None})
+
         return RoomRead(
             room_code=tournament.room_code,
-            tournament=TournamentRead.model_validate(tournament),
+            tournament=tournament_read,
             auction_id=tournament.auction.id,
             auction_status=AuctionStatus(tournament.auction.status),
             is_host=is_host,

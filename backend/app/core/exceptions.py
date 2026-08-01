@@ -32,3 +32,8 @@ class AuctionRuleError(AppError):
 
     def __init__(self, message: str) -> None:
         super().__init__(message, code="auction_rule")
+
+
+class RateLimitError(AppError):
+    def __init__(self, message: str = "Too many requests") -> None:
+        super().__init__(message, code="rate_limited")

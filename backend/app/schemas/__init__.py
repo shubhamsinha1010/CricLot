@@ -25,7 +25,8 @@ class TournamentCreate(BaseModel):
 class TournamentRead(ORMModel):
     id: int
     name: str
-    host_key: str
+    # Only set for the creator / verified host — never on public GETs
+    host_key: str | None = None
     room_code: str | None = None
     default_budget: int
     bid_increment: int
@@ -53,7 +54,8 @@ class TeamRead(ORMModel):
     tournament_id: int
     name: str
     short_code: str
-    access_key: str
+    # Only for team owner or verified host
+    access_key: str | None = None
     budget_total: int
     budget_remaining: int
     squad_count: int = 0

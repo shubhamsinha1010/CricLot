@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import DbSession
+from app.core.rate_limit import LimitCreate, LimitGlobalApi
 from app.schemas.catalog import (
     CatalogCompetition,
     CatalogCompetitionDetail,
@@ -24,7 +25,9 @@ CatalogSvc = Annotated[CatalogService, Depends(get_catalog_service)]
 
 
 @router.get("/competitions", response_model=list[CatalogCompetition])
-async def list_competitions(service: CatalogSvc) -> list[CatalogCompetition]:
+async def list_competitions(
+    service: CatalogSvc, _: LimitGlobalApi
+) -> list[CatalogCompetition]:
     return await service.list_competitions()
 
 
@@ -32,6 +35,7 @@ async def list_competitions(service: CatalogSvc) -> list[CatalogCompetition]:
 async def get_competition(
     competition_id: int,
     service: CatalogSvc,
+    _: LimitGlobalApi,
 ) -> CatalogCompetitionDetail:
     return await service.get_competition_players(competition_id)
 
@@ -43,6 +47,7 @@ async def get_competition(
 async def get_competition_fixtures(
     competition_id: int,
     service: CatalogSvc,
+    _: LimitGlobalApi,
 ) -> CatalogFixturesResponse:
     return await service.get_fixtures(competition_id)
 
@@ -55,5 +60,7 @@ async def get_competition_fixtures(
 async def import_competition(
     payload: ImportCompetitionRequest,
     service: CatalogSvc,
+    _: LimitCreate,
+    __: LimitGlobalApi,
 ) -> ImportCompetitionResult:
     return await service.import_competition(payload)
