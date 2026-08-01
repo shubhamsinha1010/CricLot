@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { loadHundredFixturesBundle } from "@/features/catalog/server";
 import { HundredFixturesHub } from "@/features/fixtures/components/HundredFixturesHub";
 
 export const metadata: Metadata = {
@@ -9,10 +10,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/fixtures" },
 };
 
-export default function FixturesPage() {
+export default async function FixturesPage() {
+  let initialFixtures;
+  let initialDetail;
+  try {
+    const bundle = await loadHundredFixturesBundle();
+    initialFixtures = bundle.fixtures;
+    initialDetail = bundle.detail;
+  } catch {
+    initialFixtures = undefined;
+    initialDetail = undefined;
+  }
+
   return (
     <main>
-      <HundredFixturesHub />
+      <HundredFixturesHub
+        initialFixtures={initialFixtures}
+        initialDetail={initialDetail}
+      />
     </main>
   );
 }

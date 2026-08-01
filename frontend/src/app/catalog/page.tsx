@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { CompetitionBrowser } from "@/features/catalog";
+import { listCompetitionsServer } from "@/features/catalog/server";
 
 export const metadata: Metadata = {
   title: "Start an Auction from a League",
@@ -9,7 +10,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/catalog" },
 };
 
-export default function CatalogPage() {
+export default async function CatalogPage() {
+  let initialItems;
+  try {
+    initialItems = await listCompetitionsServer();
+  } catch {
+    initialItems = undefined;
+  }
+
   return (
     <main className="space-y-8">
       <div>
@@ -24,7 +32,7 @@ export default function CatalogPage() {
           click, then add bidding teams and go live.
         </p>
       </div>
-      <CompetitionBrowser />
+      <CompetitionBrowser initialItems={initialItems} />
     </main>
   );
 }

@@ -10,7 +10,6 @@ import {
 } from "@/features/tournament/api";
 import {
   useAuctionRoom,
-  useLotCountdown,
 } from "@/features/auction/hooks/useAuctionRoom";
 import { TeamRosters } from "@/features/auction/components/TeamRosters";
 import {
@@ -26,8 +25,9 @@ import {
   isRevealLot,
   LotRevealOverlay,
 } from "@/features/auction/components/LotRevealOverlay";
+import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
-import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
+import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
 import { ApiError } from "@/lib/api/client";
 import type { AuctionState } from "@/lib/api/types";
@@ -35,7 +35,6 @@ import {
   formatRole,
   formatUnits,
   formatAuctionStatus,
-  secondsLabel,
 } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
@@ -141,14 +140,6 @@ export function TeamConsole({
     reconnectNow,
   } = useAuctionRoom(auctionId);
   useUnlockAuctionAudio();
-  const remainingMs = useLotCountdown(
-    state?.current_lot?.ends_at,
-    state?.server_time,
-  );
-  const pauseRemainingMs = useLotCountdown(
-    state?.pause_ends_at,
-    state?.server_time,
-  );
   const [toast, setToast] = useState<{
     text: string;
     tone: "ok" | "err";
@@ -241,15 +232,9 @@ export function TeamConsole({
     state.pause_ends_at == null &&
     state.paused_by_team_id == null;
   const revealing = isRevealLot(lot);
-  const timerUrgent =
-    state.status === "live" && remainingMs > 0 && remainingMs <= 5000;
-  const timerLabel = hostPaused
-    ? "—"
-    : state.status === "paused"
-      ? secondsLabel(pauseRemainingMs)
-      : lot?.ends_at
-        ? secondsLabel(remainingMs)
-        : "—";
+  const showPauseTimer = state.status === "paused" && !hostPaused;
+  const showLotTimer =
+    !hostPaused && state.status !== "paused" && !!lot?.ends_at;
   const timerCaption = hostPaused
     ? "Host pause"
     : state.status === "paused"
@@ -283,7 +268,7 @@ export function TeamConsole({
         reconnectedAt={reconnectedAt}
         onRetry={reconnectNow}
       />
-      <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--line)] bg-[var(--pitch-deep)]/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--line)] bg-[var(--pitch-deep)]/95 px-4 py-3 md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
@@ -412,13 +397,28 @@ export function TeamConsole({
                     <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
                       {timerCaption}
                     </p>
-                    <p
-                      className={`mt-1 font-display text-4xl md:text-5xl ${
-                        timerUrgent ? "timer-urgent" : "text-[var(--accent)]"
-                      }`}
-                    >
-                      {timerLabel}
-                    </p>
+                    {hostPaused ? (
+                      <p className="mt-1 font-display text-4xl text-[var(--accent)] md:text-5xl">
+                        —
+                      </p>
+                    ) : showPauseTimer ? (
+                      <LotCountdownDisplay
+                        endsAt={state.pause_ends_at}
+                        serverTime={state.server_time}
+                        className="mt-1 font-display text-4xl md:text-5xl"
+                      />
+                    ) : showLotTimer ? (
+                      <LotCountdownDisplay
+                        endsAt={lot?.ends_at}
+                        serverTime={state.server_time}
+                        urgentWhenLive={state.status === "live"}
+                        className="mt-1 font-display text-4xl md:text-5xl"
+                      />
+                    ) : (
+                      <p className="mt-1 font-display text-4xl text-[var(--accent)] md:text-5xl">
+                        —
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

@@ -162,8 +162,7 @@ class PlayerRepository:
     async def create_many(self, players: list[Player]) -> list[Player]:
         self._session.add_all(players)
         await self._session.flush()
-        for player in players:
-            await self._session.refresh(player)
+        # IDs are populated by flush; skip N refresh round-trips on import.
         return players
 
     async def list_for_tournament(self, tournament_id: int) -> Sequence[Player]:
@@ -189,6 +188,11 @@ class AuctionRepository:
     async def get(self, auction_id: int) -> Auction | None:
         return await self._session.get(Auction, auction_id)
 
+    async def get_tournament_id(self, auction_id: int) -> int | None:
+        stmt = select(Auction.tournament_id).where(Auction.id == auction_id)
+        result = await self._session.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def get_for_tournament(self, tournament_id: int) -> Auction | None:
         stmt = select(Auction).where(Auction.tournament_id == tournament_id)
         result = await self._session.execute(stmt)
@@ -202,15 +206,16 @@ class AuctionRepository:
         return result.scalars().all()
 
     async def get_with_state(self, auction_id: int) -> Auction | None:
+        # Load player for every lot; bids only for the open current lot
+        # (recent_bids is only shown for the live lot).
         stmt = (
             select(Auction)
             .where(Auction.id == auction_id)
             .options(
-                selectinload(Auction.tournament).selectinload(Tournament.teams).selectinload(
-                    Team.players
-                ),
+                selectinload(Auction.tournament)
+                .selectinload(Tournament.teams)
+                .selectinload(Team.players),
                 selectinload(Auction.lots).selectinload(AuctionLot.player),
-                selectinload(Auction.lots).selectinload(AuctionLot.bids).selectinload(Bid.team),
                 selectinload(Auction.current_lot).selectinload(AuctionLot.player),
                 selectinload(Auction.current_lot)
                 .selectinload(AuctionLot.bids)

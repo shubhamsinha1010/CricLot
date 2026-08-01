@@ -61,9 +61,23 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
                 continue
             if voice["type"] == "join":
                 voice_peer_id = voice["peer_id"]
-            elif voice["type"] == "leave" and voice["peer_id"] == voice_peer_id:
-                voice_peer_id = None
-            await auction_hub.broadcast(auction_id, voice)
+                await auction_hub.register_voice_peer(
+                    auction_id, voice_peer_id, websocket
+                )
+                await auction_hub.broadcast(auction_id, voice)
+            elif voice["type"] == "leave":
+                if voice["peer_id"] == voice_peer_id:
+                    await auction_hub.unregister_voice_peer(
+                        auction_id, voice_peer_id
+                    )
+                    voice_peer_id = None
+                await auction_hub.broadcast(auction_id, voice)
+            elif voice["type"] == "signal":
+                await auction_hub.send_to_voice_peer(
+                    auction_id, voice["to"], voice
+                )
+            else:
+                await auction_hub.broadcast(auction_id, voice)
     except WebSocketDisconnect:
         pass
     except Exception:
@@ -71,6 +85,7 @@ async def auction_ws(websocket: WebSocket, auction_id: int) -> None:
     finally:
         if voice_peer_id is not None:
             try:
+                await auction_hub.unregister_voice_peer(auction_id, voice_peer_id)
                 await auction_hub.broadcast(
                     auction_id,
                     {

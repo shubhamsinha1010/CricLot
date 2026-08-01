@@ -37,7 +37,7 @@ export function LotRevealOverlay({
 
   return (
     <div
-      className={`lot-reveal fixed inset-0 z-50 flex items-center justify-center px-4 backdrop-blur-sm ${
+      className={`lot-reveal fixed inset-0 z-50 flex items-center justify-center px-4 ${
         sold ? "lot-reveal--sold" : "lot-reveal--unsold"
       }`}
       role="status"

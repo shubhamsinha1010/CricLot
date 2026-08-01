@@ -19,7 +19,9 @@ import logging
 import random
 from datetime import timedelta
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.config import get_settings
 from app.core.enums import AuctionStatus, LotStatus, PlayerOrderMode
@@ -39,6 +41,7 @@ from app.repositories import AuctionRepository, TeamRepository
 from app.schemas import AuctionCreated, AuctionState, BidCreate
 from app.services.state_builder import (
     build_auction_state,
+    build_bid_placed_patch,
     ensure_utc,
     max_affordable_bid,
     same_instant,
@@ -221,6 +224,12 @@ class AuctionEngine:
             if self._all_squads_full(auction):
                 raise ConflictError("All squads are full — no room for another unsold round")
 
+            # Bids are not eager-loaded on every lot (hot path); hydrate before clear.
+            await self._session.execute(
+                select(AuctionLot)
+                .where(AuctionLot.id.in_([lot.id for lot in unsold]))
+                .options(selectinload(AuctionLot.bids))
+            )
             for lot in unsold:
                 lot.bids.clear()
                 lot.status = LotStatus.QUEUED
@@ -384,7 +393,7 @@ class AuctionEngine:
             auction = await self._load(auction_id)
             state = build_auction_state(auction)
             await self._arm_timer_locked(auction_id, auction)
-        await self._publish(auction_id, state, event="bid_placed")
+        await self._publish_bid_placed(auction_id, state)
         return state
 
     async def force_settle_current(self, auction_id: int) -> AuctionState:
@@ -1003,5 +1012,16 @@ class AuctionEngine:
             {
                 "event": event,
                 "state": state.model_dump(mode="json"),
+            },
+        )
+
+    @staticmethod
+    async def _publish_bid_placed(auction_id: int, state: AuctionState) -> None:
+        patch = build_bid_placed_patch(state)
+        await auction_hub.broadcast(
+            auction_id,
+            {
+                "event": "bid_placed",
+                "patch": patch.model_dump(mode="json"),
             },
         )

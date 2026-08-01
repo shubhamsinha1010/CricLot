@@ -1,1 +1,1 @@
-export { HomeInteractive } from "./components/HomeInteractive";
+export { HomeCtas, HomeForms } from "./components/HomeInteractive";

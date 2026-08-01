@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HomeInteractive } from "@/features/home";
+import { HomeCtas, HomeForms } from "@/features/home";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/shared/lib/brand";
 import {
   DEFAULT_DESCRIPTION,
@@ -28,7 +28,8 @@ export default function HomePage() {
         {BRAND_TAGLINE}
       </p>
 
-      <HomeInteractive />
+      <HomeCtas />
+      <HomeForms />
 
       <section className="mt-16 max-w-2xl border-t border-[var(--line)] pt-10">
         <h2 className="font-display text-3xl tracking-wide text-[var(--cream)] md:text-4xl">

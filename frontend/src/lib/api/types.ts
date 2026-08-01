@@ -128,6 +128,19 @@ export interface AuctionState {
   reveal_ends_at?: string | null;
 }
 
+export interface TeamBidCaps {
+  id: number;
+  max_bid: number | null;
+  can_bid: boolean;
+}
+
+/** Slim WS payload for bid_placed — merge into local AuctionState. */
+export interface BidPlacedPatch {
+  server_time: string;
+  current_lot: LotRead;
+  teams: TeamBidCaps[];
+}
+
 export interface SoldLotResult {
   lot_id: number;
   sequence: number;
@@ -234,6 +247,11 @@ export type WsMessage =
   | {
       event: "chat_history";
       messages: ChatMessage[];
+      state?: never;
+    }
+  | {
+      event: "bid_placed";
+      patch: BidPlacedPatch;
       state?: never;
     }
   | VoiceWsMessage

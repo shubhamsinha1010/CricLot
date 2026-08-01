@@ -6,12 +6,14 @@ from app.core.enums import AuctionStatus, LotStatus
 from app.models import Auction, AuctionLot, Team
 from app.schemas import (
     AuctionState,
+    BidPlacedPatch,
     BidRead,
     LotPlayerRead,
     LotRead,
     QueuedLotRead,
     SoldLotResult,
     SquadPlayerRead,
+    TeamBidCaps,
     TeamPublicRead,
     UnsoldLotResult,
 )
@@ -103,7 +105,11 @@ def _lot_player(lot: AuctionLot) -> LotPlayerRead:
 
 
 def to_lot_read(lot: AuctionLot, *, recent_limit: int = 8) -> LotRead:
-    bids = sorted(lot.bids, key=lambda b: b.created_at, reverse=True)[:recent_limit]
+    # Bids are eager-loaded only for the open current lot; others stay empty.
+    raw_bids = list(lot.__dict__.get("bids") or [])
+    if "bids" not in lot.__dict__:
+        raw_bids = []
+    bids = sorted(raw_bids, key=lambda b: b.created_at, reverse=True)[:recent_limit]
     return LotRead(
         id=lot.id,
         sequence=lot.sequence,
@@ -128,9 +134,16 @@ def build_auction_state(auction: Auction) -> AuctionState:
 
     current = None
     if auction.current_lot_id:
-        current = next((lot for lot in lots if lot.id == auction.current_lot_id), None)
-        if current is None and auction.current_lot is not None:
+        # Prefer the dedicated current_lot load (includes recent bids).
+        if (
+            auction.current_lot is not None
+            and auction.current_lot.id == auction.current_lot_id
+        ):
             current = auction.current_lot
+        else:
+            current = next(
+                (lot for lot in lots if lot.id == auction.current_lot_id), None
+            )
 
     min_for_open = (
         current.opening_price
@@ -248,4 +261,18 @@ def build_auction_state(auction: Auction) -> AuctionState:
         pause_ends_at=ensure_utc(auction.pause_ends_at),
         lot_seconds_remaining=auction.lot_seconds_remaining,
         reveal_ends_at=ensure_utc(getattr(auction, "reveal_ends_at", None)),
+    )
+
+
+def build_bid_placed_patch(state: AuctionState) -> BidPlacedPatch:
+    """Compact bid event — lot + bid caps only (no squad/queue lists)."""
+    if state.current_lot is None:
+        raise ValueError("bid_placed patch requires an open current_lot")
+    return BidPlacedPatch(
+        server_time=state.server_time,
+        current_lot=state.current_lot,
+        teams=[
+            TeamBidCaps(id=team.id, max_bid=team.max_bid, can_bid=team.can_bid)
+            for team in state.teams
+        ],
     )

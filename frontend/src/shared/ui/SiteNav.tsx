@@ -1,29 +1,15 @@
-"use client";
+import { headers } from "next/headers";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-
-import { useAuthUser } from "@/features/auth/components/AuthPanel";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
+import { SiteNavAuth } from "@/shared/ui/SiteNavAuth";
+import { SiteNavLinks } from "@/shared/ui/SiteNavLinks";
 
-const LINKS = [
-  { href: "/fixtures", label: "Fixtures" },
-  { href: "/catalog", label: "Leagues" },
-  { href: "/how-to", label: "How to" },
-  { href: "/join", label: "Join" },
-  { href: "/rooms", label: "My rooms", auth: true },
-] as const;
-
-function linkActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-export function SiteNav() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { user, ready, logout } = useAuthUser();
-  const onAuthPage = pathname === "/login" || pathname === "/signup";
+/** Server shell — auth/active links stay in tiny client leaves. */
+export async function SiteNav() {
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  if (/^\/auctions\/[^/]+\/display\/?$/.test(pathname)) {
+    return null;
+  }
 
   return (
     <header className="mb-8 border-b border-[var(--line)] pb-4">
@@ -32,61 +18,10 @@ export function SiteNav() {
         aria-label="Main"
       >
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <BrandLogo size="nav" priority={pathname === "/"} />
-          {LINKS.map((link) => {
-            if ("auth" in link && link.auth && !user) return null;
-            const active = linkActive(pathname, link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
-                  active
-                    ? "bg-[var(--accent)]/15 text-[var(--accent)]"
-                    : "text-[var(--muted)] hover:bg-white/5 hover:text-[var(--cream)]"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+          <BrandLogo size="nav" priority={pathname === "/" || pathname === ""} />
+          <SiteNavLinks />
         </div>
-
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          {!ready ? (
-            <span className="px-2 text-[var(--muted)]">…</span>
-          ) : user ? (
-            <>
-              <span className="px-2 text-[var(--muted)]">@{user.username}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  router.push("/");
-                  router.refresh();
-                }}
-                className="rounded-md px-3 py-1.5 font-semibold text-[var(--muted)] transition hover:bg-white/5 hover:text-[var(--cream)]"
-              >
-                Log out
-              </button>
-            </>
-          ) : onAuthPage ? null : (
-            <>
-              <Link
-                href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="rounded-md px-3 py-1.5 font-semibold text-[var(--muted)] transition hover:bg-white/5 hover:text-[var(--cream)]"
-              >
-                Log in
-              </Link>
-              <Link
-                href={`/signup?next=${encodeURIComponent(pathname)}`}
-                className="rounded-md bg-[var(--accent)] px-3 py-1.5 font-semibold text-[var(--ink)] transition hover:brightness-110"
-              >
-                Sign up
-              </Link>
-            </>
-          )}
-        </div>
+        <SiteNavAuth />
       </nav>
     </header>
   );

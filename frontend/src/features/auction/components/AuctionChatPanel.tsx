@@ -2,6 +2,7 @@
 
 import {
   type FormEvent,
+  memo,
   useEffect,
   useId,
   useRef,
@@ -39,7 +40,7 @@ function formatChatTime(at: number): string {
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-export function AuctionChatPanel({
+export const AuctionChatPanel = memo(function AuctionChatPanel({
   connected,
   messages,
   senderName,
@@ -48,7 +49,7 @@ export function AuctionChatPanel({
   connected: boolean;
   messages: ChatMessage[];
   senderName: string;
-  onSend: (text: string, name: string) => void;
+  onSend: (text: string, name?: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -243,4 +244,4 @@ export function AuctionChatPanel({
       </button>
     </div>
   );
-}
+});

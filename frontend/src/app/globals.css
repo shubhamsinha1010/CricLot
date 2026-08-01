@@ -55,10 +55,10 @@ a {
 @keyframes timer-pulse {
   0%,
   100% {
-    transform: scale(1);
+    opacity: 1;
   }
   50% {
-    transform: scale(1.04);
+    opacity: 0.72;
   }
 }
 
@@ -68,7 +68,7 @@ a {
 
 .timer-urgent {
   color: var(--danger);
-  animation: timer-pulse 0.7s ease-in-out infinite;
+  animation: timer-pulse 0.9s ease-in-out infinite;
 }
 
 @keyframes lot-reveal-in {
@@ -241,7 +241,7 @@ a {
   position: absolute;
   bottom: 12%;
   font-size: clamp(1.6rem, 4vw, 2.6rem);
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   animation: auction-reaction-float 2.6s ease-out forwards;
   will-change: transform, opacity;
 }

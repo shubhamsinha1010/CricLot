@@ -20,12 +20,25 @@ _FIXTURE_FILES: dict[int, str] = {
     2026002: "hundred-men-2026.json",
 }
 
+_tournaments_cache: list[dict[str, Any]] | None = None
+_tournaments_mtime: float | None = None
+_fixtures_cache: dict[int, dict[str, Any]] = {}
+_fixtures_mtime: dict[int, float] = {}
+
 
 def _load_raw() -> list[dict[str, Any]]:
+    global _tournaments_cache, _tournaments_mtime
     if not _DATA_PATH.exists():
+        _tournaments_cache = []
+        _tournaments_mtime = None
         return []
+    mtime = _DATA_PATH.stat().st_mtime
+    if _tournaments_cache is not None and _tournaments_mtime == mtime:
+        return _tournaments_cache
     payload = json.loads(_DATA_PATH.read_text(encoding="utf-8"))
-    return list(payload.get("tournaments") or [])
+    _tournaments_cache = list(payload.get("tournaments") or [])
+    _tournaments_mtime = mtime
+    return _tournaments_cache
 
 
 class LocalCatalogStore:
@@ -45,7 +58,14 @@ class LocalCatalogStore:
         path = _FIXTURES_DIR / filename
         if not path.exists():
             raise NotFoundError("Fixtures file missing")
-        return json.loads(path.read_text(encoding="utf-8"))
+        mtime = path.stat().st_mtime
+        cached = _fixtures_cache.get(competition_id)
+        if cached is not None and _fixtures_mtime.get(competition_id) == mtime:
+            return cached
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        _fixtures_cache[competition_id] = payload
+        _fixtures_mtime[competition_id] = mtime
+        return payload
 
     def list_fixture_competition_ids(self) -> list[int]:
         return sorted(_FIXTURE_FILES.keys())

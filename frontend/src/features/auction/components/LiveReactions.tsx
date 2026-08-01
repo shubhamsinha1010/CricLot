@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 
 import {
   AUCTION_REACTION_EMOJIS,
@@ -13,7 +13,7 @@ type FloatingReaction = {
   lane: number;
 };
 
-export function LiveReactionsLayer({
+export const LiveReactionsLayer = memo(function LiveReactionsLayer({
   reactions,
 }: {
   reactions: FloatingReaction[];
@@ -35,7 +35,7 @@ export function LiveReactionsLayer({
       ))}
     </div>
   );
-}
+});
 
 function SmileIcon({ className = "" }: { className?: string }) {
   return (

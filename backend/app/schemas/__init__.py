@@ -226,6 +226,22 @@ class AuctionState(BaseModel):
     reveal_ends_at: datetime | None = None
 
 
+class TeamBidCaps(BaseModel):
+    """Purse rules that change on each bid without shipping full squads."""
+
+    id: int
+    max_bid: int | None = None
+    can_bid: bool = True
+
+
+class BidPlacedPatch(BaseModel):
+    """Slim WS payload for bid_placed — clients merge into local AuctionState."""
+
+    server_time: datetime
+    current_lot: LotRead
+    teams: list[TeamBidCaps]
+
+
 class AuctionCreated(ORMModel):
     id: int
     tournament_id: int

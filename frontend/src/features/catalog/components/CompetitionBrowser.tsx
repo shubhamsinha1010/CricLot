@@ -7,16 +7,21 @@ import { listCompetitions } from "@/features/catalog/api";
 import type { CatalogCompetition } from "@/features/catalog/types";
 import { ApiError } from "@/lib/api/client";
 
-export function CompetitionBrowser() {
-  const [items, setItems] = useState<CatalogCompetition[]>([]);
+export function CompetitionBrowser({
+  initialItems,
+}: {
+  initialItems?: CatalogCompetition[];
+}) {
+  const [items, setItems] = useState<CatalogCompetition[]>(initialItems ?? []);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | "international" | "domestic">(
     "all",
   );
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialItems);
 
   useEffect(() => {
+    if (initialItems) return;
     let cancelled = false;
     setLoading(true);
     listCompetitions()
@@ -34,7 +39,7 @@ export function CompetitionBrowser() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialItems]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -10,8 +10,8 @@ from app.api.deps import (
     TournamentSvc,
     resolve_team_for_tournament,
 )
-from app.core.exceptions import ForbiddenError, NotFoundError
-from app.repositories import TournamentRepository
+from app.core.exceptions import NotFoundError
+from app.repositories import AuctionRepository, TournamentRepository
 from app.schemas import (
     AuctionCreated,
     AuctionSeat,
@@ -25,6 +25,14 @@ from app.schemas import (
 from app.services.state_builder import squad_count
 
 router = APIRouter(tags=["auctions"])
+
+
+async def _tournament_id_for_auction(db: DbSession, auction_id: int) -> int:
+    """Cheap lookup — avoid full get_state before mutations."""
+    tournament_id = await AuctionRepository(db).get_tournament_id(auction_id)
+    if tournament_id is None:
+        raise NotFoundError("Auction not found")
+    return tournament_id
 
 
 @router.post(
@@ -53,12 +61,11 @@ async def get_auction_state(auction_id: int, engine: AuctionEngineSvc) -> Auctio
 @router.get("/auctions/{auction_id}/seat", response_model=AuctionSeat)
 async def get_auction_seat(
     auction_id: int,
-    engine: AuctionEngineSvc,
     db: DbSession,
     user: CurrentUser,
 ) -> AuctionSeat:
-    state = await engine.get_state(auction_id)
-    tournament = await TournamentRepository(db).get_with_relations(state.tournament_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
+    tournament = await TournamentRepository(db).get_with_relations(tournament_id)
     if tournament is None:
         raise NotFoundError("Tournament not found")
     owned = next((t for t in tournament.teams if t.owner_user_id == user.id), None)
@@ -76,7 +83,7 @@ async def get_auction_seat(
         )
     return AuctionSeat(
         auction_id=auction_id,
-        tournament_id=state.tournament_id,
+        tournament_id=tournament_id,
         is_host=tournament.owner_user_id == user.id,
         team=team_read,
     )
@@ -87,12 +94,13 @@ async def start_auction(
     auction_id: int,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.start(auction_id)
 
@@ -108,14 +116,14 @@ async def pause_auction(
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
     x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     if x_host_key or as_host:
         await service.assert_host_access(
-            state.tournament_id, host_key=x_host_key, user=user
+            tournament_id, host_key=x_host_key, user=user
         )
         return await engine.pause(auction_id)
     team = await resolve_team_for_tournament(
-        db, state.tournament_id, team_key=x_team_key, user=user
+        db, tournament_id, team_key=x_team_key, user=user
     )
     return await engine.pause_by_team(auction_id, team_id=team.id)
 
@@ -131,14 +139,14 @@ async def resume_auction(
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
     x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     if x_host_key or as_host:
         await service.assert_host_access(
-            state.tournament_id, host_key=x_host_key, user=user
+            tournament_id, host_key=x_host_key, user=user
         )
         return await engine.resume(auction_id, as_host=True)
     await resolve_team_for_tournament(
-        db, state.tournament_id, team_key=x_team_key, user=user
+        db, tournament_id, team_key=x_team_key, user=user
     )
     return await engine.resume(auction_id, as_host=False)
 
@@ -148,12 +156,13 @@ async def settle_lot(
     auction_id: int,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.force_settle_current(auction_id)
 
@@ -163,12 +172,13 @@ async def reauction_unsold(
     auction_id: int,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.reauction_unsold(auction_id)
 
@@ -179,12 +189,13 @@ async def nominate_lot(
     payload: NominateLotRequest,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.nominate_lot(auction_id, payload.lot_id)
 
@@ -195,12 +206,13 @@ async def skip_queued_lot(
     payload: SkipQueuedLotRequest,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.skip_queued_lot(auction_id, payload.lot_id)
 
@@ -210,12 +222,13 @@ async def skip_all_queued(
     auction_id: int,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.skip_all_queued(auction_id)
 
@@ -226,12 +239,13 @@ async def reorder_queue(
     payload: ReorderQueueRequest,
     engine: AuctionEngineSvc,
     service: TournamentSvc,
+    db: DbSession,
     user: OptionalUser,
     x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     await service.assert_host_access(
-        state.tournament_id, host_key=x_host_key, user=user
+        tournament_id, host_key=x_host_key, user=user
     )
     return await engine.reorder_queue(auction_id, payload.lot_ids)
 
@@ -245,8 +259,8 @@ async def place_bid(
     user: OptionalUser,
     x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
 ) -> AuctionState:
-    state = await engine.get_state(auction_id)
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
     team = await resolve_team_for_tournament(
-        db, state.tournament_id, team_key=x_team_key, user=user
+        db, tournament_id, team_key=x_team_key, user=user
     )
     return await engine.place_bid(auction_id, team_id=team.id, payload=payload)

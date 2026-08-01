@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import { formatRole, formatUnits } from "@/shared/lib/format";
 import type { AuctionState, TeamPublic } from "@/lib/api/types";
 
@@ -90,7 +92,7 @@ function TeamCard({
   );
 }
 
-export function TeamRosters({
+export const TeamRosters = memo(function TeamRosters({
   state,
   highlightTeamId,
 }: {
@@ -124,4 +126,4 @@ export function TeamRosters({
       </div>
     </aside>
   );
-}
+});

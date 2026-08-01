@@ -8,6 +8,7 @@ import type {
   AuctionReaction,
   AuctionReactionEmoji,
   AuctionState,
+  BidPlacedPatch,
   ChatMessage,
   VoiceWsMessage,
   WsMessage,
@@ -15,7 +16,8 @@ import type {
 import { AUCTION_REACTION_EMOJIS } from "@/lib/api/types";
 import type { VoiceWireMessage } from "@/features/auction/hooks/useVoiceMesh";
 
-const RECONNECT_MS = 1500;
+const RECONNECT_BASE_MS = 1000;
+const RECONNECT_MAX_MS = 12_000;
 const MAX_VISIBLE_REACTIONS = 28;
 const REACTION_TTL_MS = 2800;
 const MAX_CHAT_MESSAGES = 80;
@@ -43,6 +45,7 @@ export function useAuctionRoom(auctionId: number) {
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  const reconnectAttemptRef = useRef(0);
   const connectRef = useRef<() => void>(() => undefined);
   const voiceHandlerRef = useRef<((msg: VoiceWireMessage) => void) | null>(
     null,
@@ -50,6 +53,28 @@ export function useAuctionRoom(auctionId: number) {
 
   const applyState = useCallback((next: AuctionState) => {
     setState(next);
+    setError(null);
+  }, []);
+
+  const applyBidPatch = useCallback((patch: BidPlacedPatch) => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const caps = new Map(patch.teams.map((team) => [team.id, team]));
+      return {
+        ...prev,
+        server_time: patch.server_time,
+        current_lot: patch.current_lot,
+        teams: prev.teams.map((team) => {
+          const cap = caps.get(team.id);
+          if (!cap) return team;
+          return {
+            ...team,
+            max_bid: cap.max_bid,
+            can_bid: cap.can_bid,
+          };
+        }),
+      };
+    });
     setError(null);
   }, []);
 
@@ -122,6 +147,7 @@ export function useAuctionRoom(auctionId: number) {
       reconnectTimerRef.current = undefined;
     }
     setConnection(everConnectedRef.current ? "reconnecting" : "connecting");
+    reconnectAttemptRef.current = 0;
     const hadSocket = wsRef.current != null;
     skipAutoReconnectRef.current = hadSocket;
     try {
@@ -160,6 +186,7 @@ export function useAuctionRoom(auctionId: number) {
 
       ws.onopen = () => {
         if (closedRef.current) return;
+        reconnectAttemptRef.current = 0;
         const wasReconnect = everConnectedRef.current;
         everConnectedRef.current = true;
         setConnection("connected");
@@ -202,6 +229,10 @@ export function useAuctionRoom(auctionId: number) {
             voiceHandlerRef.current?.(message as VoiceWsMessage);
             return;
           }
+          if (message.event === "bid_placed" && "patch" in message && message.patch) {
+            applyBidPatch(message.patch);
+            return;
+          }
           if ("state" in message && message.state) {
             applyState(message.state);
           }
@@ -230,7 +261,14 @@ export function useAuctionRoom(auctionId: number) {
         setConnection(
           everConnectedRef.current ? "reconnecting" : "connecting",
         );
-        reconnectTimerRef.current = setTimeout(connect, RECONNECT_MS);
+        const attempt = reconnectAttemptRef.current;
+        reconnectAttemptRef.current = attempt + 1;
+        const delay = Math.min(
+          RECONNECT_MAX_MS,
+          RECONNECT_BASE_MS * 2 ** Math.min(attempt, 4),
+        );
+        const jitter = Math.floor(Math.random() * 400);
+        reconnectTimerRef.current = setTimeout(connect, delay + jitter);
       };
     }
 
@@ -246,7 +284,7 @@ export function useAuctionRoom(auctionId: number) {
       wsRef.current?.close();
       wsRef.current = null;
     };
-  }, [auctionId, applyState, pushReaction, refresh]);
+  }, [auctionId, applyBidPatch, applyState, pushReaction, refresh]);
 
   // When hold/pause/reveal timers hit zero, poll until server advances state.
   useEffect(() => {
@@ -349,7 +387,23 @@ export function useLotCountdown(
     const tick = () => {
       const ends = parseServerTime(endsAt);
       const now = Date.now() - skewRef.current;
-      setRemainingMs(Math.max(0, ends - now));
+      const next = Math.max(0, ends - now);
+      setRemainingMs((prev) => {
+        // Avoid re-rendering parents ~5×/sec — only when the shown second
+        // or the ≤5s urgency band changes.
+        const prevSec = Math.ceil(prev / 1000);
+        const nextSec = Math.ceil(next / 1000);
+        const prevUrgent = prev > 0 && prev <= 5000;
+        const nextUrgent = next > 0 && next <= 5000;
+        if (
+          prevSec === nextSec &&
+          prevUrgent === nextUrgent &&
+          (prev === 0) === (next === 0)
+        ) {
+          return prev;
+        }
+        return next;
+      });
     };
 
     tick();

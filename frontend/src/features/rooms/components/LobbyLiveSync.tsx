@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
+import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 
 /**

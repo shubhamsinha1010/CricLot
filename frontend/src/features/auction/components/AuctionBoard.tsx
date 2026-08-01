@@ -3,10 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import {
-  useLotCountdown,
-  useAuctionRoom,
-} from "@/features/auction/hooks/useAuctionRoom";
+import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 import { TeamRosters } from "@/features/auction/components/TeamRosters";
 import {
   AuctionSoundToggle,
@@ -21,10 +18,11 @@ import {
   isRevealLot,
   LotRevealOverlay,
 } from "@/features/auction/components/LotRevealOverlay";
+import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
-import { VoiceChatDock } from "@/features/auction/components/VoiceChatDock";
+import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
-import { formatRole, formatUnits, formatAuctionStatus, secondsLabel } from "@/shared/lib/format";
+import { formatRole, formatUnits, formatAuctionStatus } from "@/shared/lib/format";
 import type { AuctionState } from "@/lib/api/types";
 
 export function AuctionBoard({
@@ -57,14 +55,6 @@ export function AuctionBoard({
     reconnectNow,
   } = useAuctionRoom(auctionId);
   useUnlockAuctionAudio();
-  const remainingMs = useLotCountdown(
-    state?.current_lot?.ends_at,
-    state?.server_time,
-  );
-  const pauseRemainingMs = useLotCountdown(
-    state?.pause_ends_at,
-    state?.server_time,
-  );
 
   if (error && !state) {
     return <p className="text-[var(--danger)]">{error}</p>;
@@ -85,8 +75,9 @@ export function AuctionBoard({
     state.pause_ends_at == null &&
     state.paused_by_team_id == null;
   const revealing = isRevealLot(lot);
-  const timerUrgent =
-    state.status === "live" && remainingMs > 0 && remainingMs <= 5000;
+  const showPauseTimer = state.status === "paused" && !hostPaused;
+  const showLotTimer =
+    !hostPaused && state.status !== "paused" && !!lot?.ends_at;
 
   return (
     <div className="space-y-6">
@@ -188,19 +179,28 @@ export function AuctionBoard({
                           ? "Resumes in"
                           : "Timer"}
                     </p>
-                    <p
-                      className={`mt-1 font-display text-5xl md:text-6xl ${
-                        timerUrgent ? "timer-urgent" : "text-[var(--accent)]"
-                      }`}
-                    >
-                      {hostPaused
-                        ? "—"
-                        : state.status === "paused"
-                          ? secondsLabel(pauseRemainingMs)
-                          : lot.ends_at
-                            ? secondsLabel(remainingMs)
-                            : "—"}
-                    </p>
+                    {hostPaused ? (
+                      <p className="mt-1 font-display text-5xl text-[var(--accent)] md:text-6xl">
+                        —
+                      </p>
+                    ) : showPauseTimer ? (
+                      <LotCountdownDisplay
+                        endsAt={state.pause_ends_at}
+                        serverTime={state.server_time}
+                        className="mt-1 font-display text-5xl md:text-6xl"
+                      />
+                    ) : showLotTimer ? (
+                      <LotCountdownDisplay
+                        endsAt={lot?.ends_at}
+                        serverTime={state.server_time}
+                        urgentWhenLive={state.status === "live"}
+                        className="mt-1 font-display text-5xl md:text-6xl"
+                      />
+                    ) : (
+                      <p className="mt-1 font-display text-5xl text-[var(--accent)] md:text-6xl">
+                        —
+                      </p>
+                    )}
                     {state.status === "paused" && (
                       <p className="mt-2 text-xs text-[var(--muted)]">
                         {hostPaused

@@ -8,7 +8,9 @@ import {
   HUNDRED_MEN_COMPETITION_ID,
 } from "@/features/catalog/api";
 import type {
+  CatalogCompetitionDetail,
   CatalogFixture,
+  CatalogFixturesResponse,
   CatalogPlayer,
 } from "@/features/catalog/types";
 import {
@@ -206,18 +208,33 @@ function SquadDrawer({
   );
 }
 
-export function HundredFixturesHub() {
+export function HundredFixturesHub({
+  initialFixtures,
+  initialDetail,
+}: {
+  initialFixtures?: CatalogFixturesResponse;
+  initialDetail?: CatalogCompetitionDetail;
+}) {
   const [tab, setTab] = useState<Tab>("live");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [fixtures, setFixtures] = useState<CatalogFixture[]>([]);
-  const [title, setTitle] = useState("The Hundred Men 2026");
-  const [players, setPlayers] = useState<CatalogPlayer[]>([]);
-  const [teams, setTeams] = useState<{ name: string; abbr: string }[]>([]);
+  const [loading, setLoading] = useState(!initialFixtures || !initialDetail);
+  const [fixtures, setFixtures] = useState<CatalogFixture[]>(
+    initialFixtures?.fixtures ?? [],
+  );
+  const [title, setTitle] = useState(
+    initialFixtures?.title ?? "The Hundred Men 2026",
+  );
+  const [players, setPlayers] = useState<CatalogPlayer[]>(
+    initialDetail?.players ?? [],
+  );
+  const [teams, setTeams] = useState<{ name: string; abbr: string }[]>(
+    initialFixtures?.teams ?? [],
+  );
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
+    if (initialFixtures && initialDetail) return;
     let cancelled = false;
     setLoading(true);
     Promise.all([
@@ -245,7 +262,7 @@ export function HundredFixturesHub() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialFixtures, initialDetail]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 60_000);
