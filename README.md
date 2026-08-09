@@ -12,6 +12,13 @@ Built as a playable product (not a demo CRUD app): multi-role consoles, a server
 
 ---
 
+## Links
+
+- **Case study:** https://shubhamsinha1010.github.io/work/criclot.html
+- **DeepWiki:** https://deepwiki.com/shubhamsinha1010/CricLot
+
+---
+
 ## Why this project
 
 Friend-league auctions usually die in spreadsheets: timers drift, budgets go wrong, and half the room refreshes the wrong tab.
