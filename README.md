@@ -79,8 +79,10 @@ Lobby / rooms: `/rooms`, `/rooms/[code]`, `/join` · Catalog: `/catalog` · Fixt
 | **Unsold re-auction** | After first pass, host can re-queue unsold players for another live round |
 | **Rooms & auth** | JWT accounts, room codes, lobby prep (pool browse, kick, invite link) |
 | **Catalog-first setup** | Curated league JSON → import full pool (no paid API required for MVP) |
+| **Role-based access** | Host / team / display resolved server-side; host routes 403 for team keys |
+| **Tested end-to-end** | Full host flow, WS broadcast, timer reset + auto-settle, purse rules (`backend/tests`) |
 | **Architecture** | FastAPI `api → services → repositories → models`; Next.js feature modules |
-| **Ops for real play** | LAN / Cloudflare Tunnel path in [DEPLOY.md](./DEPLOY.md) |
+| **Ops for real play** | Cloud deploy (Fly/Railway + Vercel) or LAN / Cloudflare Tunnel — [DEPLOY.md](./DEPLOY.md) |
 
 Money is stored as **integer Lakhs** (no floats).
 
@@ -122,6 +124,8 @@ flowchart TB
 ```
 
 **Realtime contract:** the server owns the timer and current lot. Clients render `AuctionState` snapshots over WebSocket; bid attempts are validated server-side.
+
+Deeper dive — bid sequence, timer design, role matrix, deploy topology: **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
 
 ### Backend layering
 
@@ -229,7 +233,25 @@ Open **http://localhost:3000**
 
 For a public deploy, set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` in the frontend env so sitemap, canonical URLs, and Open Graph tags use the real origin.
 
-Friend-group / tunnel hosting: **[DEPLOY.md](./DEPLOY.md)**  
+---
+
+## Tests & load
+
+```bash
+cd backend && pytest                                   # unit + end-to-end suite
+python backend/scripts/ws_load_test.py --teams 50      # WS fan-out under 50 bidders
+cd frontend && npm run lint && npm run build           # what CI checks
+```
+
+The end-to-end suite (`backend/tests/test_e2e_auction.py`) covers the full host
+flow, multi-client WebSocket broadcast, hold-timer reset + auto-settle on
+expiry, purse/increment/squad validation, and the host/team/display role
+matrix. CI runs it on every push and PR.
+
+---
+
+Cloud deploy (Fly/Railway API + Vercel frontend) and friend-group / tunnel
+hosting: **[DEPLOY.md](./DEPLOY.md)**  
 One-command local share night: `./deploy/game-night.sh` then optional `cloudflared tunnel --url http://localhost:8080`
 
 ---
@@ -249,7 +271,10 @@ One-command local share night: `./deploy/game-night.sh` then optional `cloudflar
 | Doc | Contents |
 |---|---|
 | [PRODUCT.md](./PRODUCT.md) | Problem, features, default rules, roadmap |
-| [DEPLOY.md](./DEPLOY.md) | LAN + Cloudflare Tunnel game-night hosting |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Components, bid sequence, timers, role matrix, deploy topology |
+| [docs/DEMO.md](./docs/DEMO.md) | 2-minute demo script (what to click, what to say) |
+| [DEPLOY.md](./DEPLOY.md) | Cloud deploy (Fly/Railway + Vercel) + LAN / Cloudflare Tunnel |
+| [SECURITY.md](./SECURITY.md) | Hardening for a public deploy |
 | [docs/media/github-social-preview.png](./docs/media/github-social-preview.png) | GitHub Social Preview (1280×640) — upload under **Settings → Social preview** |
 | [DeepWiki](https://deepwiki.com/shubhamsinha1010/CricLot) | Auto-generated architecture wiki (refresh after big pushes) |
 

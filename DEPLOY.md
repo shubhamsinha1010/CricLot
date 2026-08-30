@@ -181,6 +181,108 @@ You still pay $0 if you stay in Always Free limits. Set a strong `JWT_SECRET` in
 
 ---
 
+## Cloud deploy (Fly.io / Railway + Vercel)
+
+For an always-on CricLot: **API on Fly.io (or Railway) + UI on Vercel**.
+
+> **One instance, one worker — non-negotiable.** The auction timer runtime and
+> the WebSocket hub live in the API process's memory. Two workers or two
+> machines = two conflicting versions of the same auction (bids land on one,
+> timers fire on the other). Config here pins 1 worker, 1 always-on machine,
+> no autoscaling, no scale-to-zero.
+
+### 1. API on Fly.io
+
+```bash
+cd backend
+fly launch --no-deploy            # keep the existing fly.toml when prompted
+fly secrets set JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+fly deploy
+fly scale count 1                 # never more than 1
+fly logs
+```
+
+Postgres (recommended over the SQLite fallback — Fly machines have ephemeral disks):
+
+```bash
+fly postgres create --name criclot-db
+fly postgres attach criclot-db    # sets DATABASE_URL as postgresql://...
+# rewrite it for the async driver the app uses:
+fly secrets set DATABASE_URL="postgresql+asyncpg://USER:PASSWORD@criclot-db.flycast:5432/criclot_api"
+```
+
+The image already includes `asyncpg`. Schema is created on startup, so no
+migration step is needed for a fresh database.
+
+### Alternative: API on Railway
+
+`backend/railway.json` builds the same Dockerfile, health-checks `/health`, and
+pins `numReplicas: 1`.
+
+```bash
+cd backend
+railway init
+railway add --database postgres
+railway variables --set JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" \
+                  --set DEBUG=false \
+                  --set EXPOSE_PASSWORD_RESET_TOKEN=false \
+                  --set DATABASE_URL="postgresql+asyncpg://..."   # from the Postgres plugin
+railway up
+```
+
+Railway injects `$PORT`; the start command in `railway.json` already uses it.
+
+### 2. UI on Vercel
+
+```bash
+cd frontend
+vercel link
+vercel env add NEXT_PUBLIC_API_BASE_URL production   # https://criclot-api.fly.dev
+vercel env add NEXT_PUBLIC_WS_BASE_URL production    # wss://criclot-api.fly.dev
+vercel --prod
+```
+
+If `NEXT_PUBLIC_WS_BASE_URL` is unset, the UI derives the WS URL from the API
+base (`https://` → `wss://`), so setting it is optional but explicit is better.
+
+### 3. CORS
+
+The API and UI are on different domains here, so the backend must name the
+Vercel domain explicitly:
+
+```bash
+fly secrets set CORS_ORIGINS='["https://criclot.vercel.app","https://criclot.com"]' \
+                CORS_ORIGIN_REGEX=""
+```
+
+`CORS_ORIGINS` is a JSON list. Clear `CORS_ORIGIN_REGEX` once you no longer
+need Cloudflare quick tunnels; it defaults to allowing `*.trycloudflare.com`.
+
+### Environment variables
+
+Backend (Fly secrets / Railway variables):
+
+| Variable | Value | Notes |
+|---|---|---|
+| `JWT_SECRET` | random 32+ chars | **Required.** App refuses to boot with `DEBUG=false` and the default secret |
+| `DEBUG` | `false` | Set in `fly.toml` `[env]` |
+| `DATABASE_URL` | `postgresql+asyncpg://…` | Must use the `+asyncpg` driver. Defaults to local SQLite |
+| `CORS_ORIGINS` | `["https://your-app.vercel.app"]` | JSON list of exact origins |
+| `CORS_ORIGIN_REGEX` | `""` | Empty in production unless you still use tunnels |
+| `EXPOSE_PASSWORD_RESET_TOKEN` | `false` | Set in `fly.toml` `[env]` |
+
+Frontend (Vercel project env):
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | `https://criclot-api.fly.dev` |
+| `NEXT_PUBLIC_WS_BASE_URL` | `wss://criclot-api.fly.dev` (optional; derived from the API base) |
+
+Use `same-origin` for either value only when UI and API sit behind one proxy
+(the Caddy / tunnel setup above), not on Vercel.
+
+---
+
 ## Security (good enough for friends)
 
 - This is a private friend auction, not a public SaaS.
