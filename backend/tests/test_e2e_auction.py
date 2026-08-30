@@ -12,6 +12,8 @@ Two client styles are used on purpose:
 
 from __future__ import annotations
 
+import queue
+import threading
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -19,8 +21,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, TypeVar
 
+import anyio
 import pytest
 import pytest_asyncio
+from fastapi import WebSocketDisconnect
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import update
@@ -114,7 +118,10 @@ def live_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         # Earlier tests leave locks/tasks bound to dead loops under the same ids.
         harness.run(runtime_registry.clear)
         yield harness
+        # Stop timers and close the aiosqlite workers while the portal loop is
+        # still alive; otherwise loop shutdown waits on them forever.
         harness.run(runtime_registry.clear)
+        harness.run(engine.dispose)
 
     app.dependency_overrides.clear()
 
@@ -225,13 +232,49 @@ def _seed_live(
     }
 
 
-def _drain_until(ws: WebSocketTestSession, event: str, *, limit: int = 12) -> dict[str, Any]:
-    """Read frames until the wanted event shows up (chat history / state noise skipped)."""
-    for _ in range(limit):
-        frame = ws.receive_json()
-        if frame.get("event") == event:
-            return frame
-    raise AssertionError(f"never received {event!r}")
+@dataclass
+class Frames:
+    """Bounded reader for a test WebSocket.
+
+    ``receive_json`` blocks forever, so a missing broadcast would hang the suite
+    instead of failing it. A daemon pump thread plus a deadline turns that into an
+    assertion error.
+    """
+
+    frames: "queue.Queue[dict[str, Any]]"
+
+    def next(self, timeout: float = 15.0) -> dict[str, Any]:
+        try:
+            return self.frames.get(timeout=timeout)
+        except queue.Empty:
+            raise AssertionError(f"no WebSocket frame within {timeout}s") from None
+
+    def until(self, event: str, *, limit: int = 20, timeout: float = 15.0) -> dict[str, Any]:
+        """Skip chat history / state noise until the wanted event shows up."""
+        for _ in range(limit):
+            frame = self.next(timeout)
+            if frame.get("event") == event:
+                return frame
+        raise AssertionError(f"never received {event!r} in {limit} frames")
+
+
+def _reader(ws: WebSocketTestSession) -> Frames:
+    received: queue.Queue[dict[str, Any]] = queue.Queue()
+
+    def pump() -> None:
+        while True:
+            try:
+                received.put(ws.receive_json())
+            except (
+                WebSocketDisconnect,
+                RuntimeError,
+                anyio.EndOfStream,
+                anyio.ClosedResourceError,
+            ):
+                return
+
+    threading.Thread(target=pump, daemon=True).start()
+    return Frames(frames=received)
 
 
 # ----------------------------------------------------------------- a. full host flow
@@ -309,8 +352,10 @@ def test_two_clients_receive_snapshot_and_bid_events(live_app: LiveApp):
         client.websocket_connect(f"/api/v1/ws/auctions/{auction_id}") as team_ws,
         client.websocket_connect(f"/api/v1/ws/auctions/{auction_id}") as display_ws,
     ):
-        for ws in (team_ws, display_ws):
-            snapshot = ws.receive_json()
+        readers = {ws: _reader(ws) for ws in (team_ws, display_ws)}
+
+        for reader in readers.values():
+            snapshot = reader.next()
             assert snapshot["event"] == "snapshot"
             assert snapshot["state"]["auction_id"] == auction_id
             assert snapshot["state"]["status"] == "live"
@@ -323,8 +368,8 @@ def test_two_clients_receive_snapshot_and_bid_events(live_app: LiveApp):
         )
         assert bid.status_code == 200, bid.text
 
-        for ws in (team_ws, display_ws):
-            frame = _drain_until(ws, "bid_placed")
+        for reader in readers.values():
+            frame = reader.until("bid_placed")
             patch = frame["patch"]
             assert set(patch) == {"server_time", "current_lot", "teams"}
             assert patch["current_lot"]["current_price"] == 150
@@ -336,8 +381,8 @@ def test_two_clients_receive_snapshot_and_bid_events(live_app: LiveApp):
         settled = client.post(f"/api/v1/auctions/{auction_id}/settle", headers=seed["headers"])
         assert settled.status_code == 200, settled.text
 
-        for ws in (team_ws, display_ws):
-            frame = _drain_until(ws, "lot_settled")
+        for reader in readers.values():
+            frame = reader.until("lot_settled")
             state = frame["state"]
             assert state["sold_count"] == 1
             assert state["sold_lots"][0]["team_id"] == team["id"]
@@ -377,7 +422,8 @@ def test_bid_resets_timer_then_lot_auto_settles(live_app: LiveApp, monkeypatch):
     first_deadline = datetime.fromisoformat(started["current_lot"]["ends_at"])
 
     with client.websocket_connect(f"/api/v1/ws/auctions/{auction_id}") as ws:
-        assert ws.receive_json()["event"] == "snapshot"
+        reader = _reader(ws)
+        assert reader.next()["event"] == "snapshot"
 
         time.sleep(0.4)
         bid = client.post(
@@ -390,7 +436,7 @@ def test_bid_resets_timer_then_lot_auto_settles(live_app: LiveApp, monkeypatch):
         assert reset_deadline > first_deadline
 
         # No host action from here — the server-side timer must settle the lot.
-        frame = _drain_until(ws, "lot_settled", limit=20)
+        frame = reader.until("lot_settled")
 
     state = frame["state"]
     assert state["sold_count"] == 1

@@ -36,14 +36,24 @@ class RuntimeRegistry:
             return runtime
 
     async def drop(self, auction_id: int) -> None:
+        """Forget an auction and wait for its timers to actually stop.
+
+        Awaiting the cancellation matters on shutdown: a timer caught mid-query
+        would otherwise still be unwinding while the event loop closes.
+        """
         async with self._guard:
             runtime = self._runtimes.pop(auction_id, None)
-        if runtime and runtime.timer_task and not runtime.timer_task.done():
-            runtime.timer_task.cancel()
-        if runtime and runtime.pause_task and not runtime.pause_task.done():
-            runtime.pause_task.cancel()
-        if runtime and runtime.reveal_task and not runtime.reveal_task.done():
-            runtime.reveal_task.cancel()
+        if runtime is None:
+            return
+        pending = [
+            task
+            for task in (runtime.timer_task, runtime.pause_task, runtime.reveal_task)
+            if task is not None and not task.done()
+        ]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
 
     async def clear(self) -> None:
         async with self._guard:
