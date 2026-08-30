@@ -4,12 +4,12 @@ from fastapi import APIRouter, Header, status
 
 from app.api.deps import (
     AuctionEngineSvc,
-    CurrentUser,
     DbSession,
     OptionalUser,
     TournamentSvc,
     resolve_team_for_tournament,
 )
+from app.core.enums import AuctionRole
 from app.core.exceptions import NotFoundError
 from app.core.rate_limit import LimitBids, LimitGlobalApi
 from app.repositories import AuctionRepository, TournamentRepository
@@ -63,13 +63,30 @@ async def get_auction_state(auction_id: int, engine: AuctionEngineSvc) -> Auctio
 async def get_auction_seat(
     auction_id: int,
     db: DbSession,
-    user: CurrentUser,
+    user: OptionalUser,
+    x_host_key: Annotated[str | None, Header(alias="X-Host-Key")] = None,
+    x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
 ) -> AuctionSeat:
+    """Roles: host (owner or host key), team (owner or team key), display otherwise."""
     tournament_id = await _tournament_id_for_auction(db, auction_id)
     tournament = await TournamentRepository(db).get_with_relations(tournament_id)
     if tournament is None:
         raise NotFoundError("Tournament not found")
-    owned = next((t for t in tournament.teams if t.owner_user_id == user.id), None)
+
+    is_host = bool(x_host_key) and tournament.host_key == x_host_key
+    if user is not None and tournament.owner_user_id == user.id:
+        is_host = True
+
+    owned = None
+    if x_team_key:
+        owned = next(
+            (t for t in tournament.teams if t.access_key == x_team_key), None
+        )
+    if owned is None and user is not None:
+        owned = next(
+            (t for t in tournament.teams if t.owner_user_id == user.id), None
+        )
+
     team_read = None
     if owned is not None:
         team_read = TeamRead(
@@ -82,10 +99,17 @@ async def get_auction_seat(
             budget_remaining=owned.budget_remaining,
             squad_count=squad_count(owned),
         )
+    if is_host:
+        role = AuctionRole.HOST
+    elif team_read is not None:
+        role = AuctionRole.TEAM
+    else:
+        role = AuctionRole.DISPLAY
     return AuctionSeat(
         auction_id=auction_id,
         tournament_id=tournament_id,
-        is_host=tournament.owner_user_id == user.id,
+        role=role,
+        is_host=is_host,
         team=team_read,
     )
 

@@ -1,0 +1,31 @@
+# Rename `app` after `fly launch --no-deploy` picks/creates your real app name.
+app = "criclot-api"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# Secrets (JWT_SECRET, DATABASE_URL) are NOT set here — use `fly secrets set`.
+[env]
+  DEBUG = "false"
+  EXPOSE_PASSWORD_RESET_TOKEN = "false"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # The auction timer runtime and WebSocket hub live in process memory, so the
+  # app must stay a single always-on machine. Stopping or scaling it out drops
+  # live auctions.
+  auto_stop_machines = false
+  auto_start_machines = false
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

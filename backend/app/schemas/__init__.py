@@ -2,7 +2,13 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.enums import AuctionStatus, LotStatus, PlayerRole, PlayerOrderMode
+from app.core.enums import (
+    AuctionRole,
+    AuctionStatus,
+    LotStatus,
+    PlayerOrderMode,
+    PlayerRole,
+)
 
 
 class ORMModel(BaseModel):
@@ -252,9 +258,10 @@ class AuctionCreated(ORMModel):
 
 
 class AuctionSeat(BaseModel):
-    """Logged-in user's seat for an auction (no secrets required in the URL)."""
+    """Caller's seat for an auction (no secrets required in the URL)."""
 
     auction_id: int
     tournament_id: int
+    role: AuctionRole
     is_host: bool
     team: TeamRead | None = None

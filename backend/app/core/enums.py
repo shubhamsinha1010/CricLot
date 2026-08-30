@@ -20,6 +20,14 @@ class AuctionStatus(StrEnum):
     COMPLETED = "completed"
 
 
+class AuctionRole(StrEnum):
+    """Who the caller is on an auction. Display is read-only and needs no identity."""
+
+    HOST = "host"
+    TEAM = "team"
+    DISPLAY = "display"
+
+
 class LotStatus(StrEnum):
     QUEUED = "queued"
     OPEN = "open"

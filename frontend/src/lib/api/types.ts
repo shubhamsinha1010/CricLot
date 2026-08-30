@@ -172,9 +172,12 @@ export interface AuctionCreated {
   lot_count: number;
 }
 
+export type AuctionRole = "host" | "team" | "display";
+
 export interface AuctionSeat {
   auction_id: number;
   tournament_id: number;
+  role: AuctionRole;
   is_host: boolean;
   team: Team | null;
 }
