@@ -115,11 +115,10 @@ def _migrate_to_lakh_rules(sync_conn) -> None:
     if dialect != "sqlite":
         return
 
+    # Only legacy rooms (20000-unit purses) qualify. Hosts can now set their own
+    # base price and increment, so those must never trigger a reset on boot.
     rows = sync_conn.execute(
-        text(
-            "SELECT id FROM tournaments "
-            "WHERE default_budget > 1000 OR default_base_price > 1 OR bid_increment > 1"
-        )
+        text("SELECT id FROM tournaments WHERE default_budget > 1000")
     ).fetchall()
     for (tournament_id,) in rows:
         sync_conn.execute(

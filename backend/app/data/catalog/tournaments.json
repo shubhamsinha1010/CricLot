@@ -1,6 +1,920 @@
 {
   "tournaments": [
     {
+      "id": 2026004,
+      "title": "Big Bash League 2025-26",
+      "abbreviation": "BBL",
+      "category": "domestic",
+      "status": "ready",
+      "season": "2025-26",
+      "date_start": "2025-12-14",
+      "date_end": "2026-01-25",
+      "game_format": "t20",
+      "source": "cricket.com.au — BBL|15 contracted squads (updated 5 Jan 2026)",
+      "players": [
+        {
+          "name": "Aaron Hardie",
+          "role": "ar",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Adam Zampa",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Aidan O'Connor",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Alex Carey",
+          "role": "wk",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Alex Ross",
+          "role": "bat",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ashton Agar",
+          "role": "ar",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ashton Turner",
+          "role": "bat",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Austin Anlezark",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Babar Azam",
+          "role": "bat",
+          "team_name": "Sydney Sixers",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Beau Webster",
+          "role": "ar",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ben Dwarshuis",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ben Manenti",
+          "role": "ar",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ben McDermott",
+          "role": "wk",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Billy Stanlake",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Blake Nikitaras",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Brendan Doggett",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Brody Couch",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Bryce Jackson",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Caleb Jewell",
+          "role": "bat",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Callum Stow",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Callum Vidler",
+          "role": "bowl",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Cameron Bancroft",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Cameron Boyce",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Campbell Kellaway",
+          "role": "bat",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Charlie Stobo",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Chris Green",
+          "role": "ar",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Chris Jordan",
+          "role": "ar",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "England"
+        },
+        {
+          "name": "Chris Lynn",
+          "role": "bat",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Colin Munro",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Cooper Connolly",
+          "role": "ar",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Daniel Hughes",
+          "role": "bat",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Daniel Sams",
+          "role": "ar",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "David Payne",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "England"
+        },
+        {
+          "name": "David Warner",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "David Willey",
+          "role": "ar",
+          "team_name": "Sydney Thunder",
+          "nationality": "England"
+        },
+        {
+          "name": "Fergus O'Neill",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Finn Allen",
+          "role": "bat",
+          "team_name": "Perth Scorchers",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Glenn Maxwell",
+          "role": "ar",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Gurinder Sandhu",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Hamish McKenzie",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Haris Rauf",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Harjas Singh",
+          "role": "bat",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Harry Dixon",
+          "role": "ar",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Harry Nielsen",
+          "role": "wk",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Hasan Ali",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Hassan Khan",
+          "role": "ar",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Hayden Kerr",
+          "role": "ar",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Henry Thornton",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Hilton Cartwright",
+          "role": "bat",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Hugh Weibgen",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Iain Carlisle",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jack Edwards",
+          "role": "ar",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jack Wildermuth",
+          "role": "ar",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jackson Bird",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jafer Chohan",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "England"
+        },
+        {
+          "name": "Jake Fraser-McGurk",
+          "role": "bat",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jake Weatherald",
+          "role": "bat",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jamie Overton",
+          "role": "ar",
+          "team_name": "Adelaide Strikers",
+          "nationality": "England"
+        },
+        {
+          "name": "Jason Behrendorff",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jason Sangha",
+          "role": "bat",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jhye Richardson",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jimmy Peirson",
+          "role": "wk",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Joe Clarke",
+          "role": "wk",
+          "team_name": "Melbourne Stars",
+          "nationality": "England"
+        },
+        {
+          "name": "Joel Davies",
+          "role": "ar",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Joel Paris",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jon Merlo",
+          "role": "ar",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jordan Buckingham",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Jordan Silk",
+          "role": "bat",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Josh Brown",
+          "role": "bat",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Josh Hazlewood",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Josh Inglis",
+          "role": "wk",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Josh Philippe",
+          "role": "wk",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Kane Richardson",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Lachlan Hearne",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Lachlan Shaw",
+          "role": "wk",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Lance Morris",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Laurie Evans",
+          "role": "bat",
+          "team_name": "Perth Scorchers",
+          "nationality": "England"
+        },
+        {
+          "name": "Liam Hatcher",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Liam Scott",
+          "role": "ar",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Lloyd Pope",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Luke Wood",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "England"
+        },
+        {
+          "name": "Mac Wright",
+          "role": "bat",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mackenzie Harvey",
+          "role": "bat",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mahli Beardman",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Marcus Bean",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Marcus Stoinis",
+          "role": "ar",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mark Steketee",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Marnus Labuschagne",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Matt Gilkes",
+          "role": "wk",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Matt Kuhnemann",
+          "role": "bowl",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Matt Short",
+          "role": "ar",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Matthew Kelly",
+          "role": "bowl",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Matthew Renshaw",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Matthew Wade",
+          "role": "wk",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Max Bryant",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Michael Neser",
+          "role": "ar",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitch Owen",
+          "role": "ar",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitch Perry",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitch Swepson",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitchell Marsh",
+          "role": "ar",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Mitchell Starc",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Moises Henriques",
+          "role": "ar",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Muhammad Rizwan",
+          "role": "wk",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Nathan Ellis",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nathan Lyon",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nathan McAndrew",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nathan McSweeney",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nic Maddinson",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nick Hobson",
+          "role": "bat",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Nikhil Chaudhary",
+          "role": "ar",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Oli Patterson",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ollie Davies",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Ollie Peake",
+          "role": "bat",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Pat Cummins",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Peter Siddle",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Reece Topley",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "England"
+        },
+        {
+          "name": "Rehan Ahmed",
+          "role": "ar",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "England"
+        },
+        {
+          "name": "Riley Meredith",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Rishad Hossain",
+          "role": "bowl",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Bangladesh"
+        },
+        {
+          "name": "Ryan Hadley",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Sam Billings",
+          "role": "wk",
+          "team_name": "Sydney Thunder",
+          "nationality": "England"
+        },
+        {
+          "name": "Sam Curran",
+          "role": "ar",
+          "team_name": "Sydney Sixers",
+          "nationality": "England"
+        },
+        {
+          "name": "Sam Fanning",
+          "role": "bat",
+          "team_name": "Perth Scorchers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Sam Harper",
+          "role": "wk",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Sam Konstas",
+          "role": "bat",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Scott Boland",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Sean Abbott",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Shadab Khan",
+          "role": "ar",
+          "team_name": "Sydney Thunder",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Shaheen Shah Afridi",
+          "role": "bowl",
+          "team_name": "Brisbane Heat",
+          "nationality": "Pakistan"
+        },
+        {
+          "name": "Spencer Johnson",
+          "role": "bowl",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Steve Smith",
+          "role": "bat",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tanveer Sangha",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Thomas Kelly",
+          "role": "bat",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Thomas Rogers",
+          "role": "bat",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tim David",
+          "role": "ar",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tim Seifert",
+          "role": "wk",
+          "team_name": "Melbourne Renegades",
+          "nationality": "New Zealand"
+        },
+        {
+          "name": "Tim Ward",
+          "role": "bat",
+          "team_name": "Hobart Hurricanes",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Todd Murphy",
+          "role": "bowl",
+          "team_name": "Sydney Sixers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tom Alsop",
+          "role": "wk",
+          "team_name": "Brisbane Heat",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Andrews",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tom Curran",
+          "role": "ar",
+          "team_name": "Melbourne Stars",
+          "nationality": "England"
+        },
+        {
+          "name": "Tom Rogers",
+          "role": "bowl",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tom Straker",
+          "role": "bowl",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Tom Whitney",
+          "role": "bowl",
+          "team_name": "Melbourne Stars",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Travis Head",
+          "role": "bat",
+          "team_name": "Adelaide Strikers",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Usman Khawaja",
+          "role": "bat",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Wes Agar",
+          "role": "bowl",
+          "team_name": "Sydney Thunder",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Will Salzmann",
+          "role": "bat",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Will Sutherland",
+          "role": "ar",
+          "team_name": "Melbourne Renegades",
+          "nationality": "Australia"
+        },
+        {
+          "name": "Xavier Bartlett",
+          "role": "bowl",
+          "team_name": "Brisbane Heat",
+          "nationality": "Australia"
+        }
+      ]
+    },
+    {
       "id": 2026003,
       "title": "The Hundred Women 2026",
       "abbreviation": "HUN-W",

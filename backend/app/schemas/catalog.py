@@ -69,6 +69,7 @@ class ImportCompetitionRequest(BaseModel):
     competition_id: int = Field(gt=0)
     name: str | None = Field(default=None, min_length=2, max_length=120)
     default_budget: int | None = Field(default=None, gt=0)
+    default_base_price: int | None = Field(default=None, gt=0)
     bid_increment: int | None = Field(default=None, gt=0)
     hold_seconds: int | None = Field(default=None, ge=5, le=300)
     max_squad_size: int | None = Field(default=None, ge=1, le=50)

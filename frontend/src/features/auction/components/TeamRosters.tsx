@@ -3,6 +3,42 @@ import { memo } from "react";
 import { formatRole, formatUnits } from "@/shared/lib/format";
 import type { AuctionState, TeamPublic } from "@/lib/api/types";
 
+const ROLE_ORDER = ["wk", "bat", "ar", "bowl"] as const;
+const ROLE_SHORT: Record<string, string> = {
+  wk: "WK",
+  bat: "BAT",
+  ar: "AR",
+  bowl: "BOWL",
+};
+
+/** Role counts so owners can see gaps (e.g. no keeper yet). */
+function RoleMix({ players }: { players: TeamPublic["players"] }) {
+  const counts = new Map<string, number>();
+  for (const player of players) {
+    const role = player.role.toLowerCase();
+    counts.set(role, (counts.get(role) ?? 0) + 1);
+  }
+  return (
+    <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Squad role mix">
+      {ROLE_ORDER.map((role) => {
+        const count = counts.get(role) ?? 0;
+        return (
+          <span
+            key={role}
+            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
+              count === 0
+                ? "border-[var(--line)] text-[var(--muted)]/70"
+                : "border-[var(--accent)]/40 text-[var(--accent)]"
+            }`}
+          >
+            {ROLE_SHORT[role]} {count}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 function TeamCard({
   team,
   maxSquad,
@@ -60,6 +96,8 @@ function TeamCard({
           spent {formatUnits(spent)} / {formatUnits(team.budget_total)}
         </span>
       </div>
+
+      <RoleMix players={team.players} />
 
       {team.players.length === 0 ? (
         <p className="mt-3 text-xs text-[var(--muted)]">No buys yet</p>

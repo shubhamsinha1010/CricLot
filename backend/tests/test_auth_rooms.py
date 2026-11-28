@@ -174,3 +174,57 @@ async def test_password_reset_flow(client: AsyncClient):
         json={"token": token, "new_password": "another1"},
     )
     assert reuse.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_room_uses_host_chosen_rules_and_joined_team_gets_purse(client: AsyncClient):
+    token = await _auth(client, "rulehost")
+    headers = {"Authorization": f"Bearer {token}"}
+
+    created = await client.post(
+        "/api/v1/rooms",
+        headers=headers,
+        json={
+            "catalog_competition_id": 2026004,
+            "default_budget": 120,
+            "default_base_price": 2,
+            "bid_increment": 2,
+            "hold_seconds": 20,
+            "max_squad_size": 11,
+        },
+    )
+    assert created.status_code == 201, created.text
+    room = created.json()
+    tournament = room["tournament"]
+    assert tournament["default_budget"] == 120
+    assert tournament["default_base_price"] == 2
+    assert tournament["bid_increment"] == 2
+    assert tournament["hold_seconds"] == 20
+    assert tournament["max_squad_size"] == 11
+    assert {p["base_price"] for p in room["players"]} == {2}
+
+    guest = await _auth(client, "ruleguest")
+    joined = await client.post(
+        "/api/v1/rooms/join",
+        headers={"Authorization": f"Bearer {guest}"},
+        json={"room_code": room["room_code"], "team_name": "Rule Riders"},
+    )
+    assert joined.status_code == 200, joined.text
+    assert joined.json()["my_team"]["budget_total"] == 120
+
+
+@pytest.mark.asyncio
+async def test_room_rejects_purse_that_cannot_fill_a_squad(client: AsyncClient):
+    token = await _auth(client, "badpurse")
+    response = await client.post(
+        "/api/v1/rooms",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "catalog_competition_id": 2026004,
+            "default_budget": 50,
+            "default_base_price": 10,
+            "max_squad_size": 13,
+        },
+    )
+    assert response.status_code == 422, response.text
+    assert "cannot fill a squad" in response.json()["detail"]

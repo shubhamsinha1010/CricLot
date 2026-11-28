@@ -20,6 +20,7 @@ import {
 } from "@/features/auction/components/LotRevealOverlay";
 import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { UpNextStrip } from "@/features/auction/components/UpNextStrip";
 import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
 import { formatRole, formatUnits, formatAuctionStatus } from "@/shared/lib/format";
@@ -257,6 +258,8 @@ export function AuctionBoard({
             </section>
           )}
 
+          {/* Host console already has the full, editable queue in its footer. */}
+          {!footer && <UpNextStrip state={state} />}
           {footer?.(state)}
         </div>
 

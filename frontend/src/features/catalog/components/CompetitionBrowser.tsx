@@ -21,15 +21,19 @@ export function CompetitionBrowser({
   const [loading, setLoading] = useState(!initialItems);
 
   useEffect(() => {
-    if (initialItems) return;
+    // Always refresh from the API so a newly added league shows up even when
+    // the RSC payload was cached (Next revalidate window).
     let cancelled = false;
-    setLoading(true);
+    if (!initialItems?.length) setLoading(true);
     listCompetitions()
       .then((data) => {
-        if (!cancelled) setItems(data);
+        if (!cancelled) {
+          setItems(data);
+          setError(null);
+        }
       })
       .catch((err) => {
-        if (!cancelled) {
+        if (!cancelled && !initialItems?.length) {
           setError(err instanceof ApiError ? err.message : "Failed to load leagues");
         }
       })

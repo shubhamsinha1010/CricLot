@@ -1,6 +1,7 @@
 """Local curated tournament catalog (tournament name + auction player pool).
 
-Seeded from public squad lists (IPL 2026, Champions Trophy 2025, The Hundred 2026).
+Seeded from public squad lists (IPL 2026, BBL 2025-26, Champions Trophy 2025,
+The Hundred 2026).
 Primary catalog — no third-party API required for the MVP auction flow.
 """
 
