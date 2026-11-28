@@ -99,55 +99,23 @@ export default function HowToPage() {
         ))}
       </ol>
 
-      <section
-        id="points"
-        className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-10"
-      >
+      <section className="mt-16 border-t border-[var(--line)] pt-10">
         <h2 className="font-display text-3xl text-[var(--cream)]">
-          Match points (after the auction)
+          Match points
         </h2>
         <p className="mt-3 text-[var(--muted)]">
-          Once squads are filled, each team can pick a captain and vice-captain
-          from their bought players. If they skip it, we default to their two
-          highest buys. The host then uploads finished-match JSON from
-          Cricsheet. Points follow a CricBattle-style sheet.
+          After the auction, hosts import finished matches. Each bought player
+          earns fantasy points. Full tables for batting, bowling, fielding,
+          strike rate, economy, man of the match, and captain multipliers:
         </p>
-        <ul className="mt-4 list-disc space-y-2 pl-5 text-[var(--muted)]">
-          <li>
-            <strong className="text-[var(--cream)]">Captain ×3</strong>,{" "}
-            <strong className="text-[var(--cream)]">vice-captain ×2</strong>{" "}
-            (same multipliers CricBattle publishes). Skip the pick and we
-            default to your two highest buys.
-          </li>
-          <li>
-            <strong className="text-[var(--cream)]">Man of the match +40</strong>{" "}
-            (from the Cricsheet match file).
-          </li>
-          <li>
-            Playing XI +2. Batting: 1 per run, +1 four, +2 six, milestones at
-            30/50/100, duck −2.
-          </li>
-          <li>
-            Strike rate (min 10 balls): &gt;170 +6, 150–170 +4, 130–150 +2;
-            60–70 −2, 50–60 −4, under 50 −6.
-          </li>
-          <li>
-            Bowling: 25 per wicket, +8 bowled/LBW, 3/4/5-wicket hauls, maiden
-            +12.
-          </li>
-          <li>
-            Economy (min 2 overs): under 5 +6, 5–6 +4, 6–7 +2; 10–11 −2, 11–12
-            −4, over 12 −6.
-          </li>
-          <li>
-            Fielding: catch 8, stumping 12, run-out 12 (direct) / 6 (assist), 3
-            catches +4.
-          </li>
-          <li>
-            Set C/VC on your team console; view totals on Scoreboard → Match
-            points.
-          </li>
-        </ul>
+        <p className="mt-4">
+          <Link
+            href="/points"
+            className="text-sm font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+          >
+            Points system →
+          </Link>
+        </p>
       </section>
 
       <section className="mt-16 border-t border-[var(--line)] pt-10">

@@ -269,22 +269,8 @@ export function PointsBoard({
           Scoring rules (CricBattle-style)
         </summary>
         <p className="mt-2">
-          Captain ×{data.rules.captain_multiplier ?? 3}, vice-captain ×
-          {data.rules.vice_captain_multiplier ?? 2}, man of the match +
-          {data.rules.man_of_the_match ?? 40}. Also includes strike-rate and
-          economy bands. Full list on the how-to page.
-        </p>
-        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-          {Object.entries(data.rules).map(([key, value]) => (
-            <li key={key}>
-              {key.replaceAll("_", " ")}: <strong>{value}</strong>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2">
-          Full guide:{" "}
-          <a href="/how-to#points" className="text-[var(--accent)] underline">
-            How to → Match points
+          <a href="/points" className="text-[var(--accent)] underline">
+            Full points system (tables)
           </a>
         </p>
       </details>

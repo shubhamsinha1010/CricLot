@@ -37,4 +37,5 @@ export const SITEMAP_PATHS = [
   "/create/custom",
   "/fixtures",
   "/how-to",
+  "/points",
 ] as const;

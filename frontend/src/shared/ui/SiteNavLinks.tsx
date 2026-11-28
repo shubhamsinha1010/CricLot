@@ -7,6 +7,7 @@ const PUBLIC_LINKS = [
   { href: "/fixtures", label: "Fixtures" },
   { href: "/catalog", label: "Leagues" },
   { href: "/how-to", label: "How to" },
+  { href: "/points", label: "Points" },
   { href: "/join", label: "Join" },
 ] as const;
 
