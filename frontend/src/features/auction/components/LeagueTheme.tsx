@@ -3,8 +3,8 @@
 import { useEffect, type ReactNode } from "react";
 
 /**
- * Full-bleed league skin (HD stadium backgrounds + palette).
- * Sets data-league-theme on <html> so CSS variables apply globally for the session.
+ * Full-bleed league skin (HD photo background + palette).
+ * Sets data-league-theme on <html> so CSS variables apply for the session.
  */
 export function LeagueTheme({
   theme,
@@ -30,8 +30,7 @@ export function LeagueTheme({
     <>
       {active === "bbl" && (
         <div className="league-theme-bbl" aria-hidden="true">
-          <div className="league-theme-bbl__photo league-theme-bbl__photo--stadium" />
-          <div className="league-theme-bbl__photo league-theme-bbl__photo--pitch" />
+          <div className="league-theme-bbl__photo" />
           <div className="league-theme-bbl__veil" />
         </div>
       )}

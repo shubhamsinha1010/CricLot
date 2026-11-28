@@ -296,33 +296,24 @@ html[data-league-theme="bbl"] body {
 
 .league-theme-bbl__photo {
   position: absolute;
-  inset: 0;
-  background-position: center;
+  inset: -2%;
+  background-image: url("/themes/bbl/hero.jpg");
+  background-position: center 28%;
   background-size: cover;
   background-repeat: no-repeat;
-}
-
-.league-theme-bbl__photo--stadium {
-  background-image: url("/themes/bbl/stadium-night.jpg");
-  opacity: 1;
-}
-
-.league-theme-bbl__photo--pitch {
-  background-image: url("/themes/bbl/pitch-lights.jpg");
-  opacity: 0.35;
-  mix-blend-mode: screen;
-  animation: bbl-bg-drift 28s ease-in-out infinite alternate;
+  animation: bbl-bg-drift 32s ease-in-out infinite alternate;
 }
 
 .league-theme-bbl__veil {
   position: absolute;
   inset: 0;
+  /* Busy celebration photo — keep UI readable without hiding the image. */
   background:
-    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255, 79, 184, 0.28), transparent 55%),
+    radial-gradient(ellipse 80% 50% at 50% 20%, rgba(255, 79, 184, 0.18), transparent 60%),
     linear-gradient(
       180deg,
-      rgba(20, 6, 31, 0.42) 0%,
-      rgba(20, 6, 31, 0.72) 48%,
+      rgba(20, 6, 31, 0.55) 0%,
+      rgba(20, 6, 31, 0.72) 42%,
       rgba(10, 3, 18, 0.9) 100%
     );
 }
@@ -332,12 +323,12 @@ html[data-league-theme="bbl"] body {
     transform: scale(1.02) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.08) translate3d(-1.5%, 1%, 0);
+    transform: scale(1.08) translate3d(-1.2%, 1%, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .league-theme-bbl__photo--pitch {
+  .league-theme-bbl__photo {
     animation: none;
   }
 }
