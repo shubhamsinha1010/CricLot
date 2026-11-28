@@ -10,6 +10,8 @@ import {
   type FormEvent,
 } from "react";
 
+import { LeagueTheme } from "@/features/auction/components/LeagueTheme";
+import { themeFromNotesAndName } from "@/features/auction/lib/leagueTheme";
 import { useAuthUser } from "@/features/auth/components/AuthPanel";
 import { LobbyLiveSync } from "@/features/rooms/components/LobbyLiveSync";
 import { LobbyPlayerPool } from "@/features/rooms/components/LobbyPlayerPool";
@@ -141,8 +143,13 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
     orderMode === "by_role"
       ? `By role · ${formatRoleOrder(room.tournament.role_order)}`
       : "Random order";
+  const theme = themeFromNotesAndName(
+    room.tournament.name,
+    room.tournament.notes,
+  );
 
   return (
+    <LeagueTheme theme={theme}>
     <div className="space-y-8">
       {room.auction_status === "pending" && (
         <LobbyLiveSync
@@ -363,5 +370,6 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
       )}
       {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
     </div>
+    </LeagueTheme>
   );
 }

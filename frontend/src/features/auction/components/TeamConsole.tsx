@@ -28,6 +28,7 @@ import {
 import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
 import { CaptainPicker } from "@/features/auction/components/CaptainPicker";
+import { LeagueTheme } from "@/features/auction/components/LeagueTheme";
 import { UpNextStrip } from "@/features/auction/components/UpNextStrip";
 import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
@@ -264,6 +265,7 @@ export function TeamConsole({
   }
 
   return (
+    <LeagueTheme theme={state.theme}>
     <div className="space-y-5">
       <LiveReactionsLayer reactions={reactions} />
       {revealing && lot && <LotRevealOverlay state={state} lot={lot} />}
@@ -272,7 +274,7 @@ export function TeamConsole({
         reconnectedAt={reconnectedAt}
         onRetry={reconnectNow}
       />
-      <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--line)] bg-[var(--pitch-deep)]/95 px-4 py-3 md:-mx-8 md:px-8">
+      <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--line)] bg-[var(--pitch-deep)]/90 px-4 py-3 backdrop-blur-md md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
@@ -678,5 +680,6 @@ export function TeamConsole({
         <TeamRosters state={state} highlightTeamId={teamId} />
       </div>
     </div>
+    </LeagueTheme>
   );
 }

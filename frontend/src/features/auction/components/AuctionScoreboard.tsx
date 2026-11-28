@@ -7,6 +7,7 @@ import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 import { AuctionResultsLists } from "@/features/auction/components/AuctionResultsLists";
 import { ConnectionBanner } from "@/features/auction/components/ConnectionBanner";
 import { ExportResultsButtons } from "@/features/auction/components/ExportResultsButtons";
+import { LeagueTheme } from "@/features/auction/components/LeagueTheme";
 import { PointsBoard } from "@/features/auction/components/PointsBoard";
 import type { AuctionState, TeamPublic } from "@/lib/api/types";
 import {
@@ -203,6 +204,7 @@ export function AuctionScoreboard({
   }
 
   return (
+    <LeagueTheme theme={state.theme}>
     <div className="space-y-6">
       <ConnectionBanner
         connection={connection}
@@ -213,6 +215,7 @@ export function AuctionScoreboard({
         <div>
           <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
             Scoreboard
+            {state.theme === "bbl" ? " · BBL night" : ""}
           </p>
           <h1 className="mt-1 font-display text-4xl text-[var(--cream)] md:text-5xl">
             {state.tournament_name}
@@ -309,5 +312,6 @@ export function AuctionScoreboard({
         />
       )}
     </div>
+    </LeagueTheme>
   );
 }

@@ -20,6 +20,7 @@ import {
 } from "@/features/auction/components/LotRevealOverlay";
 import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { LeagueTheme } from "@/features/auction/components/LeagueTheme";
 import { UpNextStrip } from "@/features/auction/components/UpNextStrip";
 import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
@@ -81,6 +82,7 @@ export function AuctionBoard({
     !hostPaused && state.status !== "paused" && !!lot?.ends_at;
 
   return (
+    <LeagueTheme theme={state.theme}>
     <div className="space-y-6">
       <LiveReactionsLayer reactions={reactions} />
       {revealing && lot && <LotRevealOverlay state={state} lot={lot} />}
@@ -93,6 +95,7 @@ export function AuctionBoard({
         <div>
           <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
             {accentLabel}
+            {state.theme === "bbl" ? " · BBL night" : ""}
           </p>
           <h1 className="mt-1 font-display text-4xl tracking-wide text-[var(--cream)] md:text-5xl">
             {state.tournament_name}
@@ -273,5 +276,6 @@ export function AuctionBoard({
         onSend={sendChat}
       />
     </div>
+    </LeagueTheme>
   );
 }

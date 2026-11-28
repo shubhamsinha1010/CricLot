@@ -263,3 +263,86 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* —— League themes (e.g. BBL auction rooms) —— */
+
+html[data-league-theme="bbl"] {
+  --ink: #1a0628;
+  --pitch: #3b1466;
+  --pitch-deep: #14061f;
+  --panel: rgba(48, 18, 82, 0.78);
+  --panel-deep: rgba(22, 8, 40, 0.86);
+  --cream: #f6f0ff;
+  --muted: #c9b3e0;
+  --accent: #ff4fb8;
+  --line: rgba(246, 240, 255, 0.16);
+  --success: #5dbe8a;
+  --danger: #ff6b4a;
+  --background: var(--pitch-deep);
+}
+
+html[data-league-theme="bbl"] body {
+  background: #14061f;
+}
+
+.league-theme-bbl {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.league-theme-bbl__photo {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.league-theme-bbl__photo--stadium {
+  background-image: url("/themes/bbl/stadium-night.jpg");
+  opacity: 1;
+}
+
+.league-theme-bbl__photo--pitch {
+  background-image: url("/themes/bbl/pitch-lights.jpg");
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  animation: bbl-bg-drift 28s ease-in-out infinite alternate;
+}
+
+.league-theme-bbl__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255, 79, 184, 0.28), transparent 55%),
+    linear-gradient(
+      180deg,
+      rgba(20, 6, 31, 0.42) 0%,
+      rgba(20, 6, 31, 0.72) 48%,
+      rgba(10, 3, 18, 0.9) 100%
+    );
+}
+
+@keyframes bbl-bg-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.5%, 1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .league-theme-bbl__photo--pitch {
+    animation: none;
+  }
+}
+
+/* Keep auction content above the fixed photo layer */
+html[data-league-theme="bbl"] body > div {
+  position: relative;
+  z-index: 1;
+}

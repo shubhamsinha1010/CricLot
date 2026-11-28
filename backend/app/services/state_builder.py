@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from app.core.enums import AuctionStatus, LotStatus
+from app.core.themes import resolve_league_theme
 from app.models import Auction, AuctionLot, Team
 from app.schemas import (
     AuctionState,
@@ -242,6 +243,7 @@ def build_auction_state(auction: Auction) -> AuctionState:
         tournament_id=tournament.id,
         tournament_name=tournament.name,
         room_code=tournament.room_code,
+        theme=resolve_league_theme(name=tournament.name, notes=tournament.notes),
         status=status,
         hold_seconds=tournament.hold_seconds,
         bid_increment=tournament.bid_increment,

@@ -215,6 +215,8 @@ class AuctionState(BaseModel):
     tournament_id: int
     tournament_name: str
     room_code: str | None = None
+    # Frontend skin key, e.g. "bbl" for Big Bash League night theme.
+    theme: str | None = None
     status: AuctionStatus
     hold_seconds: int
     bid_increment: int

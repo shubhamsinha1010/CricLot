@@ -46,6 +46,14 @@ def test_local_catalog_has_modern_tournaments():
     hundred = next(t for t in tournaments if t["id"] == 2026002)
     assert len(hundred["players"]) >= 100
     assert any(p["name"] == "Jos Buttler" for p in hundred["players"])
+    from app.core.themes import resolve_league_theme
+
+    assert resolve_league_theme(
+        name="Friends Cup", notes="Imported from local catalog #2026004"
+    ) == "bbl"
+    assert resolve_league_theme(name="BBL Auction", notes=None) == "bbl"
+    assert resolve_league_theme(name="IPL Night", notes=None) is None
+
     bbl = next(t for t in tournaments if t["id"] == 2026004)
     assert len(bbl["players"]) >= 140
     assert any(p["name"] == "Steve Smith" for p in bbl["players"])

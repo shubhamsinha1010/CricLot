@@ -109,6 +109,8 @@ export interface AuctionState {
   tournament_id: number;
   tournament_name: string;
   room_code?: string | null;
+  /** UI skin, e.g. "bbl" for Big Bash League. */
+  theme?: string | null;
   status: AuctionStatus;
   hold_seconds: number;
   bid_increment: number;
