@@ -263,3 +263,45 @@ export type WsMessage =
       state: AuctionState;
     };
 
+/** Post-auction fantasy points (Cricsheet imports). */
+export interface MatchImportResult {
+  match_id: number;
+  title: string;
+  played_on: string | null;
+  matched: number;
+  unmatched: string[];
+  points_awarded: number;
+}
+
+export interface MatchSummary {
+  id: number;
+  title: string;
+  played_on: string | null;
+  source: string;
+  player_count: number;
+  points: number;
+}
+
+export interface PlayerPointsRow {
+  player_id: number;
+  name: string;
+  role: string;
+  points: number;
+}
+
+export interface TeamPointsRow {
+  team_id: number;
+  name: string;
+  short_code: string;
+  points: number;
+  players: PlayerPointsRow[];
+}
+
+export interface PointsStandings {
+  tournament_id: number;
+  tournament_name: string;
+  rules: Record<string, number>;
+  matches: MatchSummary[];
+  teams: TeamPointsRow[];
+}
+

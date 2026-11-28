@@ -265,3 +265,47 @@ class AuctionSeat(BaseModel):
     role: AuctionRole
     is_host: bool
     team: TeamRead | None = None
+
+
+# --- Fantasy points (post-auction) ---
+
+
+class MatchImportResult(BaseModel):
+    match_id: int
+    title: str
+    played_on: str | None
+    matched: int
+    unmatched: list[str]
+    points_awarded: int
+
+
+class MatchSummary(BaseModel):
+    id: int
+    title: str
+    played_on: str | None
+    source: str
+    player_count: int
+    points: int
+
+
+class PlayerPointsRow(BaseModel):
+    player_id: int
+    name: str
+    role: str
+    points: int
+
+
+class TeamPointsRow(BaseModel):
+    team_id: int
+    name: str
+    short_code: str
+    points: int
+    players: list[PlayerPointsRow]
+
+
+class PointsStandings(BaseModel):
+    tournament_id: int
+    tournament_name: str
+    rules: dict[str, int]
+    matches: list[MatchSummary]
+    teams: list[TeamPointsRow]
