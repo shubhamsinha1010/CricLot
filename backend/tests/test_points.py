@@ -66,6 +66,30 @@ def test_captain_multipliers():
     assert apply_role_multiplier(10, player_id=3, captain_player_id=1, vice_captain_player_id=2) == 10
 
 
+def test_default_leadership_by_sold_price():
+    from app.models import Player, Team
+    from app.services.leadership import ensure_team_leadership, pick_default_leadership
+
+    cheap = Player(id=1, name="Cheap", sold_price=50, tournament_id=1, base_price=1)
+    star = Player(id=2, name="Star", sold_price=200, tournament_id=1, base_price=1)
+    mid = Player(id=3, name="Mid", sold_price=100, tournament_id=1, base_price=1)
+    assert pick_default_leadership([cheap, star, mid]) == (2, 3)
+
+    team = Team(
+        id=1,
+        tournament_id=1,
+        name="T",
+        short_code="T",
+        budget_total=200,
+        budget_remaining=200,
+    )
+    team.players = [cheap, star, mid]
+    assert ensure_team_leadership(team) is True
+    assert team.captain_player_id == 2
+    assert team.vice_captain_player_id == 3
+    assert ensure_team_leadership(team) is False  # already set
+
+
 def test_name_match_initials_to_full():
     candidates = build_candidates(
         [(1, "Virat Kohli"), (2, "Jasprit Bumrah"), (3, "Steve Smith")]
@@ -186,54 +210,43 @@ async def test_import_match_and_captain_multipliers(
     standings = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
     assert standings["rules"]["captain_multiplier"] == 3
     assert standings["rules"]["vice_captain_multiplier"] == 2
+    # Defaults applied automatically (highest buy → C) even before owners pick.
+    for team in standings["teams"]:
+        if len(team["players"]) >= 2:
+            assert team["captain_player_id"] is not None
+            assert team["vice_captain_player_id"] is not None
+        elif len(team["players"]) == 1:
+            assert team["captain_player_id"] is not None
     base_total = sum(t["points"] for t in standings["teams"])
     assert base_total > 0
 
-    # Find who owns Kohli and make him captain → points should ×3 for that team.
+    # Each team owns one player here — defaults make that player captain (×3).
+    # (Two-player C+VC defaults are covered in test_default_leadership_by_sold_price.)
     kohli_id = _player_id_by_name(standings, "Virat Kohli")
+    bumrah_id = _player_id_by_name(standings, "Jasprit Bumrah")
+    kohli_row = next(
+        p for t in standings["teams"] for p in t["players"] if p["player_id"] == kohli_id
+    )
+    bumrah_row = next(
+        p for t in standings["teams"] for p in t["players"] if p["player_id"] == bumrah_id
+    )
+    assert kohli_row["leadership"] == "C"
+    assert bumrah_row["leadership"] == "C"
+    assert kohli_row["points"] == kohli_row["base_points"] * 3
+    assert bumrah_row["points"] == bumrah_row["base_points"] * 3
+    assert base_total == kohli_row["points"] + bumrah_row["points"]
+
     kohli_team = next(
         t for t in standings["teams"] if any(p["player_id"] == kohli_id for p in t["players"])
     )
-    owner = (
-        seed["team_a"]
-        if kohli_team["short_code"] == "ALP"
-        else seed["team_b"]
-    )
-    other = seed["team_b"] if owner is seed["team_a"] else seed["team_a"]
-    bumrah_id = _player_id_by_name(standings, "Jasprit Bumrah")
-
-    # Set Kohli as C for his owner; Bumrah as VC for the other team.
+    owner = seed["team_a"] if kohli_team["short_code"] == "ALP" else seed["team_b"]
     led = await client.put(
         f"/api/v1/auctions/{auction_id}/points/leadership",
         headers={"X-Team-Key": owner["access_key"]},
         json={"captain_player_id": kohli_id, "vice_captain_player_id": None},
     )
     assert led.status_code == 200, led.text
-
-    await client.put(
-        f"/api/v1/auctions/{auction_id}/points/leadership",
-        headers={"X-Team-Key": other["access_key"]},
-        json={"captain_player_id": None, "vice_captain_player_id": bumrah_id},
-    )
-
-    boosted = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
-    kohli_row = next(
-        p
-        for t in boosted["teams"]
-        for p in t["players"]
-        if p["player_id"] == kohli_id
-    )
-    bumrah_row = next(
-        p
-        for t in boosted["teams"]
-        for p in t["players"]
-        if p["player_id"] == bumrah_id
-    )
-    assert kohli_row["leadership"] == "C"
-    assert kohli_row["points"] == kohli_row["base_points"] * 3
-    assert bumrah_row["leadership"] == "VC"
-    assert bumrah_row["points"] == bumrah_row["base_points"] * 2
-    assert sum(t["points"] for t in boosted["teams"]) > base_total
+    assert led.json()["captain_player_id"] == kohli_id
 
 
 @pytest.mark.asyncio

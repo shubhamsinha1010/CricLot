@@ -35,25 +35,10 @@ class Team(Base, TimestampMixin):
     budget_remaining: Mapped[int] = mapped_column(Integer, nullable=False)
     pause_uses_remaining: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
     # Fantasy leadership — multipliers apply on match points (C ×3, VC ×2).
-    # use_alter: players also FK back to teams (owned_by_team_id).
-    captain_player_id: Mapped[int | None] = mapped_column(
-        ForeignKey(
-            "players.id",
-            ondelete="SET NULL",
-            use_alter=True,
-            name="fk_teams_captain_player",
-        ),
-        nullable=True,
-    )
-    vice_captain_player_id: Mapped[int | None] = mapped_column(
-        ForeignKey(
-            "players.id",
-            ondelete="SET NULL",
-            use_alter=True,
-            name="fk_teams_vice_captain_player",
-        ),
-        nullable=True,
-    )
+    # Plain ints (no FK): players already reference teams, and ownership is
+    # checked in PointsService / ensure_team_leadership.
+    captain_player_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    vice_captain_player_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     tournament: Mapped[Tournament] = relationship(back_populates="teams")
     owner: Mapped[User | None] = relationship(back_populates="teams")

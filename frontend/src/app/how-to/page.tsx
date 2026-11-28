@@ -107,9 +107,10 @@ export default function HowToPage() {
           Match points (after the auction)
         </h2>
         <p className="mt-3 text-[var(--muted)]">
-          Once squads are filled, each team picks a captain and vice-captain
-          from their bought players. The host then uploads finished-match JSON
-          from Cricsheet. Points follow a CricBattle-style sheet.
+          Once squads are filled, each team can pick a captain and vice-captain
+          from their bought players. If they skip it, we default to their two
+          highest buys. The host then uploads finished-match JSON from
+          Cricsheet. Points follow a CricBattle-style sheet.
         </p>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-[var(--muted)]">
           <li>

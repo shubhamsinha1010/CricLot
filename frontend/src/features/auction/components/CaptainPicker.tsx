@@ -68,7 +68,7 @@ export function CaptainPicker({
       </h2>
       <p className="mt-1 text-sm text-[var(--muted)]">
         Like CricBattle: captain scores ×3, vice-captain ×2 on match points.
-        Pick from your squad.
+        If you skip this, we default to your two highest buys.
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">

@@ -9,6 +9,7 @@ from app.models import Player, Team, User
 from app.models.points import MatchImport, PlayerMatchPoints
 from app.repositories import AuctionRepository, TeamRepository, TournamentRepository
 from app.services.cricsheet import parse_cricsheet_json
+from app.services.leadership import ensure_team_leadership
 from app.services.name_match import build_candidates, match_name
 from app.services.scoring_rules import (
     DEFAULT_RULES,
@@ -60,6 +61,14 @@ class PointsService:
             raise ValidationAppError(
                 "No sold players yet — finish the auction before importing points"
             )
+
+        # Auto-fill C/VC so multipliers apply even if owners never picked.
+        changed = False
+        for team in tournament.teams:
+            if ensure_team_leadership(team):
+                changed = True
+        if changed:
+            await self._session.flush()
 
         candidates = build_candidates([(p.id, p.name) for p in owned])
         by_id = {p.id: p for p in owned}
@@ -162,6 +171,8 @@ class PointsService:
 
         team.captain_player_id = captain_player_id
         team.vice_captain_player_id = vice_captain_player_id
+        # Clearing C/VC falls back to price-based defaults when the squad allows.
+        ensure_team_leadership(team)
         await self._session.commit()
         return {
             "team_id": team.id,
@@ -195,6 +206,13 @@ class PointsService:
         tournament = await self._tournaments.get_with_relations(tournament_id)
         if tournament is None:
             raise NotFoundError("Tournament not found")
+
+        changed = False
+        for team in tournament.teams:
+            if ensure_team_leadership(team):
+                changed = True
+        if changed:
+            await self._session.commit()
 
         matches = (
             await self._session.scalars(
