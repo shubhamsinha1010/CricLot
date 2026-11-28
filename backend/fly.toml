@@ -1,6 +1,6 @@
 # Rename `app` after `fly launch --no-deploy` picks/creates your real app name.
 app = "criclot-api"
-primary_region = "bom"
+primary_region = "sin"
 
 [build]
   dockerfile = "Dockerfile"
@@ -25,6 +25,11 @@ primary_region = "bom"
     interval = "30s"
     timeout = "5s"
     grace_period = "15s"
+
+# Persist SQLite across restarts (single machine). Swap to Postgres later if needed.
+[mounts]
+  source = "criclot_data"
+  destination = "/data"
 
 [[vm]]
   size = "shared-cpu-1x"
