@@ -35,7 +35,7 @@ export function LeagueTheme({
           <div className="league-theme-bbl__veil" />
         </div>
       )}
-      {children}
+      <div className="relative z-10">{children}</div>
     </>
   );
 }
