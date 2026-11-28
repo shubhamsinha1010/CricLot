@@ -23,6 +23,7 @@ from app.services.scoring_rules import (
 def _has_stats(stats: PlayerStats) -> bool:
     return bool(
         stats.in_playing_xi
+        or stats.man_of_the_match
         or stats.runs
         or stats.balls
         or stats.wickets

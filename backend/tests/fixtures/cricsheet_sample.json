@@ -27,7 +27,8 @@
         "MA Starc": "starc"
       }
     },
-    "venue": "Test Ground"
+    "venue": "Test Ground",
+    "player_of_match": ["V Kohli"]
   },
   "innings": [
     {

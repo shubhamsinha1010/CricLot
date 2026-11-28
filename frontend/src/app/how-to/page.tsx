@@ -116,22 +116,36 @@ export default function HowToPage() {
           <li>
             <strong className="text-[var(--cream)]">Captain ×3</strong>,{" "}
             <strong className="text-[var(--cream)]">vice-captain ×2</strong>{" "}
-            (same multipliers CricBattle publishes).
+            (same multipliers CricBattle publishes). Skip the pick and we
+            default to your two highest buys.
           </li>
           <li>
-            Batting: 1 per run, +1 four, +2 six, milestones at 30/50/100, duck
-            −2, strike-rate bands after 10 balls.
+            <strong className="text-[var(--cream)]">Man of the match +40</strong>{" "}
+            (from the Cricsheet match file).
           </li>
           <li>
-            Bowling: 25 per wicket, +8 bowled/LBW, haul bonuses, maiden +12,
-            economy bands after 2 overs.
+            Playing XI +2. Batting: 1 per run, +1 four, +2 six, milestones at
+            30/50/100, duck −2.
           </li>
           <li>
-            Fielding: catch 8, stumping 12, run-out 12 (direct) / 6 (assist).
+            Strike rate (min 10 balls): &gt;170 +6, 150–170 +4, 130–150 +2;
+            60–70 −2, 50–60 −4, under 50 −6.
           </li>
           <li>
-            +2 for being in the playing XI. Set C/VC on your team console; view
-            totals on Scoreboard → Match points.
+            Bowling: 25 per wicket, +8 bowled/LBW, 3/4/5-wicket hauls, maiden
+            +12.
+          </li>
+          <li>
+            Economy (min 2 overs): under 5 +6, 5–6 +4, 6–7 +2; 10–11 −2, 11–12
+            −4, over 12 −6.
+          </li>
+          <li>
+            Fielding: catch 8, stumping 12, run-out 12 (direct) / 6 (assist), 3
+            catches +4.
+          </li>
+          <li>
+            Set C/VC on your team console; view totals on Scoreboard → Match
+            points.
           </li>
         </ul>
       </section>

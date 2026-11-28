@@ -270,9 +270,9 @@ export function PointsBoard({
         </summary>
         <p className="mt-2">
           Captain ×{data.rules.captain_multiplier ?? 3}, vice-captain ×
-          {data.rules.vice_captain_multiplier ?? 2}. Base sheet follows common
-          T20 fantasy scoring (runs, boundaries, wickets, fielding, SR/economy).
-          Pick C/VC on your team console.
+          {data.rules.vice_captain_multiplier ?? 2}, man of the match +
+          {data.rules.man_of_the_match ?? 40}. Also includes strike-rate and
+          economy bands. Full list on the how-to page.
         </p>
         <ul className="mt-2 grid gap-1 sm:grid-cols-2">
           {Object.entries(data.rules).map(([key, value]) => (

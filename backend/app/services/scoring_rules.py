@@ -21,6 +21,7 @@ VICE_CAPTAIN_MULTIPLIER = 2
 class ScoringRules:
     # Appearance
     playing_xi: int = 2
+    man_of_the_match: int = 40
     # Batting
     run: int = 1
     four_bonus: int = 1
@@ -68,12 +69,15 @@ class PlayerStats:
     run_outs_assist: int = 0
     dismissed: bool = False
     in_playing_xi: bool = False
+    man_of_the_match: bool = False
 
 
 def score_player(stats: PlayerStats, rules: ScoringRules = DEFAULT_RULES) -> int:
     points = 0
     if stats.in_playing_xi:
         points += rules.playing_xi
+    if stats.man_of_the_match:
+        points += rules.man_of_the_match
 
     points += (
         stats.runs * rules.run

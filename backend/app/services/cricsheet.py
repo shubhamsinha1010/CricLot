@@ -66,6 +66,15 @@ def _parse_match(data: dict[str, Any]) -> ParsedMatch:
                 row = stats.setdefault(str(name), PlayerStats())
                 row.in_playing_xi = True
 
+    # Cricsheet: info.player_of_match is a list of names (usually one).
+    pom = info.get("player_of_match") or []
+    if isinstance(pom, str):
+        pom = [pom]
+    if isinstance(pom, list):
+        for name in pom:
+            if name:
+                stats.setdefault(str(name), PlayerStats()).man_of_the_match = True
+
     for innings_block in innings:
         if not isinstance(innings_block, dict) or innings_block.get("forfeited"):
             continue

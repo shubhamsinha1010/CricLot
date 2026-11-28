@@ -58,6 +58,8 @@ def test_score_player_milestones_and_duck():
     assert score_player(PlayerStats(runs=0, balls=3, dismissed=True, in_playing_xi=True)) == 2 - 2
     # 3 wickets + haul
     assert score_player(PlayerStats(wickets=3, in_playing_xi=True)) == 25 * 3 + 4 + 2
+    # Man of the match
+    assert score_player(PlayerStats(man_of_the_match=True, in_playing_xi=True)) == 40 + 2
 
 
 def test_captain_multipliers():
@@ -109,6 +111,8 @@ def test_parse_cricsheet_aggregates():
     assert kohli.sixes == 1
     assert kohli.catches == 1
     assert kohli.in_playing_xi
+    assert kohli.man_of_the_match
+    assert score_player(kohli) >= 40  # includes MOTM bonus
     bumrah = parsed.players["JJ Bumrah"]
     assert bumrah.wickets == 1
     assert bumrah.dismissed
