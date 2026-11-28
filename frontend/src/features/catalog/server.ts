@@ -15,7 +15,8 @@ function apiBase(): string {
 /** Server-side catalog fetch for RSC pages (no browser auth token). */
 export async function listCompetitionsServer(): Promise<CatalogCompetition[]> {
   const res = await fetch(`${apiBase()}/api/v1/catalog/competitions`, {
-    next: { revalidate: 300 },
+    // Catalog JSON can change without a deploy; keep SSR fresh.
+    next: { revalidate: 30 },
   });
   if (!res.ok) {
     throw new Error(`Catalog fetch failed (${res.status})`);

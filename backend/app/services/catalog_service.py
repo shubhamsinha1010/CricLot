@@ -88,11 +88,12 @@ class CatalogService:
 
         detail = await self.get_competition_players(payload.competition_id)
         settings = self._settings
+        base_price = payload.default_base_price or settings.default_base_price
         tournament = Tournament(
             name=(payload.name or detail.title).strip(),
             default_budget=payload.default_budget or settings.default_team_budget,
             bid_increment=payload.bid_increment or settings.default_bid_increment,
-            default_base_price=settings.default_base_price,
+            default_base_price=base_price,
             hold_seconds=payload.hold_seconds or settings.default_hold_seconds,
             max_squad_size=payload.max_squad_size or settings.default_max_squad_size,
             notes=(
@@ -109,7 +110,7 @@ class CatalogService:
                 role=player.role.value,
                 squad_name=player.team_name,
                 nationality=player.nationality,
-                base_price=settings.default_base_price,
+                base_price=base_price,
                 sort_order=index,
             )
             for index, player in enumerate(detail.players, start=1)

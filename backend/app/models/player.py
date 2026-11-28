@@ -37,5 +37,7 @@ class Player(Base, TimestampMixin):
     sold_price: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     tournament: Mapped[Tournament] = relationship(back_populates="players")
-    owned_by_team: Mapped[Team | None] = relationship(back_populates="players")
+    owned_by_team: Mapped[Team | None] = relationship(
+        back_populates="players", foreign_keys=[owned_by_team_id]
+    )
     lot: Mapped[AuctionLot | None] = relationship(back_populates="player", uselist=False)

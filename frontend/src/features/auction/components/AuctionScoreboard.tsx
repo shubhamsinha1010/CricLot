@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { useAuctionRoom } from "@/features/auction/hooks/useAuctionRoom";
 import { AuctionResultsLists } from "@/features/auction/components/AuctionResultsLists";
 import { ConnectionBanner } from "@/features/auction/components/ConnectionBanner";
 import { ExportResultsButtons } from "@/features/auction/components/ExportResultsButtons";
+import { PointsBoard } from "@/features/auction/components/PointsBoard";
 import type { AuctionState, TeamPublic } from "@/lib/api/types";
 import {
   formatAuctionStatus,
   formatRole,
   formatUnits,
 } from "@/shared/lib/format";
+
+type ScoreboardTab = "auction" | "points";
 
 function roleCounts(team: TeamPublic): Record<string, number> {
   const counts: Record<string, number> = {};
@@ -189,6 +193,7 @@ export function AuctionScoreboard({
 }) {
   const { state, connected, connection, reconnectedAt, error, reconnectNow } =
     useAuctionRoom(auctionId);
+  const [tab, setTab] = useState<ScoreboardTab>("auction");
 
   if (error && !state) {
     return <p className="text-[var(--danger)]">{error}</p>;
@@ -213,10 +218,11 @@ export function AuctionScoreboard({
             {state.tournament_name}
           </h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            Team standings, full sold list (buyer + price), and unsold pool.
-            Export CSV or PDF anytime.
-            {state.can_reauction_unsold
-              ? " Host can start another round for unsold players from the host console."
+            {tab === "auction"
+              ? "Auction standings, sold list, and unsold pool."
+              : "Fantasy points from real matches (Cricsheet import)."}
+            {tab === "auction" && state.can_reauction_unsold
+              ? " Host can start another unsold round from the host console."
               : ""}
           </p>
         </div>
@@ -237,7 +243,7 @@ export function AuctionScoreboard({
               {state.unsold_count ? ` · ${state.unsold_count} unsold` : ""}
             </span>
           </div>
-          <ExportResultsButtons state={state} />
+          {tab === "auction" && <ExportResultsButtons state={state} />}
         </div>
       </header>
 
@@ -258,13 +264,50 @@ export function AuctionScoreboard({
         </Link>
       </div>
 
-      {state.teams.length === 0 ? (
-        <p className="text-[var(--muted)]">No teams in this auction yet.</p>
-      ) : (
-        <StandingsTable state={state} highlightTeamId={highlightTeamId} />
-      )}
+      <div
+        role="tablist"
+        aria-label="Scoreboard views"
+        className="flex gap-2 border-b border-[var(--line)] pb-px"
+      >
+        {(
+          [
+            ["auction", "Auction"],
+            ["points", "Match points"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm transition ${
+              tab === id
+                ? "border-[var(--accent)] text-[var(--cream)]"
+                : "border-transparent text-[var(--muted)] hover:text-[var(--cream)]"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <AuctionResultsLists state={state} />
+      {tab === "auction" ? (
+        <>
+          {state.teams.length === 0 ? (
+            <p className="text-[var(--muted)]">No teams in this auction yet.</p>
+          ) : (
+            <StandingsTable state={state} highlightTeamId={highlightTeamId} />
+          )}
+          <AuctionResultsLists state={state} />
+        </>
+      ) : (
+        <PointsBoard
+          auctionId={auctionId}
+          tournamentId={state.tournament_id}
+          highlightTeamId={highlightTeamId}
+        />
+      )}
     </div>
   );
 }

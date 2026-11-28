@@ -40,3 +40,6 @@ frontend/next-env.d.ts
 
 # Deploy local overrides
 deploy/*.local
+
+brag-output/
+brag-output-*/

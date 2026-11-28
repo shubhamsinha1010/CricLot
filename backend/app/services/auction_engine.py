@@ -748,6 +748,10 @@ class AuctionEngine:
                 player.sold_price = lot.current_price
                 if player not in team.players:
                     team.players.append(player)
+                # Default C/VC by spend if the owner has not picked yet.
+                from app.services.leadership import ensure_team_leadership
+
+                ensure_team_leadership(team)
 
         # Hold on the settled lot so clients can show the sold/unsold beat.
         reveal_seconds = get_settings().lot_reveal_seconds

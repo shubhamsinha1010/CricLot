@@ -10,6 +10,7 @@ from app.db.session import get_db
 from app.models import Team, User
 from app.repositories import TeamRepository, UserRepository
 from app.services.auction_engine import AuctionEngine
+from app.services.points_service import PointsService
 from app.services.tournament_service import TournamentService
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
@@ -24,8 +25,13 @@ def get_auction_engine(db: DbSession) -> AuctionEngine:
     return AuctionEngine(db)
 
 
+def get_points_service(db: DbSession) -> PointsService:
+    return PointsService(db)
+
+
 TournamentSvc = Annotated[TournamentService, Depends(get_tournament_service)]
 AuctionEngineSvc = Annotated[AuctionEngine, Depends(get_auction_engine)]
+PointsSvc = Annotated[PointsService, Depends(get_points_service)]
 
 
 async def get_optional_user(

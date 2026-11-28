@@ -14,6 +14,13 @@ class CreateRoomRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     player_order_mode: PlayerOrderMode = PlayerOrderMode.RANDOM
     role_order: list[PlayerRole] | None = None
+    # Auction rules. Omitted fields fall back to server defaults.
+    # Purse stays <= 1000 so it is never mistaken for a legacy 20000-unit room.
+    default_budget: int | None = Field(default=None, ge=10, le=1000)
+    default_base_price: int | None = Field(default=None, ge=1, le=100)
+    bid_increment: int | None = Field(default=None, ge=1, le=50)
+    hold_seconds: int | None = Field(default=None, ge=5, le=300)
+    max_squad_size: int | None = Field(default=None, ge=1, le=30)
 
     @model_validator(mode="after")
     def normalize_role_order(self) -> "CreateRoomRequest":

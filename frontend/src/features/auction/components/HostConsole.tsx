@@ -13,6 +13,8 @@ import {
 import { AuctionBoard } from "@/features/auction/components/AuctionBoard";
 import { HostQueuePanel } from "@/features/auction/components/HostQueuePanel";
 import { ApiError } from "@/lib/api/client";
+import type { AuctionState } from "@/lib/api/types";
+import { formatUnits } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/Button";
 
 export function HostConsole({
@@ -24,6 +26,17 @@ export function HostConsole({
 }) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  /** Ending a lot early is irreversible, so ask first. */
+  function forceSettle(state: AuctionState) {
+    const lot = state.current_lot;
+    const leader = state.teams.find((t) => t.id === lot?.leading_team_id);
+    const outcome = leader
+      ? `sell ${lot?.player.name} to ${leader.name} for ${formatUnits(lot?.current_price ?? 0)}`
+      : `mark ${lot?.player.name} unsold (no bids yet)`;
+    if (!window.confirm(`End this lot now and ${outcome}?`)) return;
+    run(() => settleLot(auctionId, hostKey), "Lot settled — next player");
+  }
 
   function run(action: () => Promise<unknown>, ok: string) {
     startTransition(async () => {
@@ -130,12 +143,7 @@ export function HostConsole({
                     <Button
                       variant="danger"
                       disabled={pending}
-                      onClick={() =>
-                        run(
-                          () => settleLot(auctionId, hostKey),
-                          "Lot settled — next player",
-                        )
-                      }
+                      onClick={() => forceSettle(state)}
                     >
                       Force sell / unsold
                     </Button>
@@ -161,9 +169,7 @@ export function HostConsole({
                     <Button
                       variant="danger"
                       disabled={pending}
-                      onClick={() =>
-                        run(() => settleLot(auctionId, hostKey), "Lot settled")
-                      }
+                      onClick={() => forceSettle(state)}
                     >
                       Force sell / unsold
                     </Button>

@@ -27,6 +27,8 @@ import {
 } from "@/features/auction/components/LotRevealOverlay";
 import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { CaptainPicker } from "@/features/auction/components/CaptainPicker";
+import { UpNextStrip } from "@/features/auction/components/UpNextStrip";
 import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
 import { ApiError } from "@/lib/api/client";
@@ -46,18 +48,20 @@ function minimumBid(state: AuctionState): number {
   return lot.current_price + state.bid_increment;
 }
 
-const BID_RAISES = [1, 5, 10] as const;
+// Quick-bid steps in multiples of the host's increment, so the buttons stay
+// valid for any increment (a fixed +1/+5/+10 breaks at, say, a 20L increment).
+const OPENING_STEPS = [0, 4, 9] as const;
+const RAISE_STEPS = [1, 5, 10] as const;
 
 function bidAmounts(state: AuctionState, maxBid?: number | null): number[] {
   const lot = state.current_lot;
   if (!lot) return [];
+  const step = state.bid_increment;
   let amounts: number[];
   if (lot.leading_team_id == null) {
-    const opening = lot.opening_price;
-    amounts = BID_RAISES.map((raise) => Math.max(opening, raise));
-    amounts = [...new Set(amounts)].sort((a, b) => a - b);
+    amounts = OPENING_STEPS.map((n) => lot.opening_price + n * step);
   } else {
-    amounts = BID_RAISES.map((raise) => lot.current_price + raise);
+    amounts = RAISE_STEPS.map((n) => lot.current_price + n * step);
   }
   if (maxBid != null) {
     amounts = amounts.filter((amount) => amount <= maxBid);
@@ -658,6 +662,16 @@ export function TeamConsole({
                 </Link>
               )}
             </section>
+          )}
+          <UpNextStrip state={state} />
+          {me && me.players.length > 0 && (
+            <CaptainPicker
+              auctionId={auctionId}
+              teamKey={teamKey}
+              players={me.players}
+              captainPlayerId={me.captain_player_id}
+              viceCaptainPlayerId={me.vice_captain_player_id}
+            />
           )}
         </div>
 

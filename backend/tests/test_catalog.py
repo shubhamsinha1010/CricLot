@@ -42,9 +42,18 @@ def test_local_catalog_has_modern_tournaments():
     assert "ICC Champions Trophy 2025" in titles
     assert "The Hundred Men 2026" in titles
     assert "The Hundred Women 2026" in titles
+    assert "Big Bash League 2025-26" in titles
     hundred = next(t for t in tournaments if t["id"] == 2026002)
     assert len(hundred["players"]) >= 100
     assert any(p["name"] == "Jos Buttler" for p in hundred["players"])
+    bbl = next(t for t in tournaments if t["id"] == 2026004)
+    assert len(bbl["players"]) >= 140
+    assert any(p["name"] == "Steve Smith" for p in bbl["players"])
+    assert {p["team_name"] for p in bbl["players"]} >= {
+        "Adelaide Strikers",
+        "Sydney Sixers",
+        "Perth Scorchers",
+    }
 
 
 @pytest.mark.asyncio

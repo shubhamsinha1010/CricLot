@@ -12,8 +12,62 @@ import { ApiError } from "@/lib/api/client";
 import type { PlayerOrderMode, PlayerRole } from "@/lib/api/types";
 import { formatRole, formatUnits } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/Button";
+import { Input } from "@/shared/ui/Input";
 
 const DEFAULT_ROLE_ORDER: PlayerRole[] = ["bat", "ar", "wk", "bowl"];
+
+interface Rules {
+  default_budget: number;
+  default_base_price: number;
+  bid_increment: number;
+  hold_seconds: number;
+  max_squad_size: number;
+}
+
+const CLASSIC_RULES: Rules = {
+  default_budget: 200,
+  default_base_price: 1,
+  bid_increment: 1,
+  hold_seconds: 30,
+  max_squad_size: 13,
+};
+
+// Shorter game night: smaller squads and a faster clock.
+const QUICK_RULES: Rules = {
+  default_budget: 120,
+  default_base_price: 1,
+  bid_increment: 1,
+  hold_seconds: 15,
+  max_squad_size: 11,
+};
+
+const RULE_FIELDS: {
+  key: keyof Rules;
+  label: string;
+  min: number;
+  max: number;
+}[] = [
+  { key: "default_budget", label: "Team purse (L)", min: 10, max: 1000 },
+  { key: "default_base_price", label: "Base price (L)", min: 1, max: 100 },
+  { key: "bid_increment", label: "Min raise (L)", min: 1, max: 50 },
+  { key: "hold_seconds", label: "Bid timer (sec)", min: 5, max: 300 },
+  { key: "max_squad_size", label: "Squad size", min: 1, max: 30 },
+];
+
+/** Returns a message when the rules can't produce a playable auction. */
+function validateRules(rules: Rules): string | null {
+  for (const field of RULE_FIELDS) {
+    const value = rules[field.key];
+    if (!Number.isInteger(value) || value < field.min || value > field.max) {
+      return `${field.label} must be between ${field.min} and ${field.max}.`;
+    }
+  }
+  const needed = rules.default_base_price * rules.max_squad_size;
+  if (rules.default_budget < needed) {
+    return `Purse ${rules.default_budget}L can't fill ${rules.max_squad_size} players at ${rules.default_base_price}L each (needs ${needed}L).`;
+  }
+  return null;
+}
 
 export function CompetitionDetail({ competitionId }: { competitionId: number }) {
   const router = useRouter();
@@ -21,6 +75,8 @@ export function CompetitionDetail({ competitionId }: { competitionId: number }) 
   const [detail, setDetail] = useState<CatalogCompetitionDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [rules, setRules] = useState<Rules>(CLASSIC_RULES);
   const [orderMode, setOrderMode] = useState<PlayerOrderMode>("random");
   const [roleOrder, setRoleOrder] = useState<PlayerRole[]>(DEFAULT_ROLE_ORDER);
   const [pending, startTransition] = useTransition();
@@ -43,9 +99,19 @@ export function CompetitionDetail({ competitionId }: { competitionId: number }) 
 
   const players = useMemo(() => {
     if (!detail) return [];
-    if (roleFilter === "all") return detail.players;
-    return detail.players.filter((p) => p.role === roleFilter);
-  }, [detail, roleFilter]);
+    const q = search.trim().toLowerCase();
+    return detail.players.filter((p) => {
+      if (roleFilter !== "all" && p.role !== roleFilter) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        (p.team_name ?? "").toLowerCase().includes(q) ||
+        (p.nationality ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [detail, roleFilter, search]);
+
+  const rulesError = validateRules(rules);
 
   function moveRole(index: number, direction: -1 | 1) {
     setRoleOrder((current) => {
@@ -166,9 +232,65 @@ export function CompetitionDetail({ competitionId }: { competitionId: number }) 
         )}
       </section>
 
+      <section className="max-w-xl space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl text-[var(--cream)]">
+              Auction rules
+            </h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Set the purse, pace and squad size before you create the room.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {(
+              [
+                ["Classic", CLASSIC_RULES],
+                ["Quick game", QUICK_RULES],
+              ] as const
+            ).map(([label, preset]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setRules(preset)}
+                className="rounded-md border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--cream)]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {RULE_FIELDS.map((field) => (
+            <label key={field.key} className="block text-xs text-[var(--muted)]">
+              {field.label}
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={field.min}
+                max={field.max}
+                value={Number.isNaN(rules[field.key]) ? "" : rules[field.key]}
+                onChange={(e) =>
+                  setRules((current) => ({
+                    ...current,
+                    [field.key]: e.target.valueAsNumber,
+                  }))
+                }
+                className="mt-1"
+              />
+            </label>
+          ))}
+        </div>
+        {rulesError && (
+          <p role="alert" className="text-sm text-[var(--danger)]">
+            {rulesError}
+          </p>
+        )}
+      </section>
+
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          disabled={pending}
+          disabled={pending || (!!user && rulesError !== null)}
           onClick={() => {
             if (!user) {
               router.push(`/login?next=/catalog/${competitionId}`);
@@ -179,6 +301,7 @@ export function CompetitionDetail({ competitionId }: { competitionId: number }) 
                 const room = await createRoom(competitionId, {
                   player_order_mode: orderMode,
                   role_order: orderMode === "by_role" ? roleOrder : undefined,
+                  ...rules,
                 });
                 router.push(`/rooms/${room.room_code}`);
               } catch (err) {
@@ -202,6 +325,15 @@ export function CompetitionDetail({ competitionId }: { competitionId: number }) 
         </p>
       </div>
       {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
+
+      <Input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search player, team or country…"
+        aria-label="Search players"
+        className="max-w-md"
+      />
 
       <div className="flex flex-wrap gap-2">
         {(
@@ -262,6 +394,11 @@ export function CompetitionDetail({ competitionId }: { competitionId: number }) 
             ))}
           </tbody>
         </table>
+        {players.length === 0 && (
+          <p className="px-4 py-6 text-center text-sm text-[var(--muted)]">
+            No players match your search.
+          </p>
+        )}
       </div>
     </div>
   );

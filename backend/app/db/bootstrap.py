@@ -92,6 +92,8 @@ def _sqlite_add_missing_columns(sync_conn) -> None:
         ("tournaments", "owner_user_id", "owner_user_id INTEGER"),
         ("teams", "owner_user_id", "owner_user_id INTEGER"),
         ("teams", "pause_uses_remaining", "pause_uses_remaining INTEGER NOT NULL DEFAULT 5"),
+        ("teams", "captain_player_id", "captain_player_id INTEGER"),
+        ("teams", "vice_captain_player_id", "vice_captain_player_id INTEGER"),
         ("auctions", "paused_by_team_id", "paused_by_team_id INTEGER"),
         ("auctions", "pause_ends_at", "pause_ends_at DATETIME"),
         ("auctions", "lot_seconds_remaining", "lot_seconds_remaining INTEGER"),
@@ -115,11 +117,10 @@ def _migrate_to_lakh_rules(sync_conn) -> None:
     if dialect != "sqlite":
         return
 
+    # Only legacy rooms (20000-unit purses) qualify. Hosts can now set their own
+    # base price and increment, so those must never trigger a reset on boot.
     rows = sync_conn.execute(
-        text(
-            "SELECT id FROM tournaments "
-            "WHERE default_budget > 1000 OR default_base_price > 1 OR bid_increment > 1"
-        )
+        text("SELECT id FROM tournaments WHERE default_budget > 1000")
     ).fetchall()
     for (tournament_id,) in rows:
         sync_conn.execute(

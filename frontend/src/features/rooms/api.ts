@@ -43,6 +43,11 @@ export interface CreateRoomOptions {
   name?: string;
   player_order_mode?: PlayerOrderMode;
   role_order?: PlayerRole[];
+  default_budget?: number;
+  default_base_price?: number;
+  bid_increment?: number;
+  hold_seconds?: number;
+  max_squad_size?: number;
 }
 
 export function listMyRooms() {
@@ -61,6 +66,13 @@ export function createRoom(
         ? { player_order_mode: options.player_order_mode }
         : {}),
       ...(options.role_order ? { role_order: options.role_order } : {}),
+      ...(options.default_budget ? { default_budget: options.default_budget } : {}),
+      ...(options.default_base_price
+        ? { default_base_price: options.default_base_price }
+        : {}),
+      ...(options.bid_increment ? { bid_increment: options.bid_increment } : {}),
+      ...(options.hold_seconds ? { hold_seconds: options.hold_seconds } : {}),
+      ...(options.max_squad_size ? { max_squad_size: options.max_squad_size } : {}),
     },
   });
 }

@@ -61,15 +61,24 @@ class RoomService:
 
     async def create_room(self, user: User, payload: CreateRoomRequest) -> RoomRead:
         settings = self._settings
+        budget = payload.default_budget or settings.default_team_budget
+        base_price = payload.default_base_price or settings.default_base_price
+        squad_size = payload.max_squad_size or settings.default_max_squad_size
+        if budget < base_price * squad_size:
+            raise ValidationAppError(
+                f"Purse {budget} cannot fill a squad of {squad_size} at base "
+                f"{base_price} each (needs at least {base_price * squad_size})"
+            )
         imported = await self._catalog.import_competition(
             ImportCompetitionRequest(
                 competition_id=payload.catalog_competition_id,
                 name=payload.name,
                 use_suggested_base_prices=False,
-                default_budget=settings.default_team_budget,
-                bid_increment=settings.default_bid_increment,
-                max_squad_size=settings.default_max_squad_size,
-                hold_seconds=settings.default_hold_seconds,
+                default_budget=budget,
+                default_base_price=base_price,
+                bid_increment=payload.bid_increment or settings.default_bid_increment,
+                max_squad_size=squad_size,
+                hold_seconds=payload.hold_seconds or settings.default_hold_seconds,
             )
         )
         tournament = await self._tournaments.get(imported.tournament.id)
