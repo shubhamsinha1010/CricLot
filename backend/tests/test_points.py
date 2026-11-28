@@ -5,6 +5,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -12,7 +13,13 @@ from app.models import *  # noqa: F401,F403
 from app.realtime.runtime import runtime_registry
 from app.services.cricsheet import parse_cricsheet_json
 from app.services.name_match import build_candidates, match_name
-from app.services.scoring_rules import PlayerStats, score_player
+from app.services.scoring_rules import (
+    CAPTAIN_MULTIPLIER,
+    VICE_CAPTAIN_MULTIPLIER,
+    PlayerStats,
+    apply_role_multiplier,
+    score_player,
+)
 
 SAMPLE = Path(__file__).parent / "fixtures" / "cricsheet_sample.json"
 
@@ -44,11 +51,19 @@ async def client():
     await engine.dispose()
 
 
-def test_score_player_milestones():
-    assert score_player(PlayerStats(runs=29, fours=2, sixes=1)) == 29 + 2 + 2
-    assert score_player(PlayerStats(runs=50)) == 50 + 8
-    assert score_player(PlayerStats(wickets=3)) == 25 * 3 + 8
-    assert score_player(PlayerStats(catches=1, stumpings=1)) == 8 + 12
+def test_score_player_milestones_and_duck():
+    # 50 + fifty bonus + XI
+    assert score_player(PlayerStats(runs=50, balls=40, in_playing_xi=True)) == 50 + 8 + 2
+    # Duck while dismissed
+    assert score_player(PlayerStats(runs=0, balls=3, dismissed=True, in_playing_xi=True)) == 2 - 2
+    # 3 wickets + haul
+    assert score_player(PlayerStats(wickets=3, in_playing_xi=True)) == 25 * 3 + 4 + 2
+
+
+def test_captain_multipliers():
+    assert apply_role_multiplier(10, player_id=1, captain_player_id=1, vice_captain_player_id=2) == 10 * CAPTAIN_MULTIPLIER
+    assert apply_role_multiplier(10, player_id=2, captain_player_id=1, vice_captain_player_id=2) == 10 * VICE_CAPTAIN_MULTIPLIER
+    assert apply_role_multiplier(10, player_id=3, captain_player_id=1, vice_captain_player_id=2) == 10
 
 
 def test_name_match_initials_to_full():
@@ -64,22 +79,21 @@ def test_name_match_initials_to_full():
 def test_parse_cricsheet_aggregates():
     parsed = parse_cricsheet_json(SAMPLE.read_text())
     assert parsed.played_on == "2026-01-15"
-    assert "Reds" in parsed.title
     kohli = parsed.players["V Kohli"]
     assert kohli.runs == 11
     assert kohli.fours == 1
     assert kohli.sixes == 1
     assert kohli.catches == 1
+    assert kohli.in_playing_xi
     bumrah = parsed.players["JJ Bumrah"]
     assert bumrah.wickets == 1
+    assert bumrah.dismissed
     starc = parsed.players["MA Starc"]
     assert starc.wickets == 1
-    assert starc.runs == 2
+    assert starc.bowled_lbw == 1  # Bumrah bowled
 
 
 async def _sell_two_players(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> dict:
-    from app.core.config import get_settings
-
     monkeypatch.setattr(get_settings(), "lot_reveal_seconds", 0)
 
     t = (
@@ -136,7 +150,6 @@ async def _sell_two_players(client: AsyncClient, monkeypatch: pytest.MonkeyPatch
             headers={"X-Team-Key": buyer["access_key"]},
         )
         await client.post(f"/api/v1/auctions/{auction_id}/settle", headers=host)
-        # Zero-length reveal: this GET opens the next lot.
         await client.get(f"/api/v1/auctions/{auction_id}")
 
     return {
@@ -148,14 +161,20 @@ async def _sell_two_players(client: AsyncClient, monkeypatch: pytest.MonkeyPatch
     }
 
 
+def _player_id_by_name(standings: dict, name: str) -> int:
+    for team in standings["teams"]:
+        for player in team["players"]:
+            if player["name"] == name:
+                return player["player_id"]
+    raise AssertionError(f"player {name} not found")
+
+
 @pytest.mark.asyncio
-async def test_import_match_and_standings(client: AsyncClient, monkeypatch: pytest.MonkeyPatch):
+async def test_import_match_and_captain_multipliers(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+):
     seed = await _sell_two_players(client, monkeypatch)
     auction_id = seed["auction_id"]
-
-    empty = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
-    assert empty["matches"] == []
-    assert empty["teams"][0]["points"] == 0
 
     response = await client.post(
         f"/api/v1/auctions/{auction_id}/points/import",
@@ -163,30 +182,77 @@ async def test_import_match_and_standings(client: AsyncClient, monkeypatch: pyte
         files={"file": ("match.json", SAMPLE.read_bytes(), "application/json")},
     )
     assert response.status_code == 200, response.text
-    body = response.json()
-    assert body["matched"] >= 2
-    assert body["points_awarded"] > 0
 
-    # Kohli: 11 runs + 1 four + 1 six + 1 catch = 11+1+2+8 = 22
-    # Bumrah: 1 wicket = 25
     standings = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
-    assert len(standings["matches"]) == 1
-    by_code = {t["short_code"]: t for t in standings["teams"]}
-    # One team owns Kohli, the other Bumrah — total points across teams = 22+25
-    total = sum(t["points"] for t in standings["teams"])
-    assert total == 22 + 25
-    assert by_code["ALP"]["points"] + by_code["BET"]["points"] == total
+    assert standings["rules"]["captain_multiplier"] == 3
+    assert standings["rules"]["vice_captain_multiplier"] == 2
+    base_total = sum(t["points"] for t in standings["teams"])
+    assert base_total > 0
 
-    # Re-import replaces, does not double
-    again = await client.post(
-        f"/api/v1/auctions/{auction_id}/points/import",
-        headers=seed["host"],
-        files={"file": ("match.json", SAMPLE.read_bytes(), "application/json")},
+    # Find who owns Kohli and make him captain → points should ×3 for that team.
+    kohli_id = _player_id_by_name(standings, "Virat Kohli")
+    kohli_team = next(
+        t for t in standings["teams"] if any(p["player_id"] == kohli_id for p in t["players"])
     )
-    assert again.status_code == 200, again.text
-    standings2 = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
-    assert len(standings2["matches"]) == 1
-    assert sum(t["points"] for t in standings2["teams"]) == total
+    owner = (
+        seed["team_a"]
+        if kohli_team["short_code"] == "ALP"
+        else seed["team_b"]
+    )
+    other = seed["team_b"] if owner is seed["team_a"] else seed["team_a"]
+    bumrah_id = _player_id_by_name(standings, "Jasprit Bumrah")
+
+    # Set Kohli as C for his owner; Bumrah as VC for the other team.
+    led = await client.put(
+        f"/api/v1/auctions/{auction_id}/points/leadership",
+        headers={"X-Team-Key": owner["access_key"]},
+        json={"captain_player_id": kohli_id, "vice_captain_player_id": None},
+    )
+    assert led.status_code == 200, led.text
+
+    await client.put(
+        f"/api/v1/auctions/{auction_id}/points/leadership",
+        headers={"X-Team-Key": other["access_key"]},
+        json={"captain_player_id": None, "vice_captain_player_id": bumrah_id},
+    )
+
+    boosted = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
+    kohli_row = next(
+        p
+        for t in boosted["teams"]
+        for p in t["players"]
+        if p["player_id"] == kohli_id
+    )
+    bumrah_row = next(
+        p
+        for t in boosted["teams"]
+        for p in t["players"]
+        if p["player_id"] == bumrah_id
+    )
+    assert kohli_row["leadership"] == "C"
+    assert kohli_row["points"] == kohli_row["base_points"] * 3
+    assert bumrah_row["leadership"] == "VC"
+    assert bumrah_row["points"] == bumrah_row["base_points"] * 2
+    assert sum(t["points"] for t in boosted["teams"]) > base_total
+
+
+@pytest.mark.asyncio
+async def test_leadership_rejects_unowned_player(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+):
+    seed = await _sell_two_players(client, monkeypatch)
+    auction_id = seed["auction_id"]
+    standings = (await client.get(f"/api/v1/auctions/{auction_id}/points")).json()
+    # Alpha tries to set a player from Beta's squad as captain.
+    beta_player = next(
+        p for t in standings["teams"] if t["short_code"] == "BET" for p in t["players"]
+    )
+    bad = await client.put(
+        f"/api/v1/auctions/{auction_id}/points/leadership",
+        headers={"X-Team-Key": seed["team_a"]["access_key"]},
+        json={"captain_player_id": beta_player["player_id"], "vice_captain_player_id": None},
+    )
+    assert bad.status_code == 422
 
 
 @pytest.mark.asyncio

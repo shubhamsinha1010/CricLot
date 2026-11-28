@@ -27,6 +27,7 @@ import {
 } from "@/features/auction/components/LotRevealOverlay";
 import { LotCountdownDisplay } from "@/features/auction/components/LotCountdownDisplay";
 import { RecentBidsList } from "@/features/auction/components/RecentBidsList";
+import { CaptainPicker } from "@/features/auction/components/CaptainPicker";
 import { UpNextStrip } from "@/features/auction/components/UpNextStrip";
 import { VoiceChatDockLazy as VoiceChatDock } from "@/features/auction/components/VoiceChatDockLazy";
 import { AuctionChatPanel } from "@/features/auction/components/AuctionChatPanel";
@@ -663,6 +664,15 @@ export function TeamConsole({
             </section>
           )}
           <UpNextStrip state={state} />
+          {me && me.players.length > 0 && (
+            <CaptainPicker
+              auctionId={auctionId}
+              teamKey={teamKey}
+              players={me.players}
+              captainPlayerId={me.captain_player_id}
+              viceCaptainPlayerId={me.vice_captain_player_id}
+            />
+          )}
         </div>
 
         <TeamRosters state={state} highlightTeamId={teamId} />

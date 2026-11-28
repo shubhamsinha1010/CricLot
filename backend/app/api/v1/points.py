@@ -6,7 +6,12 @@ from app.api.deps import DbSession, OptionalUser, PointsSvc, TournamentSvc
 from app.core.exceptions import NotFoundError, ValidationAppError
 from app.core.rate_limit import LimitGlobalApi, LimitUpload
 from app.repositories import AuctionRepository
-from app.schemas import MatchImportResult, PointsStandings
+from app.schemas import (
+    MatchImportResult,
+    PointsStandings,
+    TeamLeadershipRead,
+    TeamLeadershipUpdate,
+)
 
 router = APIRouter(tags=["points"])
 
@@ -19,6 +24,31 @@ async def get_points_standings(
 ) -> PointsStandings:
     data = await points.get_standings(auction_id)
     return PointsStandings.model_validate(data)
+
+
+@router.put(
+    "/auctions/{auction_id}/points/leadership",
+    response_model=TeamLeadershipRead,
+)
+async def set_team_leadership(
+    auction_id: int,
+    payload: TeamLeadershipUpdate,
+    points: PointsSvc,
+    user: OptionalUser,
+    _: LimitGlobalApi,
+    x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
+) -> TeamLeadershipRead:
+    """Team owner picks captain (×3) and vice-captain (×2) from their squad."""
+    team = await points.resolve_team_actor(
+        auction_id, team_key=x_team_key, user=user
+    )
+    result = await points.set_leadership(
+        auction_id,
+        team=team,
+        captain_player_id=payload.captain_player_id,
+        vice_captain_player_id=payload.vice_captain_player_id,
+    )
+    return TeamLeadershipRead.model_validate(result)
 
 
 @router.post(

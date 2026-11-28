@@ -4,18 +4,35 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.exceptions import NotFoundError, ValidationAppError
-from app.models import Player
+from app.core.exceptions import ForbiddenError, NotFoundError, ValidationAppError
+from app.models import Player, Team, User
 from app.models.points import MatchImport, PlayerMatchPoints
-from app.repositories import AuctionRepository, TournamentRepository
+from app.repositories import AuctionRepository, TeamRepository, TournamentRepository
 from app.services.cricsheet import parse_cricsheet_json
 from app.services.name_match import build_candidates, match_name
 from app.services.scoring_rules import (
     DEFAULT_RULES,
     PlayerStats,
+    apply_role_multiplier,
     rules_as_dict,
     score_player,
 )
+
+
+def _has_stats(stats: PlayerStats) -> bool:
+    return bool(
+        stats.in_playing_xi
+        or stats.runs
+        or stats.balls
+        or stats.wickets
+        or stats.catches
+        or stats.stumpings
+        or stats.run_outs_direct
+        or stats.run_outs_assist
+        or stats.balls_bowled
+        or stats.maidens
+        or stats.dismissed
+    )
 
 
 class PointsService:
@@ -23,6 +40,7 @@ class PointsService:
         self._session = session
         self._auctions = AuctionRepository(session)
         self._tournaments = TournamentRepository(session)
+        self._teams = TeamRepository(session)
 
     async def _tournament_id(self, auction_id: int) -> int:
         tournament_id = await self._auctions.get_tournament_id(auction_id)
@@ -30,9 +48,7 @@ class PointsService:
             raise NotFoundError("Auction not found")
         return tournament_id
 
-    async def import_cricsheet(
-        self, auction_id: int, raw: str | bytes
-    ) -> dict:
+    async def import_cricsheet(self, auction_id: int, raw: str | bytes) -> dict:
         tournament_id = await self._tournament_id(auction_id)
         tournament = await self._tournaments.get_with_relations(tournament_id)
         if tournament is None:
@@ -51,15 +67,7 @@ class PointsService:
         matched_rows: list[tuple[Player, str, PlayerStats, int]] = []
         unmatched: list[str] = []
         for source_name, stats in parsed.players.items():
-            # Skip players with zero contribution (declared XI who never batted/bowled/fielded).
-            if (
-                stats.runs == 0
-                and stats.balls == 0
-                and stats.wickets == 0
-                and stats.catches == 0
-                and stats.stumpings == 0
-                and stats.run_outs == 0
-            ):
+            if not _has_stats(stats):
                 continue
             hit = match_name(source_name, candidates)
             if hit is None:
@@ -110,8 +118,8 @@ class PointsService:
                     wickets=stats.wickets,
                     catches=stats.catches,
                     stumpings=stats.stumpings,
-                    run_outs=stats.run_outs,
-                    points=points,
+                    run_outs=stats.run_outs_direct + stats.run_outs_assist,
+                    points=points,  # base points; C/VC applied when reading standings
                 )
             )
         await self._session.commit()
@@ -124,6 +132,63 @@ class PointsService:
             "unmatched": sorted(unmatched),
             "points_awarded": sum(p for *_, p in matched_rows),
         }
+
+    async def set_leadership(
+        self,
+        auction_id: int,
+        *,
+        team: Team,
+        captain_player_id: int | None,
+        vice_captain_player_id: int | None,
+    ) -> dict:
+        tournament_id = await self._tournament_id(auction_id)
+        if team.tournament_id != tournament_id:
+            raise ForbiddenError("Team is not in this auction")
+
+        owned_ids = {p.id for p in team.players}
+        if captain_player_id is not None and captain_player_id not in owned_ids:
+            raise ValidationAppError("Captain must be a player you own")
+        if (
+            vice_captain_player_id is not None
+            and vice_captain_player_id not in owned_ids
+        ):
+            raise ValidationAppError("Vice-captain must be a player you own")
+        if (
+            captain_player_id is not None
+            and vice_captain_player_id is not None
+            and captain_player_id == vice_captain_player_id
+        ):
+            raise ValidationAppError("Captain and vice-captain must be different players")
+
+        team.captain_player_id = captain_player_id
+        team.vice_captain_player_id = vice_captain_player_id
+        await self._session.commit()
+        return {
+            "team_id": team.id,
+            "captain_player_id": team.captain_player_id,
+            "vice_captain_player_id": team.vice_captain_player_id,
+        }
+
+    async def resolve_team_actor(
+        self,
+        auction_id: int,
+        *,
+        team_key: str | None,
+        user: User | None,
+    ) -> Team:
+        tournament_id = await self._tournament_id(auction_id)
+        if team_key:
+            team = await self._teams.get_by_access_key(team_key)
+            if team is None or team.tournament_id != tournament_id:
+                raise NotFoundError("Team not found for access key")
+            return team
+        if user is not None:
+            team = await self._teams.get_user_team_in_tournament(
+                tournament_id=tournament_id, user_id=user.id
+            )
+            if team is not None:
+                return team
+        raise ForbiddenError("Team access required to set captain")
 
     async def get_standings(self, auction_id: int) -> dict:
         tournament_id = await self._tournament_id(auction_id)
@@ -140,11 +205,32 @@ class PointsService:
             )
         ).all()
 
+        teams_by_id = {t.id: t for t in tournament.teams}
         team_points: dict[int, int] = {t.id: 0 for t in tournament.teams}
-        player_points: dict[int, int] = {}
+        player_base: dict[int, int] = {}
+        player_fantasy: dict[int, int] = {}
         match_summaries: list[dict] = []
 
         for match in matches:
+            match_total = 0
+            for row in match.player_points:
+                team = teams_by_id.get(row.team_id)
+                fantasy = apply_role_multiplier(
+                    row.points,
+                    player_id=row.player_id,
+                    captain_player_id=getattr(team, "captain_player_id", None)
+                    if team
+                    else None,
+                    vice_captain_player_id=getattr(team, "vice_captain_player_id", None)
+                    if team
+                    else None,
+                )
+                match_total += fantasy
+                team_points[row.team_id] = team_points.get(row.team_id, 0) + fantasy
+                player_base[row.player_id] = player_base.get(row.player_id, 0) + row.points
+                player_fantasy[row.player_id] = (
+                    player_fantasy.get(row.player_id, 0) + fantasy
+                )
             match_summaries.append(
                 {
                     "id": match.id,
@@ -152,25 +238,27 @@ class PointsService:
                     "played_on": match.played_on,
                     "source": match.source,
                     "player_count": len(match.player_points),
-                    "points": sum(row.points for row in match.player_points),
+                    "points": match_total,
                 }
             )
-            for row in match.player_points:
-                team_points[row.team_id] = team_points.get(row.team_id, 0) + row.points
-                player_points[row.player_id] = (
-                    player_points.get(row.player_id, 0) + row.points
-                )
 
         teams_out = []
         for team in tournament.teams:
             roster = []
             for player in team.players:
+                role = None
+                if team.captain_player_id == player.id:
+                    role = "C"
+                elif team.vice_captain_player_id == player.id:
+                    role = "VC"
                 roster.append(
                     {
                         "player_id": player.id,
                         "name": player.name,
                         "role": player.role,
-                        "points": player_points.get(player.id, 0),
+                        "base_points": player_base.get(player.id, 0),
+                        "points": player_fantasy.get(player.id, 0),
+                        "leadership": role,
                     }
                 )
             roster.sort(key=lambda r: (-r["points"], r["name"]))
@@ -180,6 +268,8 @@ class PointsService:
                     "name": team.name,
                     "short_code": team.short_code,
                     "points": team_points.get(team.id, 0),
+                    "captain_player_id": team.captain_player_id,
+                    "vice_captain_player_id": team.vice_captain_player_id,
                     "players": roster,
                 }
             )

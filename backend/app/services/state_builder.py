@@ -178,6 +178,8 @@ def build_auction_state(auction: Auction) -> AuctionState:
                     reserve_per_slot=reserve,
                 ),
                 pause_uses_remaining=getattr(team, "pause_uses_remaining", None) or 5,
+                captain_player_id=getattr(team, "captain_player_id", None),
+                vice_captain_player_id=getattr(team, "vice_captain_player_id", None),
                 players=[
                     SquadPlayerRead(
                         id=player.id,

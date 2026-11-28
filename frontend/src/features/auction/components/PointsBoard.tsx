@@ -233,12 +233,28 @@ export function PointsBoard({
                   >
                     <span>
                       <span className="text-[var(--cream)]">{player.name}</span>
+                      {player.leadership === "C" && (
+                        <span className="ml-1.5 rounded bg-[var(--accent)]/20 px-1 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                          C ×3
+                        </span>
+                      )}
+                      {player.leadership === "VC" && (
+                        <span className="ml-1.5 rounded bg-[var(--line)] px-1 py-0.5 text-[10px] font-semibold text-[var(--cream)]">
+                          VC ×2
+                        </span>
+                      )}
                       <span className="ml-2 text-xs">
                         {formatRole(player.role)}
                       </span>
                     </span>
                     <span className="tabular-nums text-[var(--cream)]">
                       {player.points}
+                      {player.base_points != null &&
+                        player.base_points !== player.points && (
+                          <span className="ml-1 text-xs text-[var(--muted)]">
+                            ({player.base_points})
+                          </span>
+                        )}
                     </span>
                   </li>
                 ))}
@@ -250,8 +266,14 @@ export function PointsBoard({
 
       <details className="text-sm text-[var(--muted)]">
         <summary className="cursor-pointer text-[var(--cream)]">
-          Scoring rules
+          Scoring rules (CricBattle-style)
         </summary>
+        <p className="mt-2">
+          Captain ×{data.rules.captain_multiplier ?? 3}, vice-captain ×
+          {data.rules.vice_captain_multiplier ?? 2}. Base sheet follows common
+          T20 fantasy scoring (runs, boundaries, wickets, fielding, SR/economy).
+          Pick C/VC on your team console.
+        </p>
         <ul className="mt-2 grid gap-1 sm:grid-cols-2">
           {Object.entries(data.rules).map(([key, value]) => (
             <li key={key}>
@@ -259,6 +281,12 @@ export function PointsBoard({
             </li>
           ))}
         </ul>
+        <p className="mt-2">
+          Full guide:{" "}
+          <a href="/how-to#points" className="text-[var(--accent)] underline">
+            How to → Match points
+          </a>
+        </p>
       </details>
     </div>
   );

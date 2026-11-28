@@ -114,6 +114,16 @@ function TeamCard({
             >
               <span>
                 <span className="text-[var(--cream)]">{player.name}</span>
+                {player.id === team.captain_player_id && (
+                  <span className="ml-1.5 rounded bg-[var(--accent)]/20 px-1 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                    C
+                  </span>
+                )}
+                {player.id === team.vice_captain_player_id && (
+                  <span className="ml-1.5 rounded bg-[var(--line)] px-1 py-0.5 text-[10px] font-semibold text-[var(--cream)]">
+                    VC
+                  </span>
+                )}
                 <span className="text-[var(--muted)]">
                   {" "}
                   · {formatRole(player.role)}

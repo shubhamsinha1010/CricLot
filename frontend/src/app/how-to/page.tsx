@@ -99,6 +99,42 @@ export default function HowToPage() {
         ))}
       </ol>
 
+      <section
+        id="points"
+        className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-10"
+      >
+        <h2 className="font-display text-3xl text-[var(--cream)]">
+          Match points (after the auction)
+        </h2>
+        <p className="mt-3 text-[var(--muted)]">
+          Once squads are filled, each team picks a captain and vice-captain
+          from their bought players. The host then uploads finished-match JSON
+          from Cricsheet. Points follow a CricBattle-style sheet.
+        </p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-[var(--muted)]">
+          <li>
+            <strong className="text-[var(--cream)]">Captain ×3</strong>,{" "}
+            <strong className="text-[var(--cream)]">vice-captain ×2</strong>{" "}
+            (same multipliers CricBattle publishes).
+          </li>
+          <li>
+            Batting: 1 per run, +1 four, +2 six, milestones at 30/50/100, duck
+            −2, strike-rate bands after 10 balls.
+          </li>
+          <li>
+            Bowling: 25 per wicket, +8 bowled/LBW, haul bonuses, maiden +12,
+            economy bands after 2 overs.
+          </li>
+          <li>
+            Fielding: catch 8, stumping 12, run-out 12 (direct) / 6 (assist).
+          </li>
+          <li>
+            +2 for being in the playing XI. Set C/VC on your team console; view
+            totals on Scoreboard → Match points.
+          </li>
+        </ul>
+      </section>
+
       <section className="mt-16 border-t border-[var(--line)] pt-10">
         <h2 className="font-display text-3xl text-[var(--cream)]">
           Frequently asked questions

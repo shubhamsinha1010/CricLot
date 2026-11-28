@@ -167,6 +167,8 @@ class TeamPublicRead(ORMModel):
     max_bid: int | None = None
     can_bid: bool = True
     pause_uses_remaining: int = 5
+    captain_player_id: int | None = None
+    vice_captain_player_id: int | None = None
     players: list[SquadPlayerRead] = Field(default_factory=list)
 
 
@@ -292,7 +294,9 @@ class PlayerPointsRow(BaseModel):
     player_id: int
     name: str
     role: str
+    base_points: int = 0
     points: int
+    leadership: str | None = None  # "C" | "VC"
 
 
 class TeamPointsRow(BaseModel):
@@ -300,6 +304,8 @@ class TeamPointsRow(BaseModel):
     name: str
     short_code: str
     points: int
+    captain_player_id: int | None = None
+    vice_captain_player_id: int | None = None
     players: list[PlayerPointsRow]
 
 
@@ -309,3 +315,14 @@ class PointsStandings(BaseModel):
     rules: dict[str, int]
     matches: list[MatchSummary]
     teams: list[TeamPointsRow]
+
+
+class TeamLeadershipUpdate(BaseModel):
+    captain_player_id: int | None = None
+    vice_captain_player_id: int | None = None
+
+
+class TeamLeadershipRead(BaseModel):
+    team_id: int
+    captain_player_id: int | None
+    vice_captain_player_id: int | None

@@ -92,6 +92,8 @@ def _sqlite_add_missing_columns(sync_conn) -> None:
         ("tournaments", "owner_user_id", "owner_user_id INTEGER"),
         ("teams", "owner_user_id", "owner_user_id INTEGER"),
         ("teams", "pause_uses_remaining", "pause_uses_remaining INTEGER NOT NULL DEFAULT 5"),
+        ("teams", "captain_player_id", "captain_player_id INTEGER"),
+        ("teams", "vice_captain_player_id", "vice_captain_player_id INTEGER"),
         ("auctions", "paused_by_team_id", "paused_by_team_id INTEGER"),
         ("auctions", "pause_ends_at", "pause_ends_at DATETIME"),
         ("auctions", "lot_seconds_remaining", "lot_seconds_remaining INTEGER"),

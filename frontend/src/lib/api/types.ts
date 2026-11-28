@@ -99,6 +99,8 @@ export interface TeamPublic {
   max_bid?: number | null;
   can_bid: boolean;
   pause_uses_remaining: number;
+  captain_player_id?: number | null;
+  vice_captain_player_id?: number | null;
   players: SquadPlayer[];
 }
 
@@ -286,7 +288,9 @@ export interface PlayerPointsRow {
   player_id: number;
   name: string;
   role: string;
+  base_points?: number;
   points: number;
+  leadership?: string | null;
 }
 
 export interface TeamPointsRow {
@@ -294,7 +298,15 @@ export interface TeamPointsRow {
   name: string;
   short_code: string;
   points: number;
+  captain_player_id?: number | null;
+  vice_captain_player_id?: number | null;
   players: PlayerPointsRow[];
+}
+
+export interface TeamLeadership {
+  team_id: number;
+  captain_player_id: number | null;
+  vice_captain_player_id: number | null;
 }
 
 export interface PointsStandings {
