@@ -36,7 +36,7 @@ from app.db.session import SessionLocal
 from app.models import Auction, AuctionLot, Bid, Team
 from app.models.player import Player
 from app.realtime.hub import auction_hub
-from app.realtime.runtime import runtime_registry
+from app.realtime.runtime import auto_unsold_done, lot_passes, runtime_registry
 from app.repositories import AuctionRepository, TeamRepository
 from app.schemas import AuctionCreated, AuctionState, BidCreate
 from app.services.state_builder import (
@@ -224,36 +224,7 @@ class AuctionEngine:
             if self._all_squads_full(auction):
                 raise ConflictError("All squads are full — no room for another unsold round")
 
-            # Bids are not eager-loaded on every lot (hot path); hydrate before clear.
-            await self._session.execute(
-                select(AuctionLot)
-                .where(AuctionLot.id.in_([lot.id for lot in unsold]))
-                .options(selectinload(AuctionLot.bids))
-            )
-            for lot in unsold:
-                lot.bids.clear()
-                lot.status = LotStatus.QUEUED
-                lot.leading_team_id = None
-                lot.sold_to_team_id = None
-                lot.sold_price = None
-                lot.opened_at = None
-                lot.ends_at = None
-                lot.closed_at = None
-                lot.current_price = lot.opening_price
-
-            # Resequence after sold lots without clashing unique (auction_id, sequence).
-            ceiling = max(lot.sequence for lot in auction.lots) + len(unsold) + 10
-            for index, lot in enumerate(unsold):
-                lot.sequence = ceiling + index
-            await self._session.flush()
-
-            random.shuffle(unsold)
-            sold_max = max(
-                (lot.sequence for lot in auction.lots if lot.status == LotStatus.SOLD),
-                default=0,
-            )
-            for index, lot in enumerate(unsold, start=1):
-                lot.sequence = sold_max + index
+            await self._requeue_unsold(auction, unsold)
 
             auction.status = AuctionStatus.LIVE
             auction.completed_at = None
@@ -272,6 +243,39 @@ class AuctionEngine:
             await self._arm_timer_locked(auction_id, auction)
         await self._publish(auction_id, state, event="unsold_round_started")
         return state
+
+    async def _requeue_unsold(self, auction: Auction, unsold: list[AuctionLot]) -> None:
+        """Put unsold lots back in the queue, shuffled, after the sold ones."""
+        # Bids are not eager-loaded on every lot (hot path); hydrate before clear.
+        await self._session.execute(
+            select(AuctionLot)
+            .where(AuctionLot.id.in_([lot.id for lot in unsold]))
+            .options(selectinload(AuctionLot.bids))
+        )
+        for lot in unsold:
+            lot.bids.clear()
+            lot.status = LotStatus.QUEUED
+            lot.leading_team_id = None
+            lot.sold_to_team_id = None
+            lot.sold_price = None
+            lot.opened_at = None
+            lot.ends_at = None
+            lot.closed_at = None
+            lot.current_price = lot.opening_price
+
+        # Resequence after sold lots without clashing unique (auction_id, sequence).
+        ceiling = max(lot.sequence for lot in auction.lots) + len(unsold) + 10
+        for index, lot in enumerate(unsold):
+            lot.sequence = ceiling + index
+        await self._session.flush()
+
+        random.shuffle(unsold)
+        sold_max = max(
+            (lot.sequence for lot in auction.lots if lot.status == LotStatus.SOLD),
+            default=0,
+        )
+        for index, lot in enumerate(unsold, start=1):
+            lot.sequence = sold_max + index
 
     async def pause(self, auction_id: int) -> AuctionState:
         return await self._pause(auction_id, team_id=None)
@@ -394,6 +398,39 @@ class AuctionEngine:
             state = build_auction_state(auction)
             await self._arm_timer_locked(auction_id, auction)
         await self._publish_bid_placed(auction_id, state)
+        return state
+
+    async def pass_lot(self, auction_id: int, *, team_id: int) -> AuctionState:
+        """Record a team's pass; once every team able to bid has passed, go unsold."""
+        runtime = await runtime_registry.get(auction_id)
+        async with runtime.lock:
+            auction = await self._load(auction_id)
+            await self._catch_up_expired_locked(auction)
+            auction = await self._load(auction_id)
+            if auction.status != AuctionStatus.LIVE:
+                raise AuctionRuleError("Auction is not live")
+            lot = auction.current_lot
+            if lot is None or lot.status != LotStatus.OPEN:
+                raise AuctionRuleError("No open lot to pass on")
+            if lot.leading_team_id is not None:
+                raise AuctionRuleError("Bidding has started on this player")
+            if all(team.id != team_id for team in auction.tournament.teams):
+                raise ForbiddenError("Team does not belong to this auction")
+
+            passed = lot_passes.setdefault(lot.id, set())
+            passed.add(team_id)
+            state = build_auction_state(auction)
+            event = "lot_passed"
+            if all(team.id in passed for team in state.teams if team.can_bid):
+                await self._cancel_timer(runtime)
+                state = await self._settle_current_lot(auction)
+                auction = await self._load(auction_id)
+                if auction.reveal_ends_at is not None:
+                    await self._arm_reveal_timer_locked(auction_id, auction)
+                elif auction.status == AuctionStatus.LIVE:
+                    await self._arm_timer_locked(auction_id, auction)
+                event = "lot_settled"
+        await self._publish(auction_id, state, event=event)
         return state
 
     async def force_settle_current(self, auction_id: int) -> AuctionState:
@@ -683,7 +720,21 @@ class AuctionEngine:
             self._complete_auction(auction, mark_remaining_unsold=True)
             return None
 
-        next_lot = next((lot for lot in auction.lots if lot.status == LotStatus.QUEUED), None)
+        queued = [lot for lot in auction.lots if lot.status == LotStatus.QUEUED]
+        rules = auction.tournament
+        someone_can_buy = any(
+            squad_count(team) < rules.max_squad_size
+            and team.budget_remaining >= rules.default_base_price
+            for team in rules.teams
+        )
+        if not queued and someone_can_buy and auction.id not in auto_unsold_done:
+            # A team still needs players: run one unsold round by itself.
+            queued = [lot for lot in auction.lots if lot.status == LotStatus.UNSOLD]
+            if queued:
+                auto_unsold_done.add(auction.id)
+                await self._requeue_unsold(auction, queued)
+
+        next_lot = min(queued, key=lambda lot: lot.sequence, default=None)
         if next_lot is None:
             self._complete_auction(auction, mark_remaining_unsold=False)
             return None
@@ -720,6 +771,7 @@ class AuctionEngine:
         return changed
 
     async def _settle_current_lot(self, auction: Auction) -> AuctionState:
+        lot_passes.pop(auction.current_lot_id, None)
         lot = auction.current_lot
         if lot is None or lot.status != LotStatus.OPEN:
             raise AuctionRuleError("No open lot to settle")

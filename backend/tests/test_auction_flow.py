@@ -231,8 +231,8 @@ async def test_unsold_results_and_reauction_round(client: AsyncClient, monkeypat
 
     await client.post(f"/api/v1/auctions/{auction_id}/start", headers=headers)
 
-    # Let both players go unsold (no bids) and advance through zero-length reveals.
-    for _ in range(2):
+    # Both go unsold, then again in the automatic unsold round.
+    for _ in range(4):
         settled = (
             await client.post(f"/api/v1/auctions/{auction_id}/settle", headers=headers)
         ).json()

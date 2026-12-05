@@ -1,10 +1,12 @@
 "use client";
 
+import { PlayerPhoto } from "@/features/auction/components/PlayerPhoto";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import {
   pauseAuction,
+  passLot,
   placeBid,
   resumeAuction,
 } from "@/features/tournament/api";
@@ -370,6 +372,8 @@ export function TeamConsole({
             >
               <div className="border-b border-[var(--line)] bg-[var(--panel-deep)]/50 px-5 py-4 md:px-8 md:py-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <PlayerPhoto name={lot.player.name} theme={state.theme} />
                   <div>
                     <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
                       On the block · #{lot.sequence}
@@ -392,6 +396,7 @@ export function TeamConsole({
                         </span>
                       )}
                     </div>
+                  </div>
                   </div>
                   <div
                     className={`min-w-28 rounded-xl border px-4 py-3 text-center ${
@@ -517,6 +522,39 @@ export function TeamConsole({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {connected &&
+                    state.status === "live" &&
+                    lot.status === "open" &&
+                    lot.leading_team_id == null &&
+                    me?.can_bid && (
+                      <Button
+                        variant="secondary"
+                        disabled={
+                          pending || lot.passed_team_ids?.includes(teamId)
+                        }
+                        onClick={() =>
+                          startTransition(async () => {
+                            try {
+                              await passLot(auctionId, teamKey);
+                            } catch (err) {
+                              setToast({
+                                text:
+                                  err instanceof ApiError
+                                    ? err.message
+                                    : "Pass failed",
+                                tone: "err",
+                              });
+                            }
+                          })
+                        }
+                      >
+                        {lot.passed_team_ids?.includes(teamId)
+                          ? "Passed"
+                          : "Pass"}{" "}
+                        ({lot.passed_team_ids?.length ?? 0}/
+                        {state.teams.filter((t) => t.can_bid).length})
+                      </Button>
+                    )}
                   {canPause && (
                     <Button
                       variant="ghost"

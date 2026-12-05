@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from app.core.enums import AuctionStatus, LotStatus
 from app.core.themes import resolve_league_theme
 from app.models import Auction, AuctionLot, Team
+from app.realtime.runtime import lot_passes
 from app.schemas import (
     AuctionState,
     BidPlacedPatch,
@@ -250,7 +251,13 @@ def build_auction_state(auction: Auction) -> AuctionState:
         max_squad_size=tournament.max_squad_size,
         reserve_per_slot=tournament.default_base_price,
         server_time=utc_now(),
-        current_lot=to_lot_read(current) if current else None,
+        current_lot=(
+            to_lot_read(current).model_copy(
+                update={"passed_team_ids": sorted(lot_passes.get(current.id, ()))}
+            )
+            if current
+            else None
+        ),
         teams=teams,
         queued_remaining=queued,
         sold_count=sold,

@@ -176,6 +176,21 @@ async def resume_auction(
     return await engine.resume(auction_id, as_host=False)
 
 
+@router.post("/auctions/{auction_id}/pass", response_model=AuctionState)
+async def pass_lot(
+    auction_id: int,
+    engine: AuctionEngineSvc,
+    db: DbSession,
+    user: OptionalUser,
+    x_team_key: Annotated[str | None, Header(alias="X-Team-Key")] = None,
+) -> AuctionState:
+    tournament_id = await _tournament_id_for_auction(db, auction_id)
+    team = await resolve_team_for_tournament(
+        db, tournament_id, team_key=x_team_key, user=user
+    )
+    return await engine.pass_lot(auction_id, team_id=team.id)
+
+
 @router.post("/auctions/{auction_id}/settle", response_model=AuctionState)
 async def settle_lot(
     auction_id: int,

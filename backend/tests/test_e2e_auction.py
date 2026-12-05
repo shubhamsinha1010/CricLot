@@ -613,3 +613,40 @@ async def test_host_and_team_authorization_matrix(client: AsyncClient):
     foreign_seat = (await client.get(seat_url, headers=other_team_headers)).json()
     assert foreign_seat["role"] == "display"
     assert foreign_seat["team"] is None
+
+
+async def test_all_teams_passing_marks_lot_unsold(client: AsyncClient):
+    seed = await _seed(client, players=4)
+    url = f"/api/v1/auctions/{seed['auction_id']}"
+    await client.post(f"{url}/start", headers=seed["headers"])
+    first, second = ({"X-Team-Key": t["access_key"]} for t in seed["teams"])
+
+    one = (await client.post(f"{url}/pass", headers=first)).json()
+    assert one["current_lot"]["status"] == "open"
+    assert one["current_lot"]["passed_team_ids"] == [seed["teams"][0]["id"]]
+
+    both = (await client.post(f"{url}/pass", headers=second)).json()
+    assert both["current_lot"]["status"] == "unsold"
+    assert both["unsold_count"] == 1
+
+
+async def test_unsold_round_runs_automatically_once(client: AsyncClient, monkeypatch):
+    monkeypatch.setattr(get_settings(), "lot_reveal_seconds", 0)
+    seed = await _seed(client, players=2)
+    url = f"/api/v1/auctions/{seed['auction_id']}"
+    await client.post(f"{url}/start", headers=seed["headers"])
+
+    async def settle_unsold() -> dict:
+        await client.post(f"{url}/settle", headers=seed["headers"])
+        return (await client.get(url)).json()
+
+    await settle_unsold()
+    state = await settle_unsold()
+    assert state["status"] == "live"
+    assert state["queued_remaining"] == 1
+    assert state["current_lot"]["status"] == "open"
+
+    await settle_unsold()
+    state = await settle_unsold()
+    assert state["status"] == "completed"
+    assert state["unsold_count"] == 2
