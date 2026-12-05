@@ -58,8 +58,19 @@ class RuntimeRegistry:
     async def clear(self) -> None:
         async with self._guard:
             ids = list(self._runtimes.keys())
+        lot_passes.clear()
+        auto_unsold_done.clear()
         for auction_id in ids:
             await self.drop(auction_id)
 
 
 runtime_registry = RuntimeRegistry()
+
+# lot_id -> team ids that passed.
+# ponytail: in memory, a restart forgets passes (the lot timer still settles it).
+lot_passes: dict[int, set[int]] = {}
+
+# Auctions that already had their automatic unsold round (only one, or an
+# unwanted player would loop forever).
+# ponytail: in memory, a restart can grant one more round.
+auto_unsold_done: set[int] = set()

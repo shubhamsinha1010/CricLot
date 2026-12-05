@@ -134,6 +134,7 @@ class LotPlayerRead(ORMModel):
 
 
 class LotRead(ORMModel):
+    passed_team_ids: list[int] = Field(default_factory=list)
     id: int
     sequence: int
     status: LotStatus

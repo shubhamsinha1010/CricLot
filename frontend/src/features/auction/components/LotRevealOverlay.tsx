@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayerPhoto } from "@/features/auction/components/PlayerPhoto";
 import { useEffect, useRef } from "react";
 
 import type { AuctionState, LotRead } from "@/lib/api/types";
@@ -54,6 +55,9 @@ export function LotRevealOverlay({
         >
           {sold ? "SOLD" : "UNSOLD"}
         </p>
+        <div className="mt-4 flex justify-center">
+          <PlayerPhoto name={lot.player.name} theme={state.theme} />
+        </div>
         <h2 className="mt-4 font-display text-4xl leading-none text-[var(--cream)] md:text-6xl">
           {lot.player.name}
         </h2>

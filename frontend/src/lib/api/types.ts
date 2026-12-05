@@ -77,6 +77,7 @@ export interface LotRead {
     nationality?: string | null;
   };
   recent_bids: BidRead[];
+  passed_team_ids?: number[];
 }
 
 export interface SquadPlayer {

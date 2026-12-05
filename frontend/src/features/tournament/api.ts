@@ -223,6 +223,16 @@ export function reorderQueue(
   );
 }
 
+export function passLot(
+  auctionId: number,
+  teamKey?: string,
+): Promise<AuctionState> {
+  return apiRequest<AuctionState>(`/api/v1/auctions/${auctionId}/pass`, {
+    body: {},
+    teamKey,
+  });
+}
+
 export function placeBid(
   auctionId: number,
   amount?: number,
