@@ -103,7 +103,7 @@ export const AuctionChatPanel = memo(function AuctionChatPanel({
   }
 
   return (
-    <div ref={rootRef} className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+    <div ref={rootRef} className="chat-dock fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
       {open && (
         <div
           id={panelId}
