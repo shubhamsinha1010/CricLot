@@ -1,0 +1,553 @@
+{
+  "competition_id": 2026004,
+  "title": "Big Bash League 2026-27",
+  "source": "crickettimes.com BBL|16 schedule (published 16 Jul 2026), cross-checked with Wikipedia",
+  "teams": [
+    {
+      "name": "Melbourne Renegades",
+      "abbr": "REN"
+    },
+    {
+      "name": "Perth Scorchers",
+      "abbr": "SCO"
+    },
+    {
+      "name": "Brisbane Heat",
+      "abbr": "HEA"
+    },
+    {
+      "name": "Sydney Sixers",
+      "abbr": "SIX"
+    },
+    {
+      "name": "Sydney Thunder",
+      "abbr": "THU"
+    },
+    {
+      "name": "Adelaide Strikers",
+      "abbr": "STR"
+    },
+    {
+      "name": "Hobart Hurricanes",
+      "abbr": "HUR"
+    },
+    {
+      "name": "Melbourne Stars",
+      "abbr": "STA"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": 1,
+      "match_number": 1,
+      "stage": "league",
+      "starts_at": "2026-12-12T19:10:00+10:00",
+      "venue": "M. A. Chidambaram Stadium, Chennai",
+      "home_team": "Melbourne Renegades",
+      "away_team": "Perth Scorchers",
+      "home_abbr": "REN",
+      "away_abbr": "SCO",
+      "label": "Melbourne Renegades vs Perth Scorchers"
+    },
+    {
+      "id": 2,
+      "match_number": 2,
+      "stage": "league",
+      "starts_at": "2026-12-15T18:15:00+10:00",
+      "venue": "The Gabba, Brisbane",
+      "home_team": "Brisbane Heat",
+      "away_team": "Sydney Sixers",
+      "home_abbr": "HEA",
+      "away_abbr": "SIX",
+      "label": "Brisbane Heat vs Sydney Sixers"
+    },
+    {
+      "id": 3,
+      "match_number": 3,
+      "stage": "league",
+      "starts_at": "2026-12-16T19:15:00+11:00",
+      "venue": "Manuka Oval, Canberra",
+      "home_team": "Sydney Thunder",
+      "away_team": "Adelaide Strikers",
+      "home_abbr": "THU",
+      "away_abbr": "STR",
+      "label": "Sydney Thunder vs Adelaide Strikers"
+    },
+    {
+      "id": 4,
+      "match_number": 4,
+      "stage": "league",
+      "starts_at": "2026-12-17T19:15:00+11:00",
+      "venue": "Bellerive Oval, Hobart",
+      "home_team": "Hobart Hurricanes",
+      "away_team": "Brisbane Heat",
+      "home_abbr": "HUR",
+      "away_abbr": "HEA",
+      "label": "Hobart Hurricanes vs Brisbane Heat"
+    },
+    {
+      "id": 5,
+      "match_number": 5,
+      "stage": "league",
+      "starts_at": "2026-12-18T19:15:00+11:00",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "home_team": "Melbourne Stars",
+      "away_team": "Adelaide Strikers",
+      "home_abbr": "STA",
+      "away_abbr": "STR",
+      "label": "Melbourne Stars vs Adelaide Strikers"
+    },
+    {
+      "id": 6,
+      "match_number": 6,
+      "stage": "league",
+      "starts_at": "2026-12-19T19:15:00+11:00",
+      "venue": "Sydney Showground Stadium, Sydney",
+      "home_team": "Sydney Thunder",
+      "away_team": "Sydney Sixers",
+      "home_abbr": "THU",
+      "away_abbr": "SIX",
+      "label": "Sydney Thunder vs Sydney Sixers"
+    },
+    {
+      "id": 7,
+      "match_number": 7,
+      "stage": "league",
+      "starts_at": "2026-12-20T16:15:00+08:00",
+      "venue": "Perth Stadium, Perth",
+      "home_team": "Perth Scorchers",
+      "away_team": "Hobart Hurricanes",
+      "home_abbr": "SCO",
+      "away_abbr": "HUR",
+      "label": "Perth Scorchers vs Hobart Hurricanes"
+    },
+    {
+      "id": 8,
+      "match_number": 8,
+      "stage": "league",
+      "starts_at": "2026-12-21T19:15:00+11:00",
+      "venue": "Junction Oval, Melbourne",
+      "home_team": "Melbourne Stars",
+      "away_team": "Brisbane Heat",
+      "home_abbr": "STA",
+      "away_abbr": "HEA",
+      "label": "Melbourne Stars vs Brisbane Heat"
+    },
+    {
+      "id": 9,
+      "match_number": 9,
+      "stage": "league",
+      "starts_at": "2026-12-22T19:15:00+11:00",
+      "venue": "Sydney Cricket Ground, Sydney",
+      "home_team": "Sydney Sixers",
+      "away_team": "Melbourne Renegades",
+      "home_abbr": "SIX",
+      "away_abbr": "REN",
+      "label": "Sydney Sixers vs Melbourne Renegades"
+    },
+    {
+      "id": 10,
+      "match_number": 10,
+      "stage": "league",
+      "starts_at": "2026-12-23T18:45:00+10:30",
+      "venue": "Adelaide Oval, Adelaide",
+      "home_team": "Adelaide Strikers",
+      "away_team": "Sydney Thunder",
+      "home_abbr": "STR",
+      "away_abbr": "THU",
+      "label": "Adelaide Strikers vs Sydney Thunder"
+    },
+    {
+      "id": 11,
+      "match_number": 11,
+      "stage": "league",
+      "starts_at": "2026-12-24T19:15:00+11:00",
+      "venue": "Junction Oval, Melbourne",
+      "home_team": "Melbourne Renegades",
+      "away_team": "Hobart Hurricanes",
+      "home_abbr": "REN",
+      "away_abbr": "HUR",
+      "label": "Melbourne Renegades vs Hobart Hurricanes"
+    },
+    {
+      "id": 12,
+      "match_number": 12,
+      "stage": "league",
+      "starts_at": "2026-12-26T18:05:00+11:00",
+      "venue": "Sydney Cricket Ground, Sydney",
+      "home_team": "Sydney Sixers",
+      "away_team": "Brisbane Heat",
+      "home_abbr": "SIX",
+      "away_abbr": "HEA",
+      "label": "Sydney Sixers vs Brisbane Heat"
+    },
+    {
+      "id": 13,
+      "match_number": 13,
+      "stage": "league",
+      "starts_at": "2026-12-26T18:15:00+08:00",
+      "venue": "Perth Stadium, Perth",
+      "home_team": "Perth Scorchers",
+      "away_team": "Melbourne Stars",
+      "home_abbr": "SCO",
+      "away_abbr": "STA",
+      "label": "Perth Scorchers vs Melbourne Stars"
+    },
+    {
+      "id": 14,
+      "match_number": 14,
+      "stage": "league",
+      "starts_at": "2026-12-27T19:15:00+11:00",
+      "venue": "Sydney Showground Stadium, Sydney",
+      "home_team": "Sydney Thunder",
+      "away_team": "Melbourne Renegades",
+      "home_abbr": "THU",
+      "away_abbr": "REN",
+      "label": "Sydney Thunder vs Melbourne Renegades"
+    },
+    {
+      "id": 15,
+      "match_number": 15,
+      "stage": "league",
+      "starts_at": "2026-12-28T18:15:00+10:00",
+      "venue": "The Gabba, Brisbane",
+      "home_team": "Brisbane Heat",
+      "away_team": "Adelaide Strikers",
+      "home_abbr": "HEA",
+      "away_abbr": "STR",
+      "label": "Brisbane Heat vs Adelaide Strikers"
+    },
+    {
+      "id": 16,
+      "match_number": 16,
+      "stage": "league",
+      "starts_at": "2026-12-29T19:15:00+11:00",
+      "venue": "Bellerive Oval, Hobart",
+      "home_team": "Hobart Hurricanes",
+      "away_team": "Melbourne Stars",
+      "home_abbr": "HUR",
+      "away_abbr": "STA",
+      "label": "Hobart Hurricanes vs Melbourne Stars"
+    },
+    {
+      "id": 17,
+      "match_number": 17,
+      "stage": "league",
+      "starts_at": "2026-12-30T16:15:00+08:00",
+      "venue": "Perth Stadium, Perth",
+      "home_team": "Perth Scorchers",
+      "away_team": "Sydney Thunder",
+      "home_abbr": "SCO",
+      "away_abbr": "THU",
+      "label": "Perth Scorchers vs Sydney Thunder"
+    },
+    {
+      "id": 18,
+      "match_number": 18,
+      "stage": "league",
+      "starts_at": "2026-12-31T18:45:00+10:30",
+      "venue": "Adelaide Oval, Adelaide",
+      "home_team": "Adelaide Strikers",
+      "away_team": "Melbourne Stars",
+      "home_abbr": "STR",
+      "away_abbr": "STA",
+      "label": "Adelaide Strikers vs Melbourne Stars"
+    },
+    {
+      "id": 19,
+      "match_number": 19,
+      "stage": "league",
+      "starts_at": "2027-01-01T16:00:00+11:00",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "home_team": "Melbourne Renegades",
+      "away_team": "Sydney Sixers",
+      "home_abbr": "REN",
+      "away_abbr": "SIX",
+      "label": "Melbourne Renegades vs Sydney Sixers"
+    },
+    {
+      "id": 20,
+      "match_number": 20,
+      "stage": "league",
+      "starts_at": "2027-01-01T18:15:00+10:00",
+      "venue": "The Gabba, Brisbane",
+      "home_team": "Brisbane Heat",
+      "away_team": "Hobart Hurricanes",
+      "home_abbr": "HEA",
+      "away_abbr": "HUR",
+      "label": "Brisbane Heat vs Hobart Hurricanes"
+    },
+    {
+      "id": 21,
+      "match_number": 21,
+      "stage": "league",
+      "starts_at": "2027-01-02T19:15:00+11:00",
+      "venue": "Sydney Showground Stadium, Sydney",
+      "home_team": "Sydney Thunder",
+      "away_team": "Perth Scorchers",
+      "home_abbr": "THU",
+      "away_abbr": "SCO",
+      "label": "Sydney Thunder vs Perth Scorchers"
+    },
+    {
+      "id": 22,
+      "match_number": 22,
+      "stage": "league",
+      "starts_at": "2027-01-03T19:15:00+11:00",
+      "venue": "Manuka Oval, Canberra",
+      "home_team": "Sydney Sixers",
+      "away_team": "Adelaide Strikers",
+      "home_abbr": "SIX",
+      "away_abbr": "STR",
+      "label": "Sydney Sixers vs Adelaide Strikers"
+    },
+    {
+      "id": 23,
+      "match_number": 23,
+      "stage": "league",
+      "starts_at": "2027-01-04T18:05:00+11:00",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "home_team": "Melbourne Stars",
+      "away_team": "Melbourne Renegades",
+      "home_abbr": "STA",
+      "away_abbr": "REN",
+      "label": "Melbourne Stars vs Melbourne Renegades"
+    },
+    {
+      "id": 24,
+      "match_number": 24,
+      "stage": "league",
+      "starts_at": "2027-01-04T18:15:00+08:00",
+      "venue": "Perth Stadium, Perth",
+      "home_team": "Perth Scorchers",
+      "away_team": "Brisbane Heat",
+      "home_abbr": "SCO",
+      "away_abbr": "HEA",
+      "label": "Perth Scorchers vs Brisbane Heat"
+    },
+    {
+      "id": 25,
+      "match_number": 25,
+      "stage": "league",
+      "starts_at": "2027-01-05T19:15:00+11:00",
+      "venue": "Bellerive Oval, Hobart",
+      "home_team": "Hobart Hurricanes",
+      "away_team": "Sydney Thunder",
+      "home_abbr": "HUR",
+      "away_abbr": "THU",
+      "label": "Hobart Hurricanes vs Sydney Thunder"
+    },
+    {
+      "id": 26,
+      "match_number": 26,
+      "stage": "league",
+      "starts_at": "2027-01-06T18:45:00+10:30",
+      "venue": "Adelaide Oval, Adelaide",
+      "home_team": "Adelaide Strikers",
+      "away_team": "Melbourne Renegades",
+      "home_abbr": "STR",
+      "away_abbr": "REN",
+      "label": "Adelaide Strikers vs Melbourne Renegades"
+    },
+    {
+      "id": 27,
+      "match_number": 27,
+      "stage": "league",
+      "starts_at": "2027-01-07T19:15:00+11:00",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "home_team": "Melbourne Stars",
+      "away_team": "Sydney Sixers",
+      "home_abbr": "STA",
+      "away_abbr": "SIX",
+      "label": "Melbourne Stars vs Sydney Sixers"
+    },
+    {
+      "id": 28,
+      "match_number": 28,
+      "stage": "league",
+      "starts_at": "2027-01-08T18:15:00+10:00",
+      "venue": "The Gabba, Brisbane",
+      "home_team": "Brisbane Heat",
+      "away_team": "Perth Scorchers",
+      "home_abbr": "HEA",
+      "away_abbr": "SCO",
+      "label": "Brisbane Heat vs Perth Scorchers"
+    },
+    {
+      "id": 29,
+      "match_number": 29,
+      "stage": "league",
+      "starts_at": "2027-01-09T19:15:00+11:00",
+      "venue": "York Park, Launceston",
+      "home_team": "Hobart Hurricanes",
+      "away_team": "Adelaide Strikers",
+      "home_abbr": "HUR",
+      "away_abbr": "STR",
+      "label": "Hobart Hurricanes vs Adelaide Strikers"
+    },
+    {
+      "id": 30,
+      "match_number": 30,
+      "stage": "league",
+      "starts_at": "2027-01-10T14:10:00+11:00",
+      "venue": "Sydney Cricket Ground, Sydney",
+      "home_team": "Sydney Sixers",
+      "away_team": "Perth Scorchers",
+      "home_abbr": "SIX",
+      "away_abbr": "SCO",
+      "label": "Sydney Sixers vs Perth Scorchers"
+    },
+    {
+      "id": 31,
+      "match_number": 31,
+      "stage": "league",
+      "starts_at": "2027-01-10T19:15:00+11:00",
+      "venue": "Junction Oval, Melbourne",
+      "home_team": "Melbourne Renegades",
+      "away_team": "Brisbane Heat",
+      "home_abbr": "REN",
+      "away_abbr": "HEA",
+      "label": "Melbourne Renegades vs Brisbane Heat"
+    },
+    {
+      "id": 32,
+      "match_number": 32,
+      "stage": "league",
+      "starts_at": "2027-01-11T19:15:00+11:00",
+      "venue": "Manuka Oval, Canberra",
+      "home_team": "Sydney Thunder",
+      "away_team": "Melbourne Stars",
+      "home_abbr": "THU",
+      "away_abbr": "STA",
+      "label": "Sydney Thunder vs Melbourne Stars"
+    },
+    {
+      "id": 33,
+      "match_number": 33,
+      "stage": "league",
+      "starts_at": "2027-01-12T18:45:00+10:30",
+      "venue": "Adelaide Oval, Adelaide",
+      "home_team": "Adelaide Strikers",
+      "away_team": "Hobart Hurricanes",
+      "home_abbr": "STR",
+      "away_abbr": "HUR",
+      "label": "Adelaide Strikers vs Hobart Hurricanes"
+    },
+    {
+      "id": 34,
+      "match_number": 34,
+      "stage": "league",
+      "starts_at": "2027-01-13T16:15:00+08:00",
+      "venue": "Perth Stadium, Perth",
+      "home_team": "Perth Scorchers",
+      "away_team": "Melbourne Renegades",
+      "home_abbr": "SCO",
+      "away_abbr": "REN",
+      "label": "Perth Scorchers vs Melbourne Renegades"
+    },
+    {
+      "id": 35,
+      "match_number": 35,
+      "stage": "league",
+      "starts_at": "2027-01-14T19:15:00+11:00",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "home_team": "Melbourne Stars",
+      "away_team": "Hobart Hurricanes",
+      "home_abbr": "STA",
+      "away_abbr": "HUR",
+      "label": "Melbourne Stars vs Hobart Hurricanes"
+    },
+    {
+      "id": 36,
+      "match_number": 36,
+      "stage": "league",
+      "starts_at": "2027-01-15T19:15:00+11:00",
+      "venue": "Sydney Cricket Ground, Sydney",
+      "home_team": "Sydney Sixers",
+      "away_team": "Sydney Thunder",
+      "home_abbr": "SIX",
+      "away_abbr": "THU",
+      "label": "Sydney Sixers vs Sydney Thunder"
+    },
+    {
+      "id": 37,
+      "match_number": 37,
+      "stage": "league",
+      "starts_at": "2027-01-16T15:30:00+10:30",
+      "venue": "Adelaide Oval, Adelaide",
+      "home_team": "Adelaide Strikers",
+      "away_team": "Perth Scorchers",
+      "home_abbr": "STR",
+      "away_abbr": "SCO",
+      "label": "Adelaide Strikers vs Perth Scorchers"
+    },
+    {
+      "id": 38,
+      "match_number": 38,
+      "stage": "league",
+      "starts_at": "2027-01-16T19:15:00+11:00",
+      "venue": "Melbourne Cricket Ground, Melbourne",
+      "home_team": "Melbourne Renegades",
+      "away_team": "Melbourne Stars",
+      "home_abbr": "REN",
+      "away_abbr": "STA",
+      "label": "Melbourne Renegades vs Melbourne Stars"
+    },
+    {
+      "id": 39,
+      "match_number": 39,
+      "stage": "league",
+      "starts_at": "2027-01-17T13:40:00+11:00",
+      "venue": "Bellerive Oval, Hobart",
+      "home_team": "Hobart Hurricanes",
+      "away_team": "Sydney Sixers",
+      "home_abbr": "HUR",
+      "away_abbr": "SIX",
+      "label": "Hobart Hurricanes vs Sydney Sixers"
+    },
+    {
+      "id": 40,
+      "match_number": 40,
+      "stage": "league",
+      "starts_at": "2027-01-17T19:15:00+10:00",
+      "venue": "The Gabba, Brisbane",
+      "home_team": "Brisbane Heat",
+      "away_team": "Sydney Thunder",
+      "home_abbr": "HEA",
+      "away_abbr": "THU",
+      "label": "Brisbane Heat vs Sydney Thunder"
+    },
+    {
+      "id": 41,
+      "match_number": 41,
+      "stage": "qualifier",
+      "starts_at": "2027-01-19T14:00:00+11:00",
+      "venue": "Venue and start time to be confirmed",
+      "label": "Qualifier"
+    },
+    {
+      "id": 42,
+      "match_number": 42,
+      "stage": "knockout",
+      "starts_at": "2027-01-20T14:00:00+11:00",
+      "venue": "Venue and start time to be confirmed",
+      "label": "Knockout"
+    },
+    {
+      "id": 43,
+      "match_number": 43,
+      "stage": "challenger",
+      "starts_at": "2027-01-23T14:00:00+11:00",
+      "venue": "Venue and start time to be confirmed",
+      "label": "Challenger"
+    },
+    {
+      "id": 44,
+      "match_number": 44,
+      "stage": "final",
+      "starts_at": "2027-01-26T14:00:00+11:00",
+      "venue": "Venue and start time to be confirmed",
+      "label": "Final"
+    }
+  ]
+}

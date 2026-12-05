@@ -50,13 +50,13 @@ export async function getCompetitionFixturesServer(
   return (await res.json()) as CatalogFixturesResponse;
 }
 
-export async function loadHundredFixturesBundle(): Promise<{
+export async function loadFixturesBundle(competitionId: number): Promise<{
   fixtures: CatalogFixturesResponse;
   detail: CatalogCompetitionDetail;
 }> {
   const [fixtures, detail] = await Promise.all([
-    getCompetitionFixturesServer(HUNDRED_MEN_COMPETITION_ID),
-    getCompetitionServer(HUNDRED_MEN_COMPETITION_ID),
+    getCompetitionFixturesServer(competitionId),
+    getCompetitionServer(competitionId),
   ]);
   return { fixtures, detail };
 }

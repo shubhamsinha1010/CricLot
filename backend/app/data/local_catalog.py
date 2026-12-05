@@ -19,6 +19,7 @@ _FIXTURES_DIR = Path(__file__).resolve().parent / "catalog" / "fixtures"
 # competition_id -> fixtures filename under catalog/fixtures/
 _FIXTURE_FILES: dict[int, str] = {
     2026002: "hundred-men-2026.json",
+    2026004: "bbl-2026-27.json",
 }
 
 _tournaments_cache: list[dict[str, Any]] | None = None
