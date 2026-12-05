@@ -103,8 +103,14 @@ export async function apiRequest<T>(
     let detail = response.statusText;
     let code: string | undefined;
     try {
-      const data = (await response.json()) as { detail?: string; code?: string };
-      detail = data.detail ?? detail;
+      const data = (await response.json()) as {
+        detail?: string | { msg: string }[];
+        code?: string;
+      };
+      // Validation errors (422) arrive as a list, not a string.
+      detail = Array.isArray(data.detail)
+        ? data.detail.map((e) => e.msg.replace(/^Value error, /, "")).join(". ")
+        : (data.detail ?? detail);
       code = data.code;
     } catch {
       /* ignore */
