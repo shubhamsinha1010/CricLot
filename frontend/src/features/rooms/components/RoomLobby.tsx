@@ -162,7 +162,7 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
       <header className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
+            <p className="text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
               Auction room
             </p>
             <h1 className="mt-1 font-display text-4xl text-[var(--cream)] md:text-5xl">
@@ -177,7 +177,7 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex flex-wrap items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] px-4 py-3">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+              <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
                 Share code
               </p>
               <p className="font-display text-3xl tracking-[0.18em] text-[var(--accent)]">
@@ -335,7 +335,7 @@ export function RoomLobby({ roomCode }: { roomCode: string }) {
                   {" — "}
                   {entry.name}
                   {isYou && (
-                    <span className="ml-2 text-[10px] uppercase tracking-wide text-[var(--accent)]">
+                    <span className="ml-2 text-xs uppercase tracking-wide text-[var(--accent)]">
                       You
                     </span>
                   )}

@@ -163,7 +163,7 @@ function SquadDrawer({
       <aside className="flex h-full w-full max-w-md flex-col border-l border-[var(--line)] bg-[var(--pitch-deep)] shadow-2xl">
         <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-[var(--accent)]">
+            <p className="text-xs uppercase tracking-[0.25em] text-[var(--accent)]">
               Squad
             </p>
             <h2 className="mt-1 font-display text-3xl text-[var(--cream)]">
@@ -300,7 +300,7 @@ export function HundredFixturesHub({
   return (
     <div className="space-y-8">
       <header className="space-y-3">
-        <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
+        <p className="text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
           Fixtures
         </p>
         <h1 className="font-display text-4xl text-[var(--cream)] md:text-6xl">

@@ -38,7 +38,7 @@ export function RecentBidsList({
                 {bid.team_name ?? `Team ${bid.team_id}`}
                 {mine ? " · you" : ""}
                 {latest ? (
-                  <span className="ml-2 text-[10px] uppercase tracking-wide text-[var(--cream)]">
+                  <span className="ml-2 text-xs uppercase tracking-wide text-[var(--cream)]">
                     Latest
                   </span>
                 ) : null}

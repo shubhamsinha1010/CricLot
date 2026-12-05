@@ -213,7 +213,7 @@ export function AuctionScoreboard({
       />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
+          <p className="text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
             Scoreboard
             {state.theme === "bbl" ? " · BBL night" : ""}
           </p>

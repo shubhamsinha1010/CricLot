@@ -144,7 +144,7 @@ export const AuctionChatPanel = memo(function AuctionChatPanel({
                     <span className="font-semibold text-[var(--accent)]">
                       {message.name}
                     </span>
-                    <span className="text-[10px] text-[var(--muted)]">
+                    <span className="text-xs text-[var(--muted)]">
                       {formatChatTime(message.at)}
                     </span>
                   </div>
