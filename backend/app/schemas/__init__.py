@@ -19,6 +19,8 @@ class ORMModel(BaseModel):
 
 
 class TournamentCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(min_length=2, max_length=120)
     default_budget: int | None = Field(default=None, gt=0)
     bid_increment: int | None = Field(default=None, gt=0)
@@ -45,6 +47,8 @@ class TournamentRead(ORMModel):
 
 
 class TeamCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(min_length=2, max_length=80)
     short_code: str = Field(min_length=1, max_length=8)
     budget_total: int | None = Field(default=None, gt=0)
@@ -68,6 +72,8 @@ class TeamRead(ORMModel):
 
 
 class PlayerCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(min_length=2, max_length=120)
     role: PlayerRole = PlayerRole.BAT
     base_price: int | None = Field(default=None, gt=0)

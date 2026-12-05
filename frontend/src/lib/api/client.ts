@@ -50,6 +50,13 @@ export function clearAuth() {
   notifyAuthChange();
 }
 
+// Our own validators already name the field; Pydantic's built-in ones do not.
+function readableError(e: { msg: string; loc?: (string | number)[] }): string {
+  if (e.msg.startsWith("Value error, ")) return e.msg.slice(13);
+  const field = String(e.loc?.at(-1) ?? "").replaceAll("_", " ");
+  return field ? `${field[0].toUpperCase()}${field.slice(1)}: ${e.msg}` : e.msg;
+}
+
 type HeadersInitLoose = Record<string, string>;
 
 export async function apiRequest<T>(
@@ -100,16 +107,17 @@ export async function apiRequest<T>(
   });
 
   if (!response.ok) {
-    let detail = response.statusText;
+    // statusText is empty over HTTP/2, so always keep a readable fallback.
+    let detail = `Server error (${response.status}). Please try again.`;
     let code: string | undefined;
     try {
       const data = (await response.json()) as {
-        detail?: string | { msg: string }[];
+        detail?: string | { msg: string; loc?: (string | number)[] }[];
         code?: string;
       };
       // Validation errors (422) arrive as a list, not a string.
       detail = Array.isArray(data.detail)
-        ? data.detail.map((e) => e.msg.replace(/^Value error, /, "")).join(". ")
+        ? data.detail.map(readableError).join(". ")
         : (data.detail ?? detail);
       code = data.code;
     } catch {

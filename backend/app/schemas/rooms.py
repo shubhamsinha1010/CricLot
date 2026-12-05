@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.enums import (
     DEFAULT_ROLE_ORDER,
@@ -10,6 +10,8 @@ from app.schemas import PlayerCreate, PlayerRead, TeamRead, TournamentRead
 
 
 class CreateRoomRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     catalog_competition_id: int = Field(gt=0)
     name: str | None = Field(default=None, min_length=2, max_length=120)
     player_order_mode: PlayerOrderMode = PlayerOrderMode.RANDOM
@@ -45,6 +47,8 @@ class CreateRoomRequest(BaseModel):
 class CreateCustomRoomRequest(BaseModel):
     """Create a room from a custom player list (not a catalog league)."""
 
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(min_length=2, max_length=120)
     players: list[PlayerCreate] = Field(min_length=1)
     player_order_mode: PlayerOrderMode = PlayerOrderMode.RANDOM
@@ -71,6 +75,8 @@ class CreateCustomRoomRequest(BaseModel):
 
 
 class JoinRoomRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     room_code: str = Field(min_length=4, max_length=8)
     team_name: str = Field(min_length=2, max_length=80)
 
@@ -78,11 +84,6 @@ class JoinRoomRequest(BaseModel):
     @classmethod
     def upper_code(cls, value: str) -> str:
         return value.strip().upper()
-
-    @field_validator("team_name")
-    @classmethod
-    def strip_name(cls, value: str) -> str:
-        return value.strip()
 
 
 class RoomTeamRead(BaseModel):
