@@ -6,7 +6,7 @@ export const FIXTURE_LEAGUES = [
     name: "Big Bash League",
     timeZone: "Australia/Sydney",
     blurb:
-      "BBL|16 schedule in Sydney time. Squads are the 2025-26 lists from the auction pool. Tap any team to open them.",
+      "BBL|16 schedule in Sydney time. Squads are the 2026-27 lists as of 3 December. Tap any team to open them.",
   },
   {
     key: "hundred",
