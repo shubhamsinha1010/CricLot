@@ -83,6 +83,11 @@ export function AuthPanel({ mode }: { mode: "login" | "signup" }) {
           autoComplete="username"
         />
       </Field>
+      {mode === "signup" && (
+        <p className="text-xs text-[var(--muted)]">
+          3 to 40 letters, numbers or underscores. No spaces.
+        </p>
+      )}
       <Field label="Password">
         <Input
           required
