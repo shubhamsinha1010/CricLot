@@ -128,7 +128,11 @@ def rows_to_players(rows: list[dict[str, Any]]) -> tuple[list[PlayerCreate], lis
 
 
 def parse_csv_bytes(data: bytes) -> tuple[list[PlayerCreate], list[str]]:
-    text = data.decode("utf-8-sig")
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # Excel on Windows saves CSV as cp1252, not UTF-8.
+        text = data.decode("cp1252", errors="replace")
     reader = csv.DictReader(io.StringIO(text))
     if not reader.fieldnames:
         raise ValidationAppError("CSV has no header row")
@@ -156,7 +160,12 @@ def parse_xlsx_bytes(data: bytes) -> tuple[list[PlayerCreate], list[str]]:
             "Excel import requires openpyxl — install backend deps and retry"
         ) from exc
 
-    workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    try:
+        workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    except Exception as exc:  # openpyxl raises many types for bad files
+        raise ValidationAppError(
+            "Could not read the Excel file. Save it again as .xlsx or .csv"
+        ) from exc
     sheet = workbook.active
     if sheet is None:
         raise ValidationAppError("Excel file has no sheets")

@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.v1 import api_router
@@ -98,6 +99,13 @@ async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
         content={"detail": exc.message, "code": exc.code},
         headers=headers,
     )
+
+
+@app.exception_handler(ValidationError)
+async def model_error_handler(_: Request, exc: ValidationError) -> JSONResponse:
+    # Models built inside services (file import) would otherwise surface as a 500.
+    errors = [{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 @app.get("/health")
