@@ -37,8 +37,11 @@ body {
   letter-spacing: 0.02em;
 }
 
-a {
-  color: inherit;
+/* In the base layer so text-* utilities on links still win. */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 @keyframes lot-in {
