@@ -261,9 +261,46 @@ body {
   }
 }
 
-@media (max-width: 640px) {
+/* Phones: keep the bid buttons pinned to the bottom of the screen. */
+@media (max-width: 767px) {
+  /* A transform on the parent would un-fix the rail while it animates. */
+  .lot-stage {
+    animation: none;
+  }
+
   .bid-rail {
-    grid-template-columns: 1fr;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    gap: 0.5rem;
+    border-top: 1px solid var(--line);
+    background: var(--pitch-deep);
+    padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .bid-rail button {
+    padding: 0.5rem 0.25rem;
+  }
+
+  /* Amounts like "₹12.50 Cr" must fit on one line. */
+  .bid-rail button .font-display {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    white-space: nowrap;
+  }
+
+  /* Room for the rail, and keep the chat button above it. */
+  body:has(.bid-rail) {
+    padding-bottom: 6.5rem;
+  }
+
+  body:has(.bid-rail) .chat-dock {
+    bottom: 6.5rem;
+  }
+
+  /* Game night runs `next dev`; its badge would cover the first button. */
+  body:has(.bid-rail) nextjs-portal {
+    display: none;
   }
 }
 
