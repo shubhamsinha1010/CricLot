@@ -109,6 +109,11 @@ export async function apiRequest<T>(
     } catch {
       /* ignore */
     }
+    // The header trusts localStorage, so drop a token the server no longer accepts.
+    if (detail === "Authentication required" && headers.Authorization) {
+      clearAuth();
+      detail = "Your login expired. Please log in again.";
+    }
     throw new ApiError(detail, response.status, code);
   }
 

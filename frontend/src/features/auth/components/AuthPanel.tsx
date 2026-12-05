@@ -11,6 +11,8 @@ import {
   getStoredUser,
   type AuthUser,
   ApiError,
+  apiRequest,
+  getStoredToken,
 } from "@/lib/api/client";
 import { Button } from "@/shared/ui/Button";
 import { Field } from "@/shared/ui/Field";
@@ -138,6 +140,8 @@ export function useAuthUser() {
     };
     sync();
     window.addEventListener(AUTH_CHANGE_EVENT, sync);
+    // Check the saved login still works; apiRequest clears it if not.
+    if (getStoredToken()) apiRequest("/api/v1/auth/me").catch(() => {});
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener(AUTH_CHANGE_EVENT, sync);
