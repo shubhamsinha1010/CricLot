@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   getCompetition,
   getCompetitionFixtures,
-  HUNDRED_MEN_COMPETITION_ID,
 } from "@/features/catalog/api";
 import type {
   CatalogCompetitionDetail,
@@ -19,6 +18,7 @@ import {
   pickLiveAndNext,
   fixturePhase,
 } from "@/features/fixtures/lib/schedule";
+import type { FixtureLeague } from "@/features/fixtures/lib/leagues";
 import { ApiError } from "@/lib/api/client";
 import { formatRole } from "@/shared/lib/format";
 
@@ -51,7 +51,9 @@ function MatchCard({
   fixture,
   onSelectTeam,
   emphasize,
+  timeZone,
 }: {
+  timeZone: string;
   fixture: CatalogFixture;
   onSelectTeam: (team: string) => void;
   emphasize?: boolean;
@@ -62,7 +64,7 @@ function MatchCard({
       ? "Live"
       : phase === "completed"
         ? "Played"
-        : fixture.stage === "eliminator" || fixture.stage === "final"
+        : fixture.stage !== "league"
           ? fixture.label
           : "Upcoming";
 
@@ -88,7 +90,7 @@ function MatchCard({
           {badge}
         </span>
         <span className="text-[var(--muted)]">
-          Match {fixture.match_number} · {formatFixtureWhen(fixture.starts_at)}
+          Match {fixture.match_number} · {formatFixtureWhen(fixture.starts_at, timeZone)}
         </span>
       </div>
 
@@ -208,10 +210,12 @@ function SquadDrawer({
   );
 }
 
-export function HundredFixturesHub({
+export function FixturesHub({
+  league,
   initialFixtures,
   initialDetail,
 }: {
+  league: FixtureLeague;
   initialFixtures?: CatalogFixturesResponse;
   initialDetail?: CatalogCompetitionDetail;
 }) {
@@ -222,7 +226,7 @@ export function HundredFixturesHub({
     initialFixtures?.fixtures ?? [],
   );
   const [title, setTitle] = useState(
-    initialFixtures?.title ?? "The Hundred Men 2026",
+    initialFixtures?.title ?? league.name,
   );
   const [players, setPlayers] = useState<CatalogPlayer[]>(
     initialDetail?.players ?? [],
@@ -238,8 +242,8 @@ export function HundredFixturesHub({
     let cancelled = false;
     setLoading(true);
     Promise.all([
-      getCompetitionFixtures(HUNDRED_MEN_COMPETITION_ID),
-      getCompetition(HUNDRED_MEN_COMPETITION_ID),
+      getCompetitionFixtures(league.competitionId),
+      getCompetition(league.competitionId),
     ])
       .then(([schedule, detail]) => {
         if (cancelled) return;
@@ -262,7 +266,7 @@ export function HundredFixturesHub({
     return () => {
       cancelled = true;
     };
-  }, [initialFixtures, initialDetail]);
+  }, [initialFixtures, initialDetail, league]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 60_000);
@@ -273,7 +277,9 @@ export function HundredFixturesHub({
     () => pickLiveAndNext(fixtures, now),
     [fixtures, now],
   );
-  const byDay = useMemo(() => groupFixturesByDay(fixtures), [fixtures]);
+  const byDay = useMemo(
+    () => groupFixturesByDay(fixtures, league.timeZone),
+    [fixtures, league],);
   const teamPlayers = useMemo(() => {
     if (!selectedTeam) return [];
     return players
@@ -291,7 +297,7 @@ export function HundredFixturesHub({
   }, [players]);
 
   if (loading) {
-    return <p className="text-[var(--muted)]">Loading The Hundred fixtures…</p>;
+    return <p className="text-[var(--muted)]">Loading {league.name} fixtures…</p>;
   }
   if (error) {
     return <p className="text-[var(--danger)]">{error}</p>;
@@ -307,8 +313,7 @@ export function HundredFixturesHub({
           {title}
         </h1>
         <p className="max-w-2xl text-[var(--muted)]">
-          Full men&apos;s schedule, live match window, and franchise squads from
-          the auction pool. Tap any team to open the player list.
+          {league.blurb}
         </p>
       </header>
 
@@ -345,6 +350,7 @@ export function HundredFixturesHub({
               <div className="grid gap-4 lg:grid-cols-2">
                 {live.map((fixture) => (
                   <MatchCard
+                    timeZone={league.timeZone}
                     key={fixture.id}
                     fixture={fixture}
                     emphasize
@@ -359,6 +365,7 @@ export function HundredFixturesHub({
                 Up next
               </h2>
               <MatchCard
+                    timeZone={league.timeZone}
                 fixture={next}
                 emphasize
                 onSelectTeam={setSelectedTeam}
@@ -388,6 +395,7 @@ export function HundredFixturesHub({
               <div className="grid gap-3 md:grid-cols-2">
                 {recent.map((fixture) => (
                   <MatchCard
+                    timeZone={league.timeZone}
                     key={fixture.id}
                     fixture={fixture}
                     onSelectTeam={setSelectedTeam}
@@ -407,6 +415,7 @@ export function HundredFixturesHub({
               <div className="grid gap-3 lg:grid-cols-2">
                 {items.map((fixture) => (
                   <MatchCard
+                    timeZone={league.timeZone}
                     key={fixture.id}
                     fixture={fixture}
                     onSelectTeam={setSelectedTeam}

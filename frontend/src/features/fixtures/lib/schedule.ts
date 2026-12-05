@@ -17,7 +17,7 @@ export function fixturePhase(
   return "completed";
 }
 
-export function formatFixtureWhen(iso: string): string {
+export function formatFixtureWhen(iso: string, timeZone: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat("en-GB", {
@@ -26,27 +26,28 @@ export function formatFixtureWhen(iso: string): string {
     month: "short",
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "Europe/London",
+    timeZone,
   }).format(d);
 }
 
-export function formatFixtureDay(iso: string): string {
+export function formatFixtureDay(iso: string, timeZone: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
-    timeZone: "Europe/London",
+    timeZone,
   }).format(d);
 }
 
 export function groupFixturesByDay(
   fixtures: CatalogFixture[],
+  timeZone: string,
 ): { day: string; items: CatalogFixture[] }[] {
   const map = new Map<string, CatalogFixture[]>();
   for (const fixture of fixtures) {
-    const key = formatFixtureDay(fixture.starts_at);
+    const key = formatFixtureDay(fixture.starts_at, timeZone);
     const list = map.get(key) ?? [];
     list.push(fixture);
     map.set(key, list);
