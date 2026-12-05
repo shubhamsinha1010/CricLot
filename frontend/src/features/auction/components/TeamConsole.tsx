@@ -279,7 +279,7 @@ export function TeamConsole({
       <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--line)] bg-[var(--pitch-deep)]/90 px-4 py-3 backdrop-blur-md md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
+            <p className="text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
               {me?.short_code ?? "Team"} · {state.tournament_name}
             </p>
             {me && (
@@ -372,13 +372,13 @@ export function TeamConsole({
             >
               <div className="border-b border-[var(--line)] bg-[var(--panel-deep)]/50 px-5 py-4 md:px-8 md:py-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <div className="flex min-w-0 basis-full flex-col items-start gap-3 sm:flex-1 sm:basis-0 sm:flex-row sm:items-center sm:gap-4">
                   <PlayerPhoto name={lot.player.name} theme={state.theme} />
                   <div>
                     <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
                       On the block · #{lot.sequence}
                     </p>
-                    <h2 className="mt-1 font-display text-4xl leading-none text-[var(--cream)] md:text-6xl">
+                    <h2 className="mt-1 font-display text-4xl leading-none text-[var(--cream)] [overflow-wrap:anywhere] md:text-6xl">
                       {lot.player.name}
                     </h2>
                     <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -405,7 +405,7 @@ export function TeamConsole({
                         : "border-[var(--line)] bg-black/20"
                     }`}
                   >
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
+                    <p className="text-xs uppercase tracking-[0.22em] text-[var(--muted)]">
                       {timerCaption}
                     </p>
                     {hostPaused ? (
@@ -510,7 +510,7 @@ export function TeamConsole({
                             : "border border-[var(--line)] bg-[var(--panel-deep)] text-[var(--cream)] hover:border-[var(--accent)]"
                         }`}
                       >
-                        <span className="block text-[10px] uppercase tracking-[0.18em] opacity-70">
+                        <span className="block text-xs uppercase tracking-[0.18em] opacity-70">
                           {raiseLabel}
                         </span>
                         <span className="mt-1 block font-display text-3xl">

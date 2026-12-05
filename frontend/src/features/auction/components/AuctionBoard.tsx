@@ -94,7 +94,7 @@ export function AuctionBoard({
       />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--accent)]">
+          <p className="text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
             {accentLabel}
             {state.theme === "bbl" ? " · BBL night" : ""}
           </p>
@@ -147,13 +147,13 @@ export function AuctionBoard({
             >
               <div className="border-b border-[var(--line)] bg-[var(--panel-deep)]/50 px-5 py-5 md:px-8 md:py-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <div className="flex min-w-0 basis-full flex-col items-start gap-3 sm:flex-1 sm:basis-0 sm:flex-row sm:items-center sm:gap-4">
                   <PlayerPhoto name={lot.player.name} theme={state.theme} />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs uppercase tracking-[0.25em] text-[var(--muted)]">
                       On the block · #{lot.sequence}
                     </p>
-                    <h2 className="mt-2 font-display text-5xl leading-none text-[var(--cream)] md:text-7xl">
+                    <h2 className="mt-2 font-display text-4xl leading-none text-[var(--cream)] [overflow-wrap:anywhere] sm:text-5xl md:text-7xl">
                       {lot.player.name}
                     </h2>
                     <div className="mt-4 flex flex-wrap gap-2 text-xs">
@@ -180,7 +180,7 @@ export function AuctionBoard({
                         : "border-[var(--line)] bg-black/20"
                     }`}
                   >
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
+                    <p className="text-xs uppercase tracking-[0.22em] text-[var(--muted)]">
                       {hostPaused
                         ? "Host pause"
                         : state.status === "paused"

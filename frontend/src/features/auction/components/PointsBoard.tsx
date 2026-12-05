@@ -91,7 +91,7 @@ export function PointsBoard({
           </div>
           {hostKey ? (
             <label className="inline-flex cursor-pointer flex-col items-stretch gap-1">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted)]">
+              <span className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
                 Host · import match
               </span>
               <input
@@ -234,12 +234,12 @@ export function PointsBoard({
                     <span>
                       <span className="text-[var(--cream)]">{player.name}</span>
                       {player.leadership === "C" && (
-                        <span className="ml-1.5 rounded bg-[var(--accent)]/20 px-1 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                        <span className="ml-1.5 rounded bg-[var(--accent)]/20 px-1 py-0.5 text-xs font-semibold text-[var(--accent)]">
                           C ×3
                         </span>
                       )}
                       {player.leadership === "VC" && (
-                        <span className="ml-1.5 rounded bg-[var(--line)] px-1 py-0.5 text-[10px] font-semibold text-[var(--cream)]">
+                        <span className="ml-1.5 rounded bg-[var(--line)] px-1 py-0.5 text-xs font-semibold text-[var(--cream)]">
                           VC ×2
                         </span>
                       )}

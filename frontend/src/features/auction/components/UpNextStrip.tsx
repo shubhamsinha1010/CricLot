@@ -16,7 +16,7 @@ export function UpNextStrip({ state }: { state: AuctionState }) {
       aria-label="Up next"
       className="rounded-xl border border-[var(--line)] bg-[var(--panel-deep)]/70 px-4 py-3"
     >
-      <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--muted)]">
+      <p className="text-xs uppercase tracking-[0.22em] text-[var(--muted)]">
         Up next
       </p>
       <ol className="mt-2 grid gap-2 sm:grid-cols-3">

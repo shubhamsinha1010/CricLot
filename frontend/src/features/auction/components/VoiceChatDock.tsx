@@ -76,14 +76,14 @@ export function VoiceChatDock({
             Leave
           </button>
           {peerCount > 0 && (
-            <span className="text-[10px] text-[var(--muted)]">
+            <span className="text-xs text-[var(--muted)]">
               {peerCount} linked
             </span>
           )}
         </>
       )}
       {error && (
-        <span className="text-[10px] text-[var(--danger)]">{error}</span>
+        <span className="text-xs text-[var(--danger)]">{error}</span>
       )}
     </span>
   );

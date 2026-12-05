@@ -24,7 +24,7 @@ function PointsTable({ rows }: { rows: PointsRow[] }) {
     <div className="overflow-x-auto border-t border-[var(--line)]">
       <table className="w-full min-w-[20rem] border-collapse text-left text-sm">
         <thead>
-          <tr className="text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">
+          <tr className="text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
             <th className="py-3 pr-4 font-medium">Action</th>
             <th className="py-3 pr-4 font-medium tabular-nums">Points</th>
             {showNote && <th className="py-3 font-medium">Note</th>}
