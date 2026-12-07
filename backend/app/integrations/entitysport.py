@@ -71,6 +71,16 @@ class EntitySportClient:
             raise NotFoundError("No squads found for this competition")
         return response
 
+    async def get_player_stats(self, player_id: int) -> dict[str, Any]:
+        """Career stats: {"player", "batting", "bowling"}; batting/bowling keyed by format
+        (test, odi, t20, lista, firstclass, t10). Player ids come from get_squads()."""
+        async with httpx.AsyncClient(timeout=self._settings.entitysport_timeout_seconds) as client:
+            payload = await self._get(client, f"/players/{player_id}/stats")
+        response = payload.get("response")
+        if not response or not response.get("player"):
+            raise NotFoundError("No stats found for this player")
+        return response
+
     async def _get(
         self,
         client: httpx.AsyncClient,

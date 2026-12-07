@@ -58,6 +58,16 @@ export interface BidRead {
   created_at: string;
 }
 
+export interface PlayerCareerStats {
+  format: string;
+  matches: number;
+  runs: number;
+  batting_average: number | null;
+  strike_rate: number | null;
+  wickets: number;
+  economy: number | null;
+}
+
 export interface LotRead {
   id: number;
   sequence: number;

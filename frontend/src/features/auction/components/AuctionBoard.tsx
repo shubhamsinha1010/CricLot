@@ -1,6 +1,7 @@
 "use client";
 
 import { PlayerPhoto } from "@/features/auction/components/PlayerPhoto";
+import { PlayerCareerStatsLine } from "@/features/auction/components/PlayerCareerStatsLine";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -171,6 +172,7 @@ export function AuctionBoard({
                         </span>
                       )}
                     </div>
+                    <PlayerCareerStatsLine playerId={lot.player.id} />
                   </div>
                   </div>
                   <div

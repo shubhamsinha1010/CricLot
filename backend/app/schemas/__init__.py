@@ -99,6 +99,18 @@ class PlayerRead(ORMModel):
     sold_price: int | None
 
 
+class PlayerCareerStats(BaseModel):
+    """One-format career line for the auction card (T20 when the player has any)."""
+
+    format: str
+    matches: int
+    runs: int
+    batting_average: float | None = None
+    strike_rate: float | None = None
+    wickets: int
+    economy: float | None = None
+
+
 class PlayerImportResult(BaseModel):
     imported: int
     players: list[PlayerRead]
