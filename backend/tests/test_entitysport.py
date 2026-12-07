@@ -67,3 +67,15 @@ async def test_career_stats_exact_name_only(monkeypatch: pytest.MonkeyPatch):
 def test_id_map_covers_catalog_stars():
     ids = player_stats._entitysport_ids()
     assert "virat kohli" in ids and "jos buttler" in ids
+    assert ids["steve smith"] == ids["steven smith"]
+
+
+def test_nickname_aliases_only_same_surname_and_name_group():
+    from scripts.build_entitysport_ids import nickname_aliases
+
+    ids = {"steven smith": 1, "sam curran": 2, "matt henry": 3, "matthew henry": 4}
+    catalog = {"steve smith", "tom curran", "matthew henry", "matt henry x", "steve"}
+    # Tom/Sam aren't the same name; "matthew henry" already matches exactly.
+    assert nickname_aliases(catalog, ids) == {"steve smith": 1}
+    # Steve could be Steven or Stephen: two EntitySport players fit -> no alias.
+    assert nickname_aliases({"steve smith"}, {"steven smith": 1, "stephen smith": 5}) == {}
