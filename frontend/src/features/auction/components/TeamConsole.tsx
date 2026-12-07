@@ -1,6 +1,7 @@
 "use client";
 
 import { PlayerPhoto } from "@/features/auction/components/PlayerPhoto";
+import { PlayerCareerStatsLine } from "@/features/auction/components/PlayerCareerStatsLine";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
@@ -396,6 +397,7 @@ export function TeamConsole({
                         </span>
                       )}
                     </div>
+                    <PlayerCareerStatsLine playerId={lot.player.id} />
                   </div>
                   </div>
                   <div
