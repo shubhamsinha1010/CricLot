@@ -15,7 +15,8 @@ const FORMAT_LABEL: Record<string, string> = {
 
 /** Career line under the player name; renders nothing when EntitySport has no data. */
 export function PlayerCareerStatsLine({ playerId }: { playerId: number }) {
-  const [stats, setStats] = useState<{ id: number; data: PlayerCareerStats | null }>();
+  // undefined = request failed (stay silent); null = player has no stats.
+  const [stats, setStats] = useState<{ id: number; data?: PlayerCareerStats | null }>();
 
   useEffect(() => {
     let live = true;
@@ -23,15 +24,20 @@ export function PlayerCareerStatsLine({ playerId }: { playerId: number }) {
       auth: false,
     })
       .then((data) => live && setStats({ id: playerId, data }))
-      .catch(() => live && setStats({ id: playerId, data: null }));
+      .catch(() => live && setStats({ id: playerId }));
     return () => {
       live = false;
     };
   }, [playerId]);
 
   // Ignore a previous lot's stats while the next player's are loading.
-  const s = stats?.id === playerId ? stats.data : null;
-  if (!s) return null;
+  if (stats?.id !== playerId || stats.data === undefined) return null;
+  const s = stats.data;
+  if (!s) {
+    return (
+      <p className="mt-3 text-sm text-[var(--muted)]">No career stats available</p>
+    );
+  }
 
   const parts = [`${s.matches} matches`];
   if (s.runs) {
